@@ -175,7 +175,7 @@ Crew はAIエージェントに実際のツールアクセス（ファイル読�
 - マッチャーは、引用符・エスケープ・コマンド置換・ワイルドカード綴りのプログラム名を通しても拒否ルールを適用します。一方で、worktree 内の再帰 `grep`、`cd` の後のパイプ、バッククォートを含む heredoc はブロックされず実行できます（公式ページ。CHANGELOG v0.6.0節 1557-1561行〈v0.9.0 タグのファイルの行。`99e6253`〉も同じ内容を記述）
 - force push は保護対象または曖昧なブランチ宛のものが拒否され、feature ブランチへの force push は force フラグだけでは保護対象になりません（`security.md` 2061行・2156行。v0.11.1 の 1645行・1740行と同一）
 - v0.8.0 から、`chmod`・`chown`・`netcat` のように危険な動詞を単にデータとして言及するだけのコマンドは拒否されません（CHANGELOG v0.8.0節 824-826行・1017-1019行、`security.md` v0.11.1 の 2437行〜「Inert mentions of a permission verb」）
-- v0.12.2 の `security.md` は「Inert mentions of a permission verb」の節を持たず、「Argv-matched rows (`security/argv_rules.py`)」（3081行〜）に置き換わっています。`chmod`・`chown` の行は、テキストの正規表現ではなく実際の argv で判定されると記述しています。`dd` の生ディスク行 `local-destructive-dd-of-device` の記述は v0.11.1 の `security.md` になく、v0.12.2 の 3088行にあります。この行がカタログに入った版は未確認です。CHANGELOG・Release 本文に説明はありません
+- v0.12.2 の `security.md` は「Inert mentions of a permission verb」の節を持たず、「Argv-matched rows (`security/argv_rules.py`)」（3081行〜）に置き換わっています。`chmod`・`chown` の行は、テキストの正規表現ではなく実際の argv で判定されると記述しています。`dd` の生ディスク行 `local-destructive-dd-of-device` の記述は v0.11.1 の `security.md` になく、v0.12.2 の 3088行にあります。この行は v0.11.1・v0.11.2・v0.12.0 の `security.md` に無く、v0.12.1 の `security.md` 3010行にあります（v0.12.1 以降で確認できる記述です）。CHANGELOG・Release 本文に説明はありません
 
 > ⚠️ **公式 security ページの記述が内部で食い違っています。本サイトは裁定しません。** 公式ページの「Denied commands」の例には `cat ~/.aws/credentials`・`cat ~/.ssh/id_rsa` が挙がっています（80行）が、同じページのサンドボックスの警告（40行）と、リポジトリの仕様書（`security.md` 1617行・2053行、`security-deep-dive.md` 195-199行。v0.11.1 の 1231行・1637行と同一）は、コマンドゲートがシェルテキスト中の認証情報パスの綴りを一致の対象にしないと記述しています。この食い違いは v0.7.2 以前から存在し、v0.12.2 でも継続しています。
 >

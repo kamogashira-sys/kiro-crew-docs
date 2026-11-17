@@ -132,6 +132,9 @@ ALLOWED_CLI_COMMANDS = {
     "desktop",
     # ↑ v0.8.0〜。`kirocrew desktop metrics/tunnel`。modules/cli.md 435行の表で実在確認（commit 99e6253 / v0.9.0）。
     #   公式cli-reference・READMEには無い（台帳 ledgers/cli-commands.md に記録）
+    "mcp-secrets",
+    # ↑ v0.12.2。MCP サーバ `kirocrew-secrets` の起動コマンド `kirocrew mcp-secrets`。docs/architecture/mcp.md 2319行の目録表で実在確認
+    #   （commit b659923 / v0.12.2）。`mcp-core`・`mcp-cron`・`mcp-computer` と同じ種類。modules/cli.md の表・公式cli-reference・READMEには無い
     "open", "perf",
     # ↑ v0.12.2。`kirocrew open [SESSION] [--print]`（modules/cli.md 370行）、`kirocrew perf sample`（同 403行。KIROCREW_DEBUG=1 が必要な
     #   デバッグ用）。いずれも v0.12.2 の modules/cli.md の表で実在確認（commit b659923 / v0.12.2）。公式cli-reference・READMEには無い

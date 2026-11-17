@@ -4,7 +4,7 @@
 
 **出典**: <https://kiro.dev/docs/crew/apps/>（配下の各ページ、Page updated 表記あり）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**: `src/kiro_crew/apps/builtins/*/app.json`（全24件を機械抽出）
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.3.0 時点の20件）: 同上（全20件を機械抽出。参照: 2026-08-22 / commit `21584ea` / 版 v0.3.0）
@@ -15,7 +15,8 @@
 
 - [builtin App 24件](#builtin-app-24件)
 - [App SDKとマニフェスト](#app-sdkとマニフェスト)
-- [権限モデル（advisory）](#権限モデルadvisory)
+- [権限モデル（一部のみ強制）](#権限モデル一部のみ強制)
+- [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -30,14 +31,16 @@
 
 `src/kiro_crew/apps/builtins/` の v0.11.1 の実測で**24件**確認されています。`defaultEnabled: true` は **Command Bar（ディレクトリ名 `command_bar`）と Task Runner（`projects`）の2件**で、他22件は `defaultEnabled: false` の App Store で opt-in するアプリです。24件すべての `app.json` に `defaultEnabled` のキーがあります。
 
-仕様書の記述も実測と一致します。`modules/app-kit-platform.md` 1762-1765行は、既定有効の builtin を `manager._DEFAULT_ON_BUILTINS` として `projects`（Task Runner）と `command-bar`（Command Bar。サイドバーの項目を足さず、クイック検索の操作を置き換える）の 2 件と記述します。`modules/command-bar.md` 1-14行は、Command Bar は `defaultEnabled` が TRUE で、機能の設定キーはなく、App の有効状態がスイッチだと記述します。
+v0.11.1 の実測と、v0.12.2 の仕様書の記述が一致します。`modules/app-kit-platform.md` 2193-2196行（v0.12.2。v0.11.1 では 1762-1765行）は、既定有効の builtin を `manager._DEFAULT_ON_BUILTINS` として `projects`（Task Runner）と `command-bar`（Command Bar。サイドバーの項目を足さず、クイック検索の操作を置き換える）の 2 件と記述します。`modules/command-bar.md` 1-14行は、Command Bar は `defaultEnabled` が TRUE で、機能の設定キーはなく、App の有効状態がスイッチだと記述します。
+
+> **v0.12.2 の件数は未確認です**（`src/` の解析が必要。本サイトは v0.12.2 の `src/` を解析していません）。v0.12.2 の仕様書（`modules/app-kit-platform.md` 707-712行）は、`builtin` は「閉じた集合で、空にしていく途中」にあり、新しい名前は加わらず、パッケージに残る built-in は同じ形で外部リポジトリへ移されると記述します（[v0.12.2での変更](#v0122での変更)）。v0.12.0〜v0.12.2 の CHANGELOG に、built-in の削除・移動の記述は見つかりません。
 
 > **件数の履歴**: v0.3.0（`21584ea`）の full clone での実測は20件で、既定有効は Task Runner の1件のみでした。**v0.11.1 の実測で、4件（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）が加わった24件になっています。この4件がどの版で加わったかは未確認です**（本サイトが `src/` を実測したのは v0.3.0 と v0.11.1 の2点で、間の版の `src/` は取得していません）。以前の本ページは、Command Bar と AWS Control が表の20件に含まれないと書いていました。v0.11.1 の実測では、両方とも24件に含まれます。
 
 **出典**（builtin App の実測）: KiroCrew v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json`（全24件を機械抽出。本サイトが `src/` を解析したのは、この builtin App の実測だけです）
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（既定有効の builtin）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/app-kit-platform.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。1762-1765行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。2193-2196行）
 **出典**（Command Bar）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/command-bar.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。1-14行）
 
@@ -74,50 +77,93 @@
 
 ## App SDKとマニフェスト
 
-各Appは `app.json` マニフェストで宣言されます。`permissions` フィールドでAPI・イベント・MCPツールなどを宣言します。どの宣言が強制され、どれが advisory かは、次節「[権限モデル（advisory）](#権限モデルadvisory)」と、出典間の記述の違いを参照してください。v0.7.0 で加わったマニフェスト項目・App SDK・プラグインの取り込みは「[v0.7.0での変更](#v070での変更)」を参照してください。
+各Appは `app.json` マニフェストで宣言されます。`permissions` フィールドでAPI・イベント・MCPツールなどを宣言します。どの宣言が強制され、どれが advisory かは、次節「[権限モデル（一部のみ強制）](#権限モデル一部のみ強制)」と、出典間の記述の違いを参照してください。v0.7.0 で加わったマニフェスト項目・App SDK・プラグインの取り込みは「[v0.7.0での変更](#v070での変更)」を参照してください。
 
-## 権限モデル（advisory）
+## 権限モデル（一部のみ強制）
 
-> **重要**: 一次情報（`security.md`）が明記する通り、**Appの権限モデルは現時点で advisory（勧告的）のみです**。`apps/permissions.py` の `validate_permissions`／`format_permissions_summary` は配線されておらず（テストでのみ実行）、`check_tool_permission` は空の許可リストに対してfail openします（`security.md` 3348行。v0.9.0 では 2839行。v0.11.1 の同ファイルも同旨です）。
+> **重要**: v0.12.2 の `security.md` は、マニフェストの `permissions` について「`mcpTools` enforced on app agents, rest advisory」と記述し、状態を「Partly enforced」とします（961・4041-4043行）。強制されるのは、`permissions.mcpTools` が空でない App の**自身のエージェント**に対する `mcpTools` の絞り込みだけです。エージェントを組み立てるとき、App が宣言していないホスト管理（`kirocrew-*`）のツールを `managedToolPolicy.exclude` に書き、ツール名を読めない管理対象サーバは `managedToolPolicy.excludeServers` で丸ごと外します。制限は SEL の `app_mcp_tools_restricted` に記録されます（同 961行、`architecture/app-platform-trust-model.md` 19-27行）。
+>
+> 強制されないのは、ホストのデフォルトエージェントで動くセッション（`agent:` なしの cron）、空の `mcpTools`（無制限）、`network`、`memory`、Gateway 内の App コードです。`apps/permissions.py` の `validate_permissions`／`format_permissions_summary` は配線されていません（同）。`app-kit/manifest-reference.md` 1721-1722行も、Gateway 内で読み込まれる App コードについて「Most fields remain advisory」と記述します。
+>
+> v0.11.1 以前の `security.md`（3348行。v0.9.0 では 2839行）は、同じ `permissions` ブロックを「neither enforced nor even surfaced today」と記述し、`check_tool_permission` は空の許可リストに対して fail open するとしていました。この表現は v0.12.2 の `security.md` に見つかりません。
 
 **実効的な封じ込め**は以下によって行われます:
 
-- HTTP app-tokenのスコープ（`token_auth.py`）
-- OSサンドボックス
+- HTTP app-token のスコープ（`token_auth.py`）
+- OS サンドボックス
 - `agent.apps_allow_third_party` のオフスイッチ（既定deny。JSON boolean `true` のみ受理し、config errorではfail closed）
+- `permissions.mcpTools` による App 自身のエージェントのツールの絞り込み（上記）
 
-インプロセスでの権限の強制は未実装で、トラッキング中です（`security.md` の「App over-privilege」の行と「App manifest permission model — advisory」の段落。v0.11.1 では 724・3348行、v0.9.0 では 622・624・2839行）。
+インプロセスでの強制は、`mcpTools` を除いて未実装で、トラッキング中です（`security.md` の「App over-privilege」の行と「App manifest permission model — `mcpTools` enforced on app agents, rest advisory」の段落。v0.12.2 では 961・4041行、v0.11.1 では 724・3348行、v0.9.0 では 622・624・2839行）。
 
 > **以前の記述の訂正**: 本ページは以前、トラッキング先を `app-sandbox-roadmap.md` と記載していました。これは v0.7.2 の `security.md` 227行が挙げていた名前ですが、**`app-sandbox-roadmap.md` は v0.7.2・v0.9.0 のどちらのリポジトリにも存在しません**（v0.9.0 の同行は RFC へのリンクに変わっています。RFC は本サイトの出典にしません）。
 
 ### 信頼の付与（サードパーティ App）
 
-- builtin 以外の App は、オペレーターが **Settings → Security → Third-party apps**（v0.9.0 以前の仕様書では「Trusted apps」。[v0.11.1での変更](#v0111での変更)）で信頼するまで、実行コードを実行できません。信頼は App 単位（`agent.apps_trusted`）または全サードパーティ App 一括（`agent.apps_allow_third_party` を JSON の `true` にする）で付与します。拒否されると `app_execution_denied` が返ります（`app-kit/publishing-guide.md` 344-355行、`security.md` 724・3350行（v0.11.1）、`config.md` 1022-1026行（v0.9.0）。公式 `apps`（Page updated 2026-10-12）35-36行も「Third-party apps are disabled by default」）
+- builtin 以外の App は、オペレーターが **Settings → Security → Third-party apps**（v0.9.0 以前の仕様書では「Trusted apps」。[v0.11.1での変更](#v0111での変更)）で信頼するまで、実行コードを実行できません。信頼は App 単位（`agent.apps_trusted`）または全サードパーティ App 一括（`agent.apps_allow_third_party` を JSON の `true` にする）で付与します。拒否されると `app_execution_denied` が返ります（`app-kit/publishing-guide.md` 344-355行（v0.11.1）、301-306行（v0.12.2）、`security.md` 724・3350行（v0.11.1）、`config.md` 1022-1026行（v0.9.0）。公式 `apps`（Page updated 2026-10-12）35-36行も「Third-party apps are disabled by default」）
 - リポジトリ付きの付与は `agent.apps_trusted_repositories`、リポジトリなしのローカルは `agent.apps_trusted_local` に記録されます。リポジトリが変わった再束縛は `app_trust_repository_mismatch` で拒否されます。リポジトリに紐づかない旧形式（名前だけ）の付与は、リポジトリ付きの取得元に対しては有効にならず `app_execution_denied` になり、一度だけ再同意が必要です。v0.9.0 の `security.md` 2841行（v0.11.1 では 3350行で同旨）は、さらに、ローカル由来のままインストールされている App では再同意してもローカルの取得元に再び紐づくだけなので、`install_from_registry` が同意ダイアログを開かずに `app_trust_local_only` を返し、データを残したままのアンインストールと App Store からのインストールを手順として示すと記述しています（`app_trust_local_only` は v0.8.0 タグの `security.md` に記述がなく、CHANGELOG は説明していません）
+- App Store から有効にするときは、その App だけを信頼するかを確認されます。**Settings → Security → Third-party apps** は付与の一覧と取り消し、全サードパーティ App を信頼するスイッチ（`agent.apps_allow_third_party`）を持ちます（`app-kit/publishing-guide.md` 301-306行・678-680行。v0.12.2）
 - per-app の信頼付与は CHANGELOG.md v0.2.0節（v0.9.0 のファイルでは 2576行）から存在します
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 実行コードを持たない App（agent と skill だけの App）の `enable` について、`app-kit/getting-started.md` 156-160行（v0.11.1。v0.9.0 では 156-161行）は「Enable refuses every app that is not built in, even one that ships only an agent and a skill」と記述します。`app-kit/publishing-guide.md` 365-368行（v0.11.1。v0.9.0 では 351-354行）は、拒否されるのは実行コードの面で、agents・skills・MCP サーバ宣言・cron 定義・UI バンドルなどの非実行リソースは影響を受けないと記述します。
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 実行コードを持たない App（agent と skill だけの App）の `enable` について、`app-kit/getting-started.md` 156-161行（v0.12.2。v0.11.1 では 156-160行）は「Enable refuses every app that is not built in, even one that ships only an agent and a skill」と記述します。`app-kit/publishing-guide.md` 373-376行（v0.12.2。v0.11.1 では 365-368行、v0.9.0 では 351-354行）は、拒否されるのは実行コードの面で、agents・skills・MCP サーバ宣言・cron 定義・UI バンドルなどの非実行リソースは影響を受けないと記述します。
 
 ### 信頼の前提: App のコードは Gateway と同じ権限で動く
 
-App の実行コードが承認され有効になると、その App のバックエンドフックとルートハンドラは**Kiro Crew 自身と同じ権限**で動きます（任意の `import`・ファイルシステム・ネットワークのアクセスと、Gateway プロセスのメモリ上の資格情報を含む）。App コード自体を囲むプロセスレベルのサンドボックスは現在ありません。App の別プロセスのバックエンドは、サンドボックスのバックエンドがあれば OS サンドボックスの `standard` モードで起動されますが、これは同一プロセス内のモジュールを囲みません（`architecture/app-platform-trust-model.md` 7-25行。v0.11.1 で後半の 1 文が加わりました）。信頼できる App だけを有効にしてください。
+App の実行コードが承認され有効になると、その App のバックエンドフックとルートハンドラは**Kiro Crew 自身と同じ権限**で動きます（任意の `import`・ファイルシステム・ネットワークのアクセスと、Gateway プロセスのメモリ上の資格情報を含む）。App コード自体を囲むプロセスレベルのサンドボックスは現在ありません。App の別プロセスのバックエンドは、サンドボックスのバックエンドがあれば OS サンドボックスの `standard` モードで起動されますが、これは同一プロセス内のモジュールを囲みません（`architecture/app-platform-trust-model.md` 7-31行。v0.11.1 で後半の 1 文が加わり、v0.12.2 の同ファイルは `permissions.mcpTools` による App 自身のエージェントの絞り込みを記述します）。信頼できる App だけを有効にしてください。
 
-### App の権限モデルの記述（3つの出典）
+### App の権限モデルの記述（出典間の違い）
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - **公式 `apps`**（Page updated 2026-10-12、128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行）
-> - **`security.md` 3348行**（v0.9.0 では 2839行）: マニフェストの `permissions` ブロックは「neither enforced nor even surfaced today」（`validate_permissions`／`format_permissions_summary` は配線されていない）
-> - **`architecture/app-platform-trust-model.md` 17-23行**（v0.11.1 も同旨）: `permissions.cron`・`events`・`spawn`・`storage`・`jobs` は `AppContext` に載る SDK オブジェクトだけを決める。`permissions.mcpTools` は「validated and displayed」だが、実行時の呼び出し箇所がない。インポート・ファイルシステム・ネットワーク・サブプロセスの使用は、どちらの仕組みも制限しない
-> - **`app-kit/manifest-reference.md` 943-944行**（v0.11.1）: `validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されていないが、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる。`security.md` 3348行は「neither enforced nor even surfaced today」と記述し、同じ v0.11.1 の中で食い違っている
+> - **公式 `apps`**（Page updated 2026-10-12。v0.12.2 の固定時点でも sha256 が同じで本文は変わりません。128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行）
+> - **`security.md` 961・4041-4043行**（v0.12.2）: 「`mcpTools` enforced on app agents, rest advisory」。`mcpTools` が空でない App の自身のエージェントについては強制される
+> - **`architecture/app-platform-trust-model.md` 17-29行**（v0.12.2）: `permissions.cron`・`events`・`spawn`・`storage`・`jobs` は `AppContext` に載る SDK オブジェクトだけを決める。空でない `permissions.mcpTools` は App 自身のエージェントを絞る。ツールの面の絞り込みで、プロセスの境界ではない。インポート・ファイルシステム・ネットワーク・サブプロセスの使用は、どちらの仕組みも制限しない
+> - **`app-kit/manifest-reference.md` 1721-1722行**（v0.12.2）: Gateway 内で読み込まれる App コードについて、ほとんどのフィールドは advisory のまま。`validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されておらず、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる
+>
+> 公式は `mcpTools` を advisory と書き、v0.12.2 の仕様書は App 自身のエージェントに対して強制されると書きます。v0.11.1 の `security.md` と `manifest-reference.md` の食い違い（「neither enforced nor even surfaced today」と `format_permissions_summary` の記述）は、v0.12.2 の `security.md` にその表現がなくなったため、同じ形では残っていません。
 
 **出典**: <https://kiro.dev/docs/crew/apps/>（Page updated 2026-10-12。「Permissions (advisory today)」節）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。724・3348・3350行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。961・4041-4043行。v0.11.1 の記述は commit `fe6f5be` の 724・3348・3350行）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/app-platform-trust-model.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。7-25行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。7-31行）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/manifest-reference.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。943-944行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1721-1722行）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/publishing-guide.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。301-306・373-376・678-680行）
+
+## v0.12.2での変更
+
+v0.11.2・v0.12.0・v0.12.1・v0.12.2 の変更のうち、本ページの範囲のものです。**CHANGELOG に説明があるものは行を示します。それ以外は v0.12.2 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。
+
+### App の権限: `permissions.mcpTools` が強制されるようになった
+
+- 空でない `permissions.mcpTools` は、App 自身のエージェントに対して強制されます。強制の範囲と範囲外は、上記「[権限モデル（一部のみ強制）](#権限モデル一部のみ強制)」を参照してください（`security.md` 961・4041-4043行、`architecture/app-platform-trust-model.md` 17-29行）。CHANGELOG はこの変更を説明していません。公式 `apps` は `mcpTools` を advisory と書いたままです
+
+### built-in App の方針
+
+- Kiro Crew は built-in App を新規に受け付けません。すべての App は、公式レジストリ（`kirodotdev/KiroCrewApps`）に載る専用の GitHub リポジトリに置かれます。パッケージに残る built-in は、利用者の記録・データ・有効状態を保ったまま、段階的に同じ形へ移されます（`app-kit/publishing-guide.md` 394-404行、`app-kit/getting-started.md` 417-420行、`app-kit/README.md` 3-7行、`modules/app-kit-platform.md` 707-712行）
+- 現在の built-in App の件数は、この記述では変わりません。v0.12.2 の件数は `src/` の解析が必要で、未確認です
+
+### マニフェストの署名とリバースプロキシの署名
+
+- `publishProvider` が署名対象のグループに加わりました。`displayName`・`description`・`author` は表示用で署名されません。署名を発行した後でゲートウェイが署名するグループが増えると、その署名はそのゲートウェイで検証に失敗し、インストール・有効化・Gateway 起動時に拒否されます。再署名と再インストールが必要です（`app-kit/manifest-reference.md` 42-52行）
+- リバースプロキシの署名に、**リプレイ耐性のある v2** が加わりました。転送されるすべてのリクエストに `X-KiroCrew-Proxy-Nonce` と、そのノンスを束ねる `X-KiroCrew-Proxy-V2` が付きます。v1 の `X-KiroCrew-Proxy` は変わらず検証でき、60 秒の窓の間は再利用できます。ゲートウェイは呼び出し元が送った同名のヘッダを取り除きます（`architecture/app-platform-trust-model.md` 124-134行、`app-kit/api-reference.md` 1492・1806-1829・1928-1929行）
+- stdio の MCP サーバが `x-kirocrew-session-label: true` を宣言すると、環境変数 `KIROCREW_SESSION_LABEL` にセッションキーを受け取ります（`app-kit/manifest-reference.md` 115-153行）
+
+### App の操作
+
+- App のページを別ウィンドウに出す操作（Pop out app to its own window）、サイドバーの App の行の右クリックメニュー、Apps > Library で有効な App を先頭に並べる表示が加わりました（CHANGELOG.md v0.12.0節 288行）
+- `kirocrew app update <name> --source <dir>` で、別のディレクトリからインストール済みの App を更新し、そのディレクトリを App の取得元として記憶します（CHANGELOG.md v0.12.0節 300行、`app-kit/publishing-guide.md` 645-646行）
+- MCP App: Bot（v0.11.1 以前は Mate）のスタブ（identity `crewmate:<id>`）は、ワーカーの `kirocrew-mate-worker` プロファイルでガバナンス評価されます（`modules/mcp-apps.md` 107行）。識別子は改称後も crewmate のままです
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/manifest-reference.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/app-platform-trust-model.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/publishing-guide.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+出典: CHANGELOG.md v0.12.0節 288・300行（`b659923`）
 
 ## v0.11.1での変更
 
@@ -139,9 +185,9 @@ v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のもの�
 | 項目 | 内容 |
 |------|------|
 | `config_keys` | トップレベルの `config.json` のオブジェクトキーを App が所有すると宣言します。最大 200 キー、各 200 文字。App がインストールされている間だけ有効で、署名対象のグループに含まれます（`manifest-reference.md` 42-58行、`app-kit-platform.md` 24-37行） |
-| cron の `timeout`・`timeout_secs`・`strict_schedule` | `timeout` は `command`／`script` のサブプロセスの秒数、`timeout_secs` は 1 回の実行全体の秒数（1..86400）で、`command`／`script` では `timeout`（または既定）に後始末の 5 秒を足した値以上が必要です。`strict_schedule`（既定 `false`）を `true` にすると、スケジューラのランダムな開始遅延（日次ジョブで最大 59 分）なしで、分単位ちょうどに起動します（`manifest-reference.md` 156-158行、CHANGELOG.md v0.11.0節 129-133行） |
+| cron の `timeout`・`timeout_secs`・`strict_schedule` | `timeout` は `command`／`script` のサブプロセスの秒数、`timeout_secs` は 1 回の実行全体の秒数（1..86400）で、`command`／`script` では `timeout`（または既定）に後始末の 5 秒を足した値以上が必要です。`strict_schedule`（既定 `false`）を `true` にすると、スケジューラのランダムな開始遅延（日次ジョブで最大 59 分）なしで、分単位ちょうどに起動します（`manifest-reference.md` 156-158行、CHANGELOG.md v0.11.0節 467-471行（v0.11.1 のタグでは 129-133行）） |
 | `backend.signedPrincipal` | 既定 `false`。JSON の `true` のときだけ、リバースプロキシが転送するすべてのリクエストに署名付きの `X-KiroCrew-Principal` を付けます。種別は `owner-session`・`app-token`・`agent-tool`・`none` です。新しい権限は与えず、Gateway が既に認証した ID を渡すだけです。`owner-session` は、ダッシュボードのオーナーのセッション Cookie で認証されたリクエストにだけ付きます（`manifest-reference.md` 690・701-708行、`app-kit/api-reference.md` 1479-1590行） |
-| `permissions.proposeCrewmate` | **Preview、オフ**。`ctx.crewmate` はリテラル `true` でなければ `None` です（`manifest-reference.md` 921行）。呼称は仕様書のままで、UI では Mate（v0.10.0 以前・公式ページでは crewmate）です |
+| `permissions.proposeCrewmate` | **Preview、オフ**。`ctx.crewmate` はリテラル `true` でなければ `None` です（`manifest-reference.md` 921行）。呼称は仕様書のままで、UI では v0.12.0 以降は Bot（v0.11.0〜v0.11.1 は Mate、v0.10.0 以前・公式ページでは crewmate）です |
 | `contributes.sessionControls[].icon` | `AudioLines`・`Mic` が使えるようになりました（`manifest-reference.md` 243・535行） |
 | 予約名 | `library`（`/apps/library` を静的ページで提供）が加わりました。既存の `registry`・`registries`・`blob`・`install`・`register` と同様に拒否されます（`app-kit/publishing-guide.md` 51行） |
 | MCP サーバの `env` の `secret://<name>` | kiro-cli が App のサーバを起動するとき**解決されず、参照のテキストがそのまま渡ります**。登録時に警告をログに書きます。App が vault のシークレットを受け取る方法は未決定と記述されています（`manifest-reference.md` 104-110行） |
@@ -150,8 +196,8 @@ v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のもの�
 
 ### App の更新通知と ChatEmbed
 
-- **更新通知**: 外部レジストリの App に新しい版が出ると、ベル通知（版ごとに 1 回）と Discover の保留中更新数で伝わります。App 自身も `useAppInfo().update` で同じ答えを読めます。判定の根拠は `version` だけです。インストールの同意ゲートは、コミュニティレジストリのレビュー tier を表示します（CHANGELOG.md v0.11.0節 177-180行、`app-kit/publishing-guide.md` 66-80行）
-- **`ChatEmbed` の `hide` プロップ**: `header`・`attach`・`stop`・`queue`・`toolDetails`・`followUps` を隠せます。`attach` を隠すと貼り付けやドロップは拒否され、アップロードされません。どのキーも権限は与えません（CHANGELOG.md v0.11.0節 177-180行、`app-kit-platform.md` 58-76行）
+- **更新通知**: 外部レジストリの App に新しい版が出ると、ベル通知（版ごとに 1 回）と Discover の保留中更新数で伝わります。App 自身も `useAppInfo().update` で同じ答えを読めます。判定の根拠は `version` だけです。インストールの同意ゲートは、コミュニティレジストリのレビュー tier を表示します（CHANGELOG.md v0.11.0節 515-518行（v0.11.1 のタグでは 177-180行）、`app-kit/publishing-guide.md` 66-80行）
+- **`ChatEmbed` の `hide` プロップ**: `header`・`attach`・`stop`・`queue`・`toolDetails`・`followUps` を隠せます。`attach` を隠すと貼り付けやドロップは拒否され、アップロードされません。どのキーも権限は与えません（CHANGELOG.md v0.11.0節 515-518行（v0.11.1 のタグでは 177-180行）、`app-kit-platform.md` 58-76行）
 
 ### Issue Radar（v0.10.0）
 
@@ -175,18 +221,18 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 
 ### App 向けリバースプロキシの上限
 
-`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
+`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行、v0.12.2 では 1748行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
 
 - SSE 以外の応答（仕様書の表現は「ordinary response」）は**合計 30 秒**で打ち切られます
 - `text/event-stream` の応答に合計時間の上限はありませんが、**60 秒以内にイベントまたは `:` コメントを出さないと切断**されます
-- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）
+- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）（`app-kit/api-reference.md` の v0.12.2 では 1490・1762・1800行、v0.11.1 では 1178・1442・1473行）
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 署名ヘッダの名前について、公式 `apps`（Page updated 2026-10-12）101行は `X-Crew-Proxy: <timestamp>:<hmac-sha256>` と記述し、リポジトリの `app-kit/api-reference.md`（v0.9.0 では 1074・1088・1107行、v0.11.1 では 1437・1451・1470行）と `dev-fleet.md`・`md-notebook.md` は `X-KiroCrew-Proxy` と記述します（v0.7.2 でも同様）。v0.11.1 では、`backend.signedPrincipal` を有効にした App に限り、別のヘッダ `X-KiroCrew-Principal` も付きます（[v0.11.1での変更](#v0111での変更)）。
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 署名ヘッダの名前について、公式 `apps`（Page updated 2026-10-12）101行は `X-Crew-Proxy: <timestamp>:<hmac-sha256>` と記述し、リポジトリの `app-kit/api-reference.md`（v0.9.0 では 1074・1088・1107行、v0.11.1 では 1437・1451・1470行、v0.12.2 では 1757・1778・1797行）と `dev-fleet.md`・`md-notebook.md` は `X-KiroCrew-Proxy` と記述します（v0.7.2 でも同様）。v0.11.1 以降、`backend.signedPrincipal` を有効にした App に限り、別のヘッダ `X-KiroCrew-Principal` も付きます（[v0.11.1での変更](#v0111での変更)）。v0.12.2 では、v1 の `X-KiroCrew-Proxy` に加えて、リプレイ耐性のある `X-KiroCrew-Proxy-V2` と `X-KiroCrew-Proxy-Nonce` も付きます（[v0.12.2での変更](#v0122での変更)）。
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** Python クライアント `kirocrew-client` の入手方法について、公式 `apps/sdk`（Page updated 2026-09-25）16・59行は「`pip install kirocrew-client`」と記述します。リポジトリの `app-kit/api-reference.md`（v0.9.0 では 28-31・848-854行、v0.11.1 では 18・1187行）は、PyPI に公開されておらず `pip install kirocrew-client` は動かない（ソースチェックアウトからのインストールのみ）と記述します（v0.7.2 の同ファイルも「not published to PyPI」）。
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** Python クライアント `kirocrew-client` の入手方法について、公式 `apps/sdk`（Page updated 2026-09-25）16・59行は「`pip install kirocrew-client`」と記述します。リポジトリの `app-kit/api-reference.md`（v0.9.0 では 28-31・848-854行、v0.11.1 では 18・1187行、v0.12.2 では 18・1500行）は、PyPI に公開されておらず `pip install kirocrew-client` は動かない（ソースチェックアウトからのインストールのみ）と記述します（v0.7.2 の同ファイルも「not published to PyPI」）。
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/api-reference.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。1428・1437-1470・1569・18・1187行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1748・1757-1797・2014・18・1500行。v0.11.1 の記述は commit `fe6f5be` の 1428・1437-1470・1569・18・1187行）
 **出典**: <https://kiro.dev/docs/crew/apps/>・<https://kiro.dev/docs/crew/apps/sdk/>（Page updated 表記あり）
 
 ## v0.8.0での変更
@@ -199,7 +245,7 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 | **Code Review Sage の Requests タブ** | Pull requests・Reviews の隣に Requests タブが加わりました。自分にレビューを求めている、自分のリポジトリ横断の open な Pull Request を表示し、選択して Sage のレビューを開始します。サインイン済みの GitHub CLI が必要で、タブを開いたときと更新ボタンで更新されます。Code Review Sage は opt-in の builtin（既定オフ）です | CHANGELOG 399-404行 |
 | **Papyrus のパネル配置** | ファイルツリー・PDF プレビュー・共同執筆パネルの境界をドラッグでき、配置と共同執筆パネルの開閉状態が記憶されます | CHANGELOG 383-386行 |
 | **MCP App からチャットへメッセージを送れる** | 次節を参照 | CHANGELOG 380-382行 |
-| **共有 MCP バックエンドの Stub レビュー（Developer Mode）** | [08_mcp-integration.md](08_mcp-integration.md#共有-mcp-バックエンドの-stub-レビューdeveloper-mode) を参照 | CHANGELOG 389-394行 |
+| **共有 MCP バックエンドの Stub レビュー（Developer Mode）** | [08_mcp-integration.md](08_mcp-integration.md#共有-mcp-バックエンドの-stub-レビューdeveloper-mode) を参照（v0.12.0 で Developer Mode は廃止） | CHANGELOG 389-394行 |
 
 出典: CHANGELOG.md v0.8.0節 380-404・563-565・576-577・696-699行（`99e6253`）。公式 <https://kiro.dev/docs/crew/apps/>（Page updated 2026-10-12）。
 
@@ -230,7 +276,7 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 - **ダッシュボードのオーナーのセッションからのみ**使え、App のコールバック鍵と元のセッションの紐づけが必要です
 - 公式 `apps`（Page updated 2026-10-12、42-48行）は、1 通はテキストのみで **16,384 文字**まで、**3 秒に 1 通**、**1 つのレンダリング済み App から 20 通まで**と記述しています
 - 仕様書（`modules/mcp-apps.md` 113-127行）: 応答の `{isError: false}` は「受け付けた」という意味で、配信の確認ではありません（Gateway の再起動で待機中のエントリは取り除かれ、待機中に封じ込め設定が変わると落ちることもあります）。非テキストのブロックは受理されず拒否されます
-- **対象**: stub 経由の stdio MCP サーバの描画が前提です（`mcp-apps.md` 3-5行。stub は Developer Mode の MCP Management で設定。[08_mcp-integration.md](08_mcp-integration.md#共有-mcp-バックエンドの-stub-レビューdeveloper-mode) 参照）
+- **対象**: stub 経由の stdio MCP サーバの描画が前提です（`mcp-apps.md` 3-5行。stub は MCP Management で設定。v0.11.1 以前は Developer Mode が必要で、v0.12.0 で Developer Mode は廃止（[08_mcp-integration.md](08_mcp-integration.md#v0122での変更)）。[08_mcp-integration.md](08_mcp-integration.md#共有-mcp-バックエンドの-stub-レビューdeveloper-mode) 参照）
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 上限について、公式 `apps` 46行は「16,384 characters, one message per three seconds, and 20 messages from one rendered app」と記述します。仕様書 `mcp-apps.md` 119行（v0.11.1 でも同じ）は「a 16 KiB total-text cap」と記述し（バイトと文字で単位が異なります）、3 秒・20 通の数値は定数名（`_MESSAGE_MAX_PER_SPOOL` など）で言及するだけで、値を書いていません。
 
@@ -294,7 +340,7 @@ App のストアは **Apps → Discover** から開きます。カタログを**
 | `dependencies.optionalCommands` | 検出して報告するがインストールを止めないシステムコマンド（既定 `[]`） |
 | `ctx.scrub.outbound(text)` | 外に出す前に資格情報と持ち出しURLを伏せる。**Gateway 内で動く `backend.hooks.*` のみ**で利用可（`kirocrew-client` を使う独立バックエンドプロセスには渡されない） |
 | `ctx.audit.record(...)` | App に帰属するセキュリティイベントを、Gateway と同じ監査ログに追記（ベストエフォート。同じく Gateway 内フックのみ） |
-| MCPサーバの埋め込みUI | Gateway スタブ経由のサーバのUIがダッシュボードの色・フォント・角丸・影を継承。**Developer Mode を有効にし**、Developer → MCP Management でルーティングしたサーバが対象 |
+| MCPサーバの埋め込みUI | Gateway スタブ経由のサーバのUIがダッシュボードの色・フォント・角丸・影を継承。**Developer Mode を有効にし**（v0.12.0 で廃止）、Developer → MCP Management でルーティングしたサーバが対象。v0.12.0 以降の対象条件は本サイトでは確認できていません |
 
 `contributes.sessionControls`（コンポーザ横の最大2つのコントロール）は v0.6.0 の CHANGELOG（799行）で追加済みです。
 
@@ -337,7 +383,7 @@ v0.3.0のCHANGELOG（93行）は「**### Two new apps, and a store worth browsin
 
 **インストール済みAppは、manifestが宣言したイベントスコープのみを受け取ります。** ユーザーのチャット・スケジュールジョブの結果・他Appの活動を**観測できなくなりました**。
 
-出典: CHANGELOG.md v0.3.0節 212行（`21584ea`）。上記「[権限モデル（advisory）](#権限モデルadvisory)」は`app.json`の`permissions`宣言が**インプロセスでは強制されていない**ことを述べていますが、**イベントスコープについてはv0.3.0で実際に制限が入った**ことになります。両者は別のレイヤーの話です。セキュリティ全体は [09_security.md](09_security.md) を参照してください。
+出典: CHANGELOG.md v0.3.0節 212行（`21584ea`）。上記「[権限モデル（一部のみ強制）](#権限モデル一部のみ強制)」は`app.json`の`permissions`宣言が**インプロセスでは強制されていない**ことを述べていますが、**イベントスコープについてはv0.3.0で実際に制限が入った**ことになります。両者は別のレイヤーの話です。セキュリティ全体は [09_security.md](09_security.md) を参照してください。
 
 ### その他
 
@@ -348,12 +394,12 @@ v0.3.0のCHANGELOG（93行）は「**### Two new apps, and a store worth browsin
 
 ## 未確認事項
 
-- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版**: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版の `src/` は取得していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 24件](#builtin-app-24件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
-- `minCrewVersion`（旧キー名）を書いたマニフェストの扱い（v0.11.1 の公式・仕様書のどちらにも記載なし）
+- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版と、v0.12.2 の builtin App の件数**: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版と v0.12.2 の `src/` は解析していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 24件](#builtin-app-24件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
+- `minCrewVersion`（旧キー名）を書いたマニフェストの扱い（v0.12.2 の公式・仕様書のどちらにも記載なし）
 - `kirocrew app init <name> [--ui] [--backend] [--cron]`（雛形の生成）は `app-kit` のドキュメント（`getting-started.md` 12-17行ほか）にだけ現れ、`modules/cli.md` と公式には記載がありません。本ページでは扱いません
-- App の権限モデル（`security.md` と `manifest-reference.md` 943-944行の食い違いを含む）、MCP App の送信上限、リバースプロキシのヘッダ名、`kirocrew-client` の入手方法は、出典間で記述が異なります（上記の各 ⚠ を参照）
+- App の権限モデル（公式と v0.12.2 の仕様書の差を含む）、MCP App の送信上限、リバースプロキシのヘッダ名、`kirocrew-client` の入手方法は、出典間で記述が異なります（上記の各 ⚠ を参照）
 - 「2つの新App」の食い違い（v0.3.0）は継続しています（CHANGELOG の v0.3.0節・v0.1.2節は v0.11.1 のファイルでも文面が変わりません）
-- 公式 `apps`（Page updated 2026-10-12）の画面名の記述はなく、「Third-party apps」と「Trusted apps」のどちらが現在の画面名かは、公式からは確認できません（v0.11.1 の仕様書は前者）
+- 公式 `apps`（Page updated 2026-10-12）の画面名の記述はなく、「Third-party apps」と「Trusted apps」のどちらが現在の画面名かは、公式からは確認できません（v0.12.2 の仕様書 `publishing-guide.md` 301-306行・`getting-started.md` 158-161行は前者）
 
 ## 関連リンク
 

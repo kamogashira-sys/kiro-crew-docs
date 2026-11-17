@@ -4,7 +4,7 @@
 
 **出典**: <https://kiro.dev/docs/crew/chat/artifacts/>・<https://kiro.dev/docs/crew/features/artifact-deploy/>（Page updated 表記あり）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -13,6 +13,7 @@
 - [2つのArtifacts概念](#2つのartifacts概念)
 - [チャット内Artifacts](#チャット内artifacts)
 - [Artifact Deploy](#artifact-deploy)
+- [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.7.0での変更](#v070での変更)
@@ -30,7 +31,7 @@
 | ① | **チャット内のArtifacts** | `docs/crew/chat/artifacts/` | 会話の中で生成・閲覧する成果物（永続的な識別子・バージョン履歴を持つ） |
 | ② | **Artifact Deploy** | `docs/crew/features/artifact-deploy/` | 生成物を自分のAWSアカウントへワンクリックデプロイする機能。公式ナビの表示名は「**Artifacts**」 |
 
-> Rev 1（旧版計画）では②の担当ページが存在せず、公式49ページの中で唯一未割当のままだった経緯があります。本ページで両方を扱うことでこれを解消しています。
+> Rev 1（旧版計画）では②の担当ページが存在せず、当時の公式ページ（49件）の中で唯一未割当のままだった経緯があります。本ページで両方を扱うことでこれを解消しています。
 
 ## チャット内Artifacts
 
@@ -48,7 +49,7 @@
 
 ### ウィジェットの自動登録
 
-`artifacts.md` 960-1015行（v0.9.0 では 902-998行）は、自動登録の条件を次のとおり記述しています。
+`artifacts.md` 972-1027行（v0.11.1 では 960-1015行、v0.9.0 では 902-998行）は、自動登録の条件を次のとおり記述しています。
 
 - エージェントが発行した `<mcwidget>` は、アシスタントの発言区間が確定したときにバックエンドが自動で登録します。登録された記録は**ピン留めなし**で、ライブラリの項目ではなく「記録」です。ウィジェット上の星は、記録の作成ではなく `pinned` の切り替えです
 - 登録は**冪等**です。同じスラッグが既にあれば触りません。明示的な `slug=` 属性付きのウィジェットは、新規作成ではなく既存の artifact を指す再掲示として扱われ、登録されません
@@ -56,7 +57,7 @@
 - **保持**: 自動登録されたままの記録は、`MAX_AUTO_WIDGET_ARTIFACTS`（200）を超えると古い順に削除されます。削除の対象になるのは、ピン留め・フォルダ・公開・フォーク情報・説明／タグ・編集・コメントのいずれも無い記録だけです。明示的な保存で作った artifact は削除されません
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。8-17行・960-1015行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。8-17行・972-1027行）
 
 ダッシュボードには閲覧・検索用の `/artifacts` ライブラリページと、バージョンドロップダウン付きの `/artifacts/<slug>` スタンドアロンビューがあります。
 
@@ -73,21 +74,21 @@
         └── …
 ```
 
-`kind` フィールドは `widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard` の 9 値のenumで（v0.9.0 は `dashboard` を除く 8 値）、保存時に呼び出し元が省略すると推論されます。`dashboard` は推論で返らず、呼び出し元が明示します（[v0.11.1での変更](#v0111での変更)）。`source` に保存される値は `chat`（既定）／`cron`／`subagent`／`manual`／`import`／`dashboard`／`slack`／`cli`／`task-runner`／`unknown` の **10 種**です。MCP の保存スキーマが明示的に受け付けるのは先頭の 5 種です（`artifacts.md` 246・1183行。v0.9.0 では 329・1122行）。v0.7.2 の仕様書は 5 種を記述していました。
+`kind` フィールドは `widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard` の 9 値のenumで（v0.9.0 は `dashboard` を除く 8 値）、保存時に呼び出し元が省略すると推論されます。`dashboard` は推論で返らず、呼び出し元が明示します（[v0.11.1での変更](#v0111での変更)）。`source` に保存される値は `chat`（既定）／`cron`／`subagent`／`manual`／`import`／`dashboard`／`slack`／`cli`／`task-runner`／`unknown` の **10 種**です。MCP の保存スキーマが明示的に受け付けるのは先頭の 5 種です（`artifacts.md` 251・1191-1200行。v0.11.1 では 246・1183行、v0.9.0 では 329・1122行）。v0.7.2 の仕様書は 5 種を記述していました。
 
 **出典**（保存レイアウト・`kind`・`source`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。228-246・1176-1185行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。233-251・1191-1200行）
 
 ### 保存・バージョン・タグの規則
 
-`artifacts.md`（v0.11.1。v0.9.0 の記述と同内容を確認しました）の記述です。CHANGELOG/Release 本文は、このうち次の項目を説明していません（v0.7.2 の仕様書との差は各項目に示します）。
+`artifacts.md`（v0.12.2。v0.11.1・v0.9.0 の記述と同内容を確認しました）の記述です。CHANGELOG/Release 本文は、このうち次の項目を説明していません（v0.7.2 の仕様書との差は各項目に示します）。
 
-- **スナップショット**: `update(slug, content=…, snapshot=False)` はバージョンを増やさずに現在の内容を更新し、`snapshot=True` のときバージョン番号が増えて `versions/vN.html` が書かれます。**MCP の `artifact_update` は既定でスナップショットを取り、ダッシュボードの Save は `snapshot: true` を送らない限り取りません**（1791-1794行・496行。v0.9.0 では 1298-1307行）。`artifact_revert` は以前のバージョンの内容を、`reverted` タグ付きの新しいスナップショットとして書き込みます（453行。v0.9.0 では 498行）
-- **同時書き込みの検出**: `PATCH /api/artifacts/{slug}` は、内容を書くたびに入れ替わる `content_token` を持ちます。直前の読み取りの `expected_token` を付けると、その後に別の内容の書き込みがあった場合は 409（`artifact_conflict`）で何も書かれず、不正な値は 400 です（252・496行。v0.9.0 では 541行）
-- **コメントの取得**: `artifact_get_comments` は `exclude_resolved=true` で解決済みスレッドをスレッドの根単位で除外できます（461・1818行。v0.9.0 では 506・1328行）
-- **オーナー限定**: ダッシュボードから artifact の状態を変えるルート（作成・編集・削除・公開・共有・フォルダ・ピン・コメントなど）は、ダッシュボードのオーナーだけが使え、オーナー以外にはすぐに 403（`owner_only`）が返ります。Gateway ループバックの内部経路（エージェントの `artifact_*` ツール・CLI・App のドライバ）と、マニフェストの付与の範囲内の App トークンは対象外で、それぞれ自身の規則に従います（216-223行。v0.9.0 では 300-307行）
+- **スナップショット**: `update(slug, content=…, snapshot=False)` はバージョンを増やさずに現在の内容を更新し、`snapshot=True` のときバージョン番号が増えて `versions/vN.html` が書かれます。**MCP の `artifact_update` は既定でスナップショットを取り、ダッシュボードの Save は `snapshot: true` を送らない限り取りません**（1817-1820行・503行。v0.11.1 では 1791-1794行・496行、v0.9.0 では 1298-1307行）。`artifact_revert` は以前のバージョンの内容を、`reverted` タグ付きの新しいスナップショットとして書き込みます（458行。v0.11.1 では 453行、v0.9.0 では 498行）
+- **同時書き込みの検出**: `PATCH /api/artifacts/{slug}` は、内容を書くたびに入れ替わる `content_token` を持ちます。直前の読み取りの `expected_token` を付けると、その後に別の内容の書き込みがあった場合は 409（`artifact_conflict`）で何も書かれず、不正な値は 400 です（257・503行。v0.11.1 では 252・496行、v0.9.0 では 541行）
+- **コメントの取得**: `artifact_get_comments` は `exclude_resolved=true` で解決済みスレッドをスレッドの根単位で除外できます（466・1844行。v0.11.1 では 461・1818行、v0.9.0 では 506・1328行）
+- **オーナー限定**: ダッシュボードから artifact の状態を変えるルート（作成・編集・削除・公開・共有・フォルダ・ピン・コメントなど）は、ダッシュボードのオーナーだけが使え、オーナー以外にはすぐに 403（`owner_only`）が返ります。Gateway ループバックの内部経路（エージェントの `artifact_*` ツール・CLI・App のドライバ）と、マニフェストの付与の範囲内の App トークンは対象外で、それぞれ自身の規則に従います（221-228行。v0.11.1 では 216-223行、v0.9.0 では 300-307行）
 
-値の上限（`artifacts.md` 1176-1185行。v0.9.0 では 1109-1124行）:
+値の上限（`artifacts.md` 1191-1200行。v0.11.1 では 1176-1185行、v0.9.0 では 1109-1124行）:
 
 | 項目 | 上限 |
 |------|------|
@@ -102,7 +103,7 @@
 v0.7.2 の仕様書でも、`slug`・`name`・`description`・本文・保持バージョン数・自動登録ウィジェット数は同じ値でした。変わったのは次の3点です。`tags`（v0.7.2 の検証表は「each ≤ 64 chars」とだけ記述し、フィールド表は「alphanumeric / `_`, `:`, `.`, `-`」と記述していました。v0.7.2 `artifacts.md` 687・57行）、`kind` の検証表への `image` の記載（`kind` のフィールド表には v0.7.2 でも `image` が記載されていました。v0.7.2 `artifacts.md` 52・689行）、`source` の種類（5 → 10）。
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。216-223・252・450・453・461・496・1176-1185・1791-1794・1818行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。221-228・257・455・458・466・503・1191-1200・1817-1820・1844行）
 
 ## Artifact Deploy
 
@@ -129,24 +130,49 @@ v0.7.2 の仕様書でも、`slug`・`name`・`description`・本文・保持バ
 
 既定のTTL（72時間）のクリーンアップには**reaperスタック**（`install-reaper.sh`）— アカウント内のLambdaが期限切れのデプロイを削除します。これがない場合、有限TTLのデプロイは拒否されます（409）。
 
+## v0.12.2での変更
+
+v0.12.0〜v0.12.2 の変更のうち、本ページの範囲のものです。**CHANGELOG に説明が無いものは v0.12.2 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。
+
+### Knowledge の重複排除が artifact 単位になった
+
+- Knowledge Library の重複排除は、artifact ごとに行われます。同じ内容の 2 つの artifact は別々の単位のままです。重複排除で負けた側の artifact の items は削除され、その `artifact_item_state` の行は `deduped` になり、勝った側が `merged_into_source_id` で示されます。フォルダ由来のコピーは artifact 由来のコピーより優先されます（`artifacts.md` 2095-2105行）
+- v0.11.1 の `artifacts.md`（2065-2073行）は、artifact のソースを重複排除から**完全に除外**すると記述していました。CHANGELOG はこの変更を説明していません。Knowledge Library 側の記述は [05_knowledge-library.md](05_knowledge-library.md) を参照してください
+
+### Dashboard と Bot
+
+- Bot（v0.12.0 で Mate から改称）の呼称変更は `kind: "dashboard"` の artifact・MCP ツール名に及びません。`kirocrew-panel` の `dashboard_*` ツール名は変わりません（[04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md)）
+
+### その他
+
+- 失敗したワークフローは `ended_at` から 24 時間 blocked として扱い、それ以降は `stopped` として扱います（`artifacts.md` 182-186行）
+- CLI の `show --version N` の `N` は 1 以上です（同 493-494行）
+- `GET /api/artifacts/{slug}/app-preview` は、成功時に `{available: true, base, expires_in}` を返します。直接のローカル呼び出し元でない場合は `{available: false}` を返し、それ以外の失敗はすべて `{available: false, remote_framable}` を返します（同 2382行）。`/api/deploy/pending` の各行に `expires_at_epoch`（作成から 1 時間）が付きます（同 2416行）
+- SVG artifact は専用のシャドウルートでスタイルを閉じ込め、許可リスト方式でスタイルを絞ります（同 2501-2518行）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
 ## v0.11.1での変更
 
-v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のものです。CHANGELOG に説明があるものは行を示します。**それ以外は v0.11.1 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。「Mate」は v0.11.0 以降の UI と CHANGELOG の呼称です（v0.10.0 以前、および公式ページでは crewmate。コード識別子・API パス・設定キーは crewmate のままです。CHANGELOG.md v0.11.0節 59・74-75行）。
+v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のものです。CHANGELOG に説明があるものは行を示します。**それ以外は v0.11.1 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。「Mate」は v0.11.0〜v0.11.1 の UI と CHANGELOG の呼称です（v0.12.0 で UI は **Bot** に改称されました。v0.10.0 以前、および公式ページでは crewmate。コード識別子・API パス・設定キーは crewmate のままです。CHANGELOG.md v0.11.0節 59・74-75行、v0.12.0節 194-198行）。
 
 ### Dynamic Dashboard が Preview でなくなった（v0.10.0）
 
-- **Dashboard タブは Feature Preview を要しなくなりました**。メインセッションのサイドパネルに専用の Dashboard が出ます。**Automatic cards for all sessions** は Settings → Developer の専用カードに移り、既定オフのままです（CHANGELOG.md v0.10.0節 249-251行）
+- **Dashboard タブは Feature Preview を要しなくなりました**。メインセッションのサイドパネルに専用の Dashboard が出ます。**Automatic cards for all sessions** は Settings → Developer の専用カードに移り、既定オフのままです（CHANGELOG.md v0.10.0節 588-590行（v0.11.1 のタグでは 249-251行））
 - 仕様書の記述: Dynamic Dashboard の表示面は全員に有効です（+ メニューの項目、保存済みの Dashboard タブ、Sessions メニューの All Dashboards、Crew チャットの Dashboard タブ）。Automatic cards for all sessions は Settings > Developer に専用カードがあり、ゲートウェイ全体の課金設定として既定オフです（`artifacts.md` 150-153行）。v0.9.0 の仕様書は、`PREVIEW_DASHBOARD` が既定オフで入口を制御すると記述していました
 - **ルートセッションのサイドパネルの Dashboard**: ルートセッションの Dashboard は、Mate と共有する組み込みテンプレートから描かれます。読み取りは `GET /api/chat/slots/{slot}/dashboard`（オーナー限定。App からの呼び出しは拒否）で、ルートでないセッションは 404 `not_root_session` です。パネルは Overview の区画を落とし、Questions から開きます（`artifacts.md` 113-146行）
 - **`task-dashboard` タグ付きの artifact は読まれません**。ステータスタイルの HUD はコンポーザの上に描かれず、エージェントが発行した `task-dashboard` artifact は、パネルにも全セッション表示にも読まれません（`artifacts.md` 147-148行）。v0.9.0 の仕様書は、これを「モデルが作ったタスクビュー」と記述していました
-- **Mate が自分のページを書きます**: Mate は `dashboard` skill でギャラリーから自分のページを作り、Dashboard タブで保存か破棄を選びます（CHANGELOG.md v0.10.0節 253-255行）。v0.11.0 では、Mate が自分のページにテーマを付け、apply で公開し、1 回の呼び出しでロールバックでき、自分のページを PNG で見られます（CHANGELOG.md v0.11.0節 79-82行）。仕様書は「Save はページを保存し、apply はそれを公開する。プレビューの段階はない」と記述します（`artifacts.md` 1583行）。これらのツールは `kirocrew-panel` の `dashboard_*` です（[08_mcp-integration.md](08_mcp-integration.md#管理対象のmcpサーバ)）
-- 以前の本ページは「crewmate が自分でページを書くことはできない」と書いていました。これは v0.9.0 の公式 `capabilities/agents` の記述に基づくもので、v0.10.0 以降の CHANGELOG・仕様書とは合いません
+- **Mate（v0.12.0 以降は Bot）が自分のページを書きます**: Mate は `dashboard` skill でギャラリーから自分のページを作り、Dashboard タブで保存か破棄を選びます（CHANGELOG.md v0.10.0節 592-594行（v0.11.1 のタグでは 253-255行））。v0.11.0 では、Mate が自分のページにテーマを付け、apply で公開し、1 回の呼び出しでロールバックでき、自分のページを PNG で見られます（CHANGELOG.md v0.11.0節 417-420行（v0.11.1 のタグでは 79-82行））。仕様書は「Save はページを保存し、apply はそれを公開する。プレビューの段階はない」と記述します（`artifacts.md` 1598行。v0.11.1 では 1583行）。これらのツールは `kirocrew-panel` の `dashboard_*` です（[08_mcp-integration.md](08_mcp-integration.md#管理対象のmcpサーバ)）
+- 以前の本ページは「crewmate が自分でページを書くことはできない」と書いていました。これは v0.9.0 の公式 `capabilities/agents`（Page updated 2026-10-20）の記述に基づくもので、v0.10.0 以降の CHANGELOG・仕様書とは合いませんでした。公式は Page updated 2026-11-11 で、0.11 以降は書けるという記述に変わっています（下記の ⚠）
 
-> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** Dynamic Dashboard の扱いについて、CHANGELOG.md v0.10.0節 249-251行（2026-10-15）と `artifacts.md` 150-153行（v0.11.1）は、Feature Preview を要しないと記述します。公式 `capabilities/agents`（Page updated 2026-10-20）は、見出しを「Dynamic Dashboard (Preview)」とし、Settings → Developer → Feature Previews → Dynamic Dashboard をオンにして使うと記述します。さらに同ページは、crewmate は出荷済みの 12 のページから選ぶだけで、自分のページを書けないと記述します（128-132行）。公式ページの更新日の方が CHANGELOG の日付より新しい一方、公式は v0.10.0 の後も Preview と書いています。
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** Dynamic Dashboard が Feature Preview かどうかについて、CHANGELOG.md v0.10.0節 588-590行（v0.11.1 のタグでは 249-251行）（2026-10-15）と `artifacts.md` 150-153行（v0.12.2 でも同じ）は、Feature Preview を要しないと記述します。公式 `capabilities/agents`（Page updated 2026-11-11）は、見出しを「Dynamic Dashboard (Preview)」とし、Settings → Developer → Feature Previews → Dynamic Dashboard をオンにして使うと記述します（128-130行）。公式ページの更新日の方が CHANGELOG の日付より新しい一方、公式は v0.10.0 の後も Preview と書いています。
+>
+> **解消した点**: 「crewmate が自分のページを書けるか」は、公式 `capabilities/agents` の前回の固定時点（Page updated 2026-10-20）は書けないと記述していました。Page updated 2026-11-11 の同ページは、「In Kiro Crew 0.11, it can also build and theme a page of its own」と記述し（132行）、CHANGELOG・仕様書と一致します（`artifacts.md` 1598行も「Save stores the page; apply puts it live」と記述）。
 
 ### `kind` に `dashboard` が加わった
 
-`kind` の列挙は **9 値**（`widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard`）になりました（`artifacts.md` 245・1182行。v0.9.0 は `dashboard` を除く 8 値）。`dashboard` は推論では返らず、呼び出し元が明示します（同 1592行）。`kind="dashboard"` の artifact は、Mate 1 人のレイアウトパッケージ（`bound_to`・`model`・`view`・`theme`）を保持します。呼び出し元の `snapshot` は無視され、レイアウトが変わったかどうかで版が決まります（同 1246-1270行）。`source` の 10 値、`slug`／`name`／`description`／`tags` の上限、本文 25 MiB、`MAX_VERSIONS` 50、`MAX_AUTO_WIDGET_ARTIFACTS` 200 は変わりません（同 1176-1185行）。
+`kind` の列挙は **9 値**（`widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard`）になりました（`artifacts.md` 250・1191-1200行。v0.11.1 では 245・1182行。v0.9.0 は `dashboard` を除く 8 値）。`dashboard` は推論では返らず、呼び出し元が明示します（同 1607行。v0.11.1 では 1592行）。`kind="dashboard"` の artifact は、Mate 1 人のレイアウトパッケージ（`bound_to`・`model`・`view`・`theme`）を保持します。呼び出し元の `snapshot` は無視され、レイアウトが変わったかどうかで版が決まります（同 1263-1285行。v0.11.1 では 1246-1270行）。`source` の 10 値、`slug`／`name`／`description`／`tags` の上限、本文 25 MiB、`MAX_VERSIONS` 50、`MAX_AUTO_WIDGET_ARTIFACTS` 200 は変わりません（同 1191-1200行。v0.11.1 では 1176-1185行）。
 
 ### 公開の可視性と公開済みリンク
 
@@ -162,17 +188,17 @@ v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のもの�
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 出典: CHANGELOG.md v0.10.0節 249-255行・v0.11.0節 79-82・108-109行（`fe6f5be`）
-**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20。「Dynamic Dashboard (Preview)」節）
+**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11。「Dynamic Dashboard (Preview)」節）
 
 ## v0.9.0での変更
 
 ### Dynamic Dashboard（Preview・既定オフ）
 
-> **v0.10.0 で Preview ではなくなりました**（上記「[v0.11.1での変更](#v0111での変更)」）。以下は v0.9.0 時点の記述です。公式 `capabilities/agents` は引き続き Preview と記述し、出典間で食い違っています。
+> **v0.10.0 で Preview ではなくなりました**（上記「[v0.11.1での変更](#v0111での変更)」）。以下は v0.9.0 時点の記述です。公式 `capabilities/agents`（Page updated 2026-11-11）は引き続き Preview と記述し、出典間で食い違っています。
 
 **Dynamic Dashboard は developer Feature Preview で、既定オフです**（v0.9.0 時点。Settings → Developer → Feature Previews。`PREVIEW_DASHBOARD`）。CHANGELOG は、Settings → Developer → Feature Previews → Dynamic Dashboard をオンにすると、crewmate（v0.11.0 以降の UI では Mate）のサイドパネルに Dashboard タブが開くと記載していました（CHANGELOG.md v0.9.0節 30-41行）。
 
-- **12 のページから選ぶ**: 既定ではプロジェクトレポートを表示し、スタンドアップ・ロードマップ・かんばんなど、出荷済みの別のページはチャットで crewmate に頼みます（CHANGELOG の記述。公式 `capabilities/agents`（Page updated 2026-10-20）128-132行も同じ Preview 機能として記述し、Kiro Crew が出荷するページから選ぶだけで、crewmate が自分でページを書くことはできないとしています）
+- **12 のページから選ぶ**: 既定ではプロジェクトレポートを表示し、スタンドアップ・ロードマップ・かんばんなど、出荷済みの別のページはチャットで crewmate に頼みます（CHANGELOG の記述。公式 `capabilities/agents` の 2026-10-20 版 128-132行も同じ Preview 機能として記述し、Kiro Crew が出荷するページから選ぶだけで、crewmate が自分でページを書くことはできないとしていました。2026-11-11 版は 0.11 以降は書けると記述します）
 - **数値は記録から**: 図の数値はすべて crewmate の crew log から読み取られます。測られていないコストは 0 ではなくダッシュで表示され、crewmate 自身が書いた値には「crewmate wrote this」の印が付きます（CHANGELOG の記述）
 - **全セッションのカード**: 同じ Preview が、コンポーザの上にステータス行と All Dashboards ページを加えます。**Automatic cards for all sessions** スイッチをオンにすると、各セッションの直近の作業と次の手順の要約が保たれます（CHANGELOG の記述）
 - **仕様書の記述**: `dashboard.dynamic_dashboard_cards` を有効にすると、ホストのセッションイベントが、そのセッションの直近の（秘匿処理済みの）メッセージだけを使うバックグラウンド更新を積みます。自動カードが付くのは**ルートセッションだけ**で、カードの数値はすべてセッションの crew log を畳み込んだ値です。モデルが書くのは `lede`・`you`・`notes` の 3 つの文だけで、数字を含む出力はカード全体が拒否されます。v0.9.0 の仕様書は、`task-dashboard` タグ付きの HTML／ウィジェット artifact を、モデルが作ったタスクビューと記述していました（`artifacts.md` 35-146行）。v0.11.1 では、この artifact は読まれません（上記「v0.11.1での変更」）
@@ -210,9 +236,9 @@ v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のもの�
 
 ## 未確認事項
 
-- 公式 `chat/artifacts/`（Page updated 2026-09-12）は、ウィジェットの自動登録とスナップショットの既定、タグの規則、`source` の種類を記述していません。これらはリポジトリの `modules/artifacts.md`（v0.11.1）に基づきます
-- Dynamic Dashboard が Preview かどうか、および Mate（公式では crewmate）が自分のページを書けるかどうか: CHANGELOG v0.10.0節・`artifacts.md`（v0.11.1）は Preview 不要と記述し、公式 `capabilities/agents`（Page updated 2026-10-20）は Preview で出荷済みのページから選ぶだけと記述します。本サイトは裁定しません（上記「[v0.11.1での変更](#v0111での変更)」の ⚠ を参照）
-- 上記以外の本ページの記述は、公式2ページ（Page updated 2026-09-12。v0.7.2 の時点から日付・内容とも変更なし）と `modules/artifacts.md`（v0.11.1）で確認済みです。v0.9.0 の節の行番号は v0.9.0 のファイルのものです
+- 公式 `chat/artifacts/`（Page updated 2026-09-12）は、ウィジェットの自動登録とスナップショットの既定、タグの規則、`source` の種類を記述していません。これらはリポジトリの `modules/artifacts.md`（v0.12.2）に基づきます
+- Dynamic Dashboard が Preview かどうか: CHANGELOG v0.10.0節・`artifacts.md`（v0.12.2）は Preview 不要と記述し、公式 `capabilities/agents`（Page updated 2026-11-11）は「Dynamic Dashboard (Preview)」と記述します。本サイトは裁定しません（上記「[v0.11.1での変更](#v0111での変更)」の ⚠ を参照）。Bot（公式では crewmate）が自分のページを書けるかどうかは、公式が 0.11 以降は書けると記述し、解消しています
+- 上記以外の本ページの記述は、公式2ページ（Page updated 2026-09-12。v0.7.2 の時点から日付・内容とも変更なし）と `modules/artifacts.md`（v0.12.2）で確認済みです。v0.11.1 節・v0.9.0 節の行番号は、各節の版のファイルのものです
 
 ## 関連リンク
 

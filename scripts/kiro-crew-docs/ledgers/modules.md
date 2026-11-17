@@ -1,8 +1,8 @@
-# `docs/system-specs/` 全107ファイル 扱う／扱わない台帳
+# `docs/system-specs/` 全108ファイル 扱う／扱わない台帳
 
-- **取得日**: 2026-11-01
-- **commit SHA**: `fe6f5be`（版 v0.11.1）
-- **数え方**: `find docs/system-specs -type f` の**全ファイル**（Markdown 104件＋`modules/examples/workflows/*.py` 3件＝**107件**。v0.9.0・v0.11.1 とも同数。v0.7.2 は 101＋3＝104件、v0.6.0 は 85＋3＝88件）。`.md` のみを数えると85件になるため、件数を引用する際は数え方を明示すること
+- **取得日**: 2026-11-17
+- **commit SHA**: `b659923`（版 v0.12.2）
+- **数え方**: `find docs/system-specs -type f` の**全ファイル**（Markdown 105件＋`modules/examples/workflows/*.py` 3件＝**108件**（v0.12.2）。v0.9.0・v0.11.1 は104＋3＝107件、v0.7.2 は 101＋3＝104件、v0.6.0 は 85＋3＝88件）。`.md` のみを数えると105件（v0.12.2）になるため、件数を引用する際は数え方を明示すること
 - **判定基準**: 冒頭500バイトに `removed` / `no longer exist` / `legacy` / `deprecated` の断りがあるものを「出典にしない（削除済み・移行専用）」の候補とし、**ファイル全体の文脈を人手で確認**して最終判定する（機械検出だけでは `acp-client.md`・`config.md` のように内部に部分的な legacy 言及があるだけのファイルを誤って除外するため）
 - **検証**: `check-coverage.py` の入力データ。合計欄が実測と一致し、判定漏れが0件であることを機械検証する
 
@@ -15,6 +15,8 @@
 > **v0.9.0更新（2026-10-25・`99e6253`）**: 実測**107件**（直下3・common 8・modules 92・modules/examples/workflows 4）。v0.7.2 からの差分は**新規4件・消滅1件**（104＋4−1＝107）。新規4件は `common/take-away-changes.md`・`modules/dashboard-instances.md`・`modules/dashboard-templates.md`・`modules/runtime-ownership.md`、消滅1件は `modules/autopilot.md`（v0.8.0 タグには存在し、v0.9.0 タグには存在しない）。新規4件の判定は「開発者向け・出典にしない」2件・「未割当・扱わない」2件。`modules/monitor-architecture.md` は `01_features/17_workflows.md` が引用したため「未割当」から「扱う」へ変更した。
 
 > **v0.11.1再確認（2026-11-01・`fe6f5be`）**: 実測**107件**（直下3・common 8・modules 92・modules/examples/workflows 4）。v0.9.0（`99e6253`）とファイルの集合が**同一**です（**追加0件・削除0件**）。内容が変わったファイルは93件（`cmp` で比較）で、扱い区分の判定は変更していません。合計107を維持します。
+
+> **v0.12.2再確認（2026-11-17・`b659923`）**: 実測**108件**（直下3・common 8・modules 93＋examples 4＝97）。v0.11.1（`fe6f5be`）との差分は**新規1件・消滅0件**（107＋1−0＝108）。新規は `modules/shared-crew.md`（冒頭の見出しは「Shared Crew」。Preview・既定オフ）。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルは、v0.11.1 と同じ集合です（新規ファイルは該当なし）。扱い区分の判定は既存ファイルについて変更していません。
 
 ## 直下（3ファイル）
 
@@ -37,7 +39,7 @@
 | `common/testing-conventions.md` | 開発者向け・出典にしない | 出典にしない |
 | `common/take-away-changes.md` | 開発者向け・出典にしない | 何かを取り除く変更のレビュー規約（Crew 開発者向け） **【v0.9.0新規】** |
 
-## modules（92ファイル）
+## modules（93ファイル。examples 4件は下の別表）
 
 | ファイル | 扱い | 担当ページ / 理由 |
 |---------|------|------------------|
@@ -119,6 +121,7 @@
 | `modules/session-summary.md` | 扱う（機能解説の出典） | `02_sessions.md`（セッション要約） |
 | `modules/session-work-ledger.md` | 扱う（機能解説の出典） | セッションの作業台帳 → `01_features/02_sessions.md` **【v0.6.0で `features/` から移動】** |
 | `modules/session.md` | 扱う（機能解説の出典） | `02_sessions.md`（`session_key` の形式を含む） |
+| `modules/shared-crew.md` | 扱う（機能解説の出典） | Shared Crew（Preview・既定オフ）→ `03_deployment/03_running-24-7.md`（同ページは `remote-and-mobile.md` を出典に Shared Crew を解説。本ファイル自体は本文で未引用）。`01_features/09_security.md` は Shared Crew に触れていない **【v0.12.0新規】** |
 | `modules/side.md` | 扱う（機能解説の出典） | `03_chat.md`（`/side`） |
 | `modules/slack-gateway.md` | 扱う（機能解説の出典） | `11_interfaces.md`（Slack連携の詳細） |
 | `modules/steering-viewer.md` | 扱う（機能解説の出典） | `07_agents-skills-steering.md`（軽く触れる） **【v0.6.0で `features/` から移動】** |
@@ -146,7 +149,7 @@
 
 | 区分 | 件数 |
 |------|------|
-| 扱う（機能解説の出典） | 62 |
+| 扱う（機能解説の出典） | 63 |
 | 扱う（builtin App の説明として） | 10 |
 | 索引・出典にしない | 4 |
 | 開発者向け・出典にしない | 22 |
@@ -154,4 +157,4 @@
 | サンプルコード・出典にしない | 3 |
 | 移行専用・出典にしない | 1 |
 | 未割当・扱わない | 3 |
-| **合計** | **107**（全ファイルに判定あり。判定漏れ0件） |
+| **合計** | **108**（全ファイルに判定あり。判定漏れ0件） |

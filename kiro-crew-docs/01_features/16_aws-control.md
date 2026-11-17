@@ -11,6 +11,8 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.11.1 での確認・夜間バックアップの失敗の扱い・保持の状況表示。公式ページ `apps/aws-control/` は Page updated 2026-09-12 のまま）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/aws-control.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**（v0.12.2 での確認・Repository boundary・夜間バックアップの鍵なしスキップの報告。公式ページ `apps/aws-control/` は Page updated 2026-09-12 のまま）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/aws-control.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（builtin App 総数と既定の有効・無効の実測）: KiroCrew v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json`（commit `fe6f5be`。参照: 2026-11-01 / 版 v0.11.1）
 
 ---
@@ -26,6 +28,7 @@
 - [Bill（費用）](#bill費用)
 - [安全性モデル](#安全性モデル)
 - [Snapshot-to-S3 の廃止との関係](#snapshot-to-s3-の廃止との関係)
+- [v0.12.2での確認](#v0122での確認)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.8.0での変更](#v080での変更)
 - [v0.9.0での確認事項](#v090での確認事項)
@@ -50,14 +53,14 @@
 
 **このアプリは無効な状態で出荷されます（"It ships disabled by default"）。**
 
-v0.11.1 の builtin App 実測（`src/kiro_crew/apps/builtins/*/app.json`、`fe6f5be`）でも、`aws_control`（表示名 AWS Control）は既定で無効です。builtin App は全24件で、既定で有効なのは `command_bar` と `projects`（表示名 Task Runner）の2件だけです。
+v0.11.1 の builtin App 実測（`src/kiro_crew/apps/builtins/*/app.json`、`fe6f5be`）でも、`aws_control`（表示名 AWS Control）は既定で無効です。builtin App は全24件で、既定で有効なのは `command_bar` と `projects`（表示名 Task Runner）の2件だけです。v0.12.2 では `src/` を解析していないため、この件数と既定の有効無効は未測定です（公式 AWS Control ページは Page updated 2026-09-12 のまま、無効で出荷されると記述します）。
 
 1. **Apps → Library** を開く
 2. **AWS Control** を見つけて **Enable** をクリック
 
 ## ビューの構成
 
-AWS Control は **Overview** で開きます。公式ページは、Overview に接続済みアカウント・キーの健全性・ドライブ使用量・月初からの支出・共有リンク・バックアップスケジュールが表示されると記述します。`modules/aws-control.md` 1653-1660行（v0.9.0）は、この6つが指標カード（metric card）の並びで、その下に Accounts カードと Cloud drive カードが横に並び、さらに Paid services カードがあると記述します。Overview 自体は、課金サービスの2つの同意ゲートのほかに変更操作を持ちません。
+AWS Control は **Overview** で開きます。公式ページは、Overview に接続済みアカウント・キーの健全性・ドライブ使用量・月初からの支出・共有リンク・バックアップスケジュールが表示されると記述します。`modules/aws-control.md` 1653-1660行（v0.9.0。v0.11.1 では 1754-1760行、v0.12.2 では 1840-1841行付近）は、この6つが指標カード（metric card）の並びで、その下に Accounts カードと Cloud drive カードが横に並び、さらに Paid services カードがあると記述します。Overview 自体は、課金サービスの2つの同意ゲートのほかに変更操作を持ちません。
 
 **⚠️ ビューの呼称が出典間で食い違っています。本サイトは裁定せず両方を記載します。**
 
@@ -154,6 +157,16 @@ Bill ビューは月初からの支出と当月の予測合計を AWS サービ�
 
 CLI からの S3 連携は使えません。詳細は [02_update/01_changelog.md](../02_update/01_changelog.md) の v0.5.0 節を参照してください。
 
+## v0.12.2での確認
+
+公式 AWS Control ページ（Page updated 2026-09-12）に変更はなく、CHANGELOG v0.12.0〜v0.12.2 節にも AWS Control の項目は見つかっていません。`modules/aws-control.md` は v0.12.2 で 2910 行です（v0.11.1 では 2804 行）。次は v0.12.2 の仕様書で確認したもので、**CHANGELOG・Release 本文に説明がありません**。
+
+- **Repository boundary（新設の節、7-22行。v0.12.0 の仕様書で確認、v0.11.1・v0.11.2 の仕様書にはなし）**: アプリ全体（`backend/`・`hooks.py`・`crew/packaging/`・`crew/runtime/`・`crew/scripts/`）は、このリポジトリから取り外せる構成が意図されています。Kiro Crew のコアはこれらを import せず、アプリのコードを必要とする3つのコア機能は `kiro_crew.apps.seams` の3つの seam（`crew_runtime`・`aws_account_policy`・`transfer_staging`）に問い合わせます。利用者向けの機能変更として書かれたものではありません
+- **夜間バックアップが鍵なしでスキップされたとき（v0.12.0 の仕様書で確認、v0.11.1・v0.11.2 の仕様書にはなし）**: 夜間バックアップが予約されているのに暗号鍵が解決できない wake は、1つの streak ごとに警告を1回ログに出し（半時間ごとの wake ごとではありません）、アカウントの read が `nightlyNoKeySkip`（`since`・`at`・`consecutive`）として報告します。この記録は、アカウントではなくインストール全体に1つです。鍵が解決できた時点で記録は消えます。コンソールのパネルには出ず、HTTP だけです（`aws-control.md` 96-110行・124-128行）
+- **変わっていない記述**: 夜間バックアップは既定でオフ（661行）、夜間の失敗バックオフ（0・1時間・2時間・4時間・8時間・以降12時間。1607行）、`retentionLastSweep`（731行・885行・990行）、`backup.nightly_sessions_enabled`（1707行）、`sessionsIncludeLayerB`（1076行）、Overview の6つの指標カード（1840-1841行）、Fargate の `stopTimeout` 115 秒（2877-2879行）。v0.11.1 の節・v0.9.0 の節が引用する行番号は、v0.12.2 では上記のとおり動いています
+
+出典: `modules/aws-control.md`（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
+
 ## v0.11.1での変更
 
 公式 AWS Control ページ（Page updated 2026-09-12）に変更はなく、CHANGELOG v0.10.0〜v0.11.1 節にも AWS Control の項目は見つかっていません。次は v0.11.1 の仕様書の差分で確認したもので、**CHANGELOG・Release 本文に説明がありません**。`modules/aws-control.md` は v0.9.0 の 2591 行から 2804 行に増えています。
@@ -205,9 +218,9 @@ Fargate の crew コンテナは、drain の各窓（front 5秒・backend 25秒�
 
 ## 未確認事項
 
-- 健全性インジケータ 3値（ok / degraded / unknown）の判定条件の詳細（公式ページは「設定されたプロファイルが生きた ID に解決されるか」に基づくと記述する。仕様書 1687-1689行は、健全性が点とバッジの語で表現され、色だけで示されないと記述するが、3値の判定条件は確認できていない）
-- 夜間バックアップの実行時刻と、タイムゾーンの扱い
-- `docs/system-specs/modules/aws-control.md` の本文（v0.9.0 で 2591行、v0.11.1 で 2804行）のうち、本ページは Access boundary・Backup・Dashboard surface の節と、[v0.11.1での変更](#v0111での変更)に書いた差分だけを確認している。Credentials and paid-service consent・Drive and destructive operations・Publishing and sharing の節と、公式ページにも CHANGELOG の AWS Control の項目にも説明がない "The crew bundle builder"・"The crew container runtime" の本文は確認できていない（v0.11.1 では container runtime の `stopTimeout` の箇所だけを確認）
+- 健全性インジケータ 3値（ok / degraded / unknown）の判定条件の詳細（v0.12.2 でも `aws-control.md` 1849行は Reconnect が degraded の行に出ると記述するが、判定条件は見つかっていない。公式ページは「設定されたプロファイルが生きた ID に解決されるか」に基づくと記述する。仕様書 1687-1689行は、健全性が点とバッジの語で表現され、色だけで示されないと記述するが、3値の判定条件は確認できていない）
+- 夜間バックアップの実行時刻と、タイムゾーンの扱い（v0.12.2 でも、半時間ごとの wake が due の確認間隔であり再試行間隔ではないという記述（1570行付近）以外に、実行時刻の値は見つかっていない）
+- `docs/system-specs/modules/aws-control.md` の本文（v0.9.0 で 2591行、v0.11.1 で 2804行、v0.12.2 で 2910行）のうち、本ページは Access boundary・Backup・Dashboard surface の節と、[v0.11.1での変更](#v0111での変更)・[v0.12.2での確認](#v0122での確認)に書いた差分だけを確認している。Credentials and paid-service consent・Drive and destructive operations・Publishing and sharing の節と、公式ページにも CHANGELOG の AWS Control の項目にも説明がない "The crew bundle builder"・"The crew container runtime" の本文は確認できていない（v0.11.1 では container runtime の `stopTimeout` の箇所だけを確認）
 - Sessions archive の「full sessions transcript history」（公式ページ）と、許可による内訳（仕様書）の関係
 
 > **解消済み**:

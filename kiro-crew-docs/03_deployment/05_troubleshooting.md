@@ -13,6 +13,9 @@
 **出典**（v0.11.1での再検証: `doctor` のチェック項目・Kiro CLI の同梱の取りやめ・Windows の起動失敗の画面表示・macOS の起動・Dockerのseccomp）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.11.1）: <https://kiro.dev/docs/crew/troubleshooting/>（Page updated 2026-09-12）・<https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20）
+**出典**（v0.12.2での再検証: `doctor` の27項目・KAS bundle route での Node・`restart`/`stop` の拒否・macOS の MCP `${VAR}` とプロキシ・保存済みの旧既定値）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.12.2）: <https://kiro.dev/docs/crew/troubleshooting/>（Page updated 2026-10-28。前回の固定時点の本文が手元に無く、変更箇所は特定していません）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）
 
 ---
 
@@ -37,22 +40,26 @@ kirocrew doctor
 
 v0.9.0 の `modules/cli.md` 1188-1220行「Doctor Checks」は、上に加えて次の項目を挙げています（`99e6253`。CHANGELOG/Release 本文からの確認は行っていません）。
 
-- **Node.js**: `node` が `PATH` にあり、22.12.0 以上であること。未満は `❌` と対処を示し、doctor は exit 1 になります（Node.js の下限については [01_installation.md](01_installation.md) の食い違い注記を参照）
+- **Node.js**: `node` が `PATH` にあり、22.12.0 以上であること。未満は `❌` と対処を示し、doctor は exit 1 になります（Node.js の下限については [01_installation.md](01_installation.md) の食い違い注記を参照）。**v0.12.0 以降、組み込み KAS エンジンの経路（KAS bundle route）では、`node` が `PATH` に無くても `⏭ not on PATH; not needed` で、助言も出さず失敗になりません**（エンジンは同梱の Node を使います。`PATH` 上に `node` があれば下限で判定します。relay 経路は従来どおり `⚠ not found` と対処を示します。`modules/cli.md` 1761行、CHANGELOG.md v0.12.0節 336行）。同じ経路では、`kiro-cli` binary の項目（項番 1）も、`kiro-cli` が無くても `⏭ not installed; not needed` で、インストール案内を出しません（同 1760行）
 - **MCP ツールの自動修復**: 不足したエントリは自動で直しますが、共有の agent ホームを所有してはならないインスタンスは何も書かず、スキップした修復を issue として報告します
 - **masked credential leaf**（Linux・macOS）: 秘匿対象の認証情報ファイルにハードリンクで2つ目の名前がある形。起動が拒否される形のため報告されます。問題が無ければ何も出ません
 - **Agents ディレクトリ**: 回収できる孤立 temp と古いバックアップ、skill view の census。報告のみで、削除はしません
 - **インストール済みスキルの現行性**: インストール元のソースツリーに対して、古い／ローカル編集／検証不能なスキルを挙げます。ネットワークは呼びません。POSIX のみで、Windows では実行されません
 - **hook の auto-approve のプラットフォーム範囲**
-- **v0.11.1 の `modules/cli.md` 1419-1449行「Doctor Checks」**（`fe6f5be`）は、項目 23・24 を加えて 24 項目になっています。版は、v0.10.0 と v0.11.0 のタグの `modules/cli.md` との比較で絞りました（項番 7・8・23 は v0.10.0 のタグから、項番 16・24 は v0.11.0 のタグから確認できます）。CHANGELOG/Release 本文からの確認は行っていません
-  - **ACP runtimes**（項番 23、Linux のみ、助言。v0.10.0）: 生きている ACP runtime の数、実行中の Gateway が所有しているか、バックエンドの CPU 負荷を報告します。セッションより長く生き残って CPU を使い続ける runtime を、`ps` で探す前に名指しするための項目です
-  - **Ledgers**（項番 24、助言。v0.11.0）: `kirocrew ledger-sweep` が既定の 30 日の窓で列挙する台帳の件数を 1 行で報告します。台帳があっても doctor は失敗せず、確認用のコマンドを示します
+- **v0.12.2 の `modules/cli.md` 1755-1795行「Doctor Checks」**（`b659923`）は **27 項目**です（v0.11.1 の 1419-1449行は 24 項目）。新規は項番 22・26・27で、既存の項目は番号が移りました（Hook auto-approve が 22→23、ACP runtimes が 23→24、Ledgers が 24→25）。CHANGELOG.md v0.12.0節 304行は「`kirocrew doctor` names the installed and needed engine versions」、v0.12.1節 137-139行は「doctor fails when the selected backend is missing kiro-cli or a Claude component, warns instead of failing on a KAS engine the first chat will download, and no longer fails on a missing optional voice extra or ffmpeg」と記述します。新規の3項目は、**`modules/cli.md` の差分で確認したもので、CHANGELOG は説明していません**
+  - **Cron script sources**（項番 22。デプロイ済みのものに同梱スキルの同名ソースがあるときだけ出力）: `crons/*.py` のうち、インストール済みのスキルが `scripts/` に同名で同梱しているものについて、デプロイ済みのコピーがそのソースと一致するか・食い違うか・比較できなかったかを報告します。食い違いは issue になりますが、向きは示しません（古いデプロイと意図したローカル編集がディスク上で区別できないため）。doctor はどちらも上書きしません
+  - **Service launch**（項番 26、助言）: `service runs:` 行が、インストール済みのサービス定義（systemd のユニットの最後の `ExecStart=`、macOS では plist の `ProgramArguments[0]` が実行する launcher の `exec` 先）が最終的に実行するプログラムの解決済みパスを示します。共有の `~/.local/bin/kirocrew` launcher に至る定義は、ソース clone の `install.sh` や `kirocrew setup` が向け直す先に従うため、次の再起動から、その clone をサービスが実行することになります
+  - **Agent spec `allowedCommands`**（項番 27。すべて読めるときは出力なし）: メインまたは Bot の役割が KAS か claude で動くとき、エージェント仕様の shell の `allowedCommands` のうち読めない項目ごとに `allowed cmd:` 行を出し、エージェント名・項目・理由を示します。その項目は何も許可しないため、スケジュール実行が、kiro-cli なら通るコマンドを拒否することになり、issue になります
+  - **v0.11.1 の項番（旧番号）**: 次の4項目は v0.11.1 の `modules/cli.md` 1419-1449行の番号で、v0.12.2 では上記のとおり番号が移っています。版は、v0.10.0 と v0.11.0 のタグの `modules/cli.md` との比較で絞りました（項番 7・8・23 は v0.10.0 のタグから、項番 16・24 は v0.11.0 のタグから確認できます）。CHANGELOG/Release 本文からの確認は行っていません
+  - **ACP runtimes**（v0.11.1 の項番 23、v0.12.2 では 24。Linux のみ、助言。v0.10.0）: 生きている ACP runtime の数、実行中の Gateway が所有しているか、バックエンドの CPU 負荷を報告します。セッションより長く生き残って CPU を使い続ける runtime を、`ps` で探す前に名指しするための項目です
+  - **Ledgers**（v0.11.1 の項番 24、v0.12.2 では 25。助言。v0.11.0）: `kirocrew ledger-sweep` が既定の 30 日の窓で列挙する台帳の件数を 1 行で報告します。台帳があっても doctor は失敗せず、確認用のコマンドを示します
   - **Python environment**（項番 7。v0.10.0）は「Python 3.9+」の文言をやめ、実行中のインタープリタでコア依存（`websockets`・`slack_sdk`・`aiohttp`）が import できるかを検査します。対応するインタープリタの下限は `pyproject.toml` の `requires-python` です
   - **Vector memory**（項番 8。v0.10.0）の対象外プラットフォームの例が `linux/armv7l` と `win32/arm64` になりました（Intel Mac は `macos_x86_64` で対応）
   - **Cron job health**（項番 16。v0.11.0）の自動停止の閾値は `auto_pause_limit()`（既定 5、`0` で無効）になりました
 - `kirocrew doctor --bundle` はチェックではなくモードで、ヘルスチェックの代わりに秘匿済みの診断 zip を作り、version と channel を事前入力した GitHub issue のリンクを出します
 - doctor は読み取り専用です。完了済みの ledger の掃除は `kirocrew ledger-sweep` で行います
 
-公式 `installation/` ページ（Page updated 2026-10-20）は、`kirocrew doctor` が Crew の選んだ Kiro CLI のバイナリとサインイン状態を報告すると記述しています。v0.8.0〜v0.10.0 のデスクトップアプリは Kiro CLI を同梱していたため、同梱版が選ばれる場合がありました。**v0.11.0 以降のデスクトップアプリは Kiro CLI を同梱せず**、利用者が導入した kiro-cli を検出します（CHANGELOG.md v0.11.0節 154-156行、`install.md` 585-592行。`fe6f5be`）。公式 `installation/` ページは同梱の記述のままで、食い違いがあります（[01_installation.md](01_installation.md) を参照）。
+公式 `installation/` ページ（Page updated 2026-10-20）は、`kirocrew doctor` が Crew の選んだ Kiro CLI のバイナリとサインイン状態を報告すると記述しています。v0.8.0〜v0.10.0 のデスクトップアプリは Kiro CLI を同梱していたため、同梱版が選ばれる場合がありました。**v0.11.0 以降のデスクトップアプリは Kiro CLI を同梱せず**、利用者が導入した kiro-cli を検出します（CHANGELOG.md v0.11.0節 492-494行（v0.11.1 のタグでは 154-156行）、`install.md` 661-668行。`b659923`。v0.11.1 では 585-592行）。公式 `installation/` ページは同梱の記述のままで、食い違いがあります（[01_installation.md](01_installation.md) を参照）。
 
 ## インストール・セットアップ
 
@@ -66,7 +73,7 @@ v0.9.0 の `modules/cli.md` 1188-1220行「Doctor Checks」は、上に加えて
 
 その後 `source ~/.bashrc`（またはシェルを再起動）。
 
-v0.9.0 の `install.md` 200-215行（`99e6253`）によれば、管理対象venvの更新は `crew-venv-<version>` を別に作って `crew-venv-current` リンクを切り替えます（[01_installation.md](01_installation.md)参照）。更新後に `PATH` へ追加するディレクトリ（`~/.kiro/crew-venv/bin` か、versioned／`current` の木か）が変わるかどうかは、公式 `troubleshooting/` ページ・`install.md` のいずれにも明記がなく、**未確認**です。
+v0.12.2 の `install.md` 211-243行（v0.9.0 では 200-215行）によれば、管理対象venvの更新は `crew-venv-<version>` を別に作って `crew-venv-current` リンクを切り替えます（[01_installation.md](01_installation.md)参照）。更新後に `PATH` へ追加するディレクトリ（`~/.kiro/crew-venv/bin` か、versioned／`current` の木か）が変わるかどうかは、公式 `troubleshooting/` ページ・`install.md` のいずれにも明記がなく、**未確認**です（v0.12.2 の `install.md` 211-243行にも `PATH` の記述はなく、公式 `troubleshooting/` ページ23行は `~/.kiro/crew-venv/bin` のままです。**継続**）。
 
 > **venvパスの食い違いは解消しています（v0.7.2 実測）**。本サイトは以前「公式 `troubleshooting/` ページは `~/.kiro/crew/venv` と案内し、`install.md` の `~/.kiro/crew-venv` と異なる」と注記していました。しかし公式 `troubleshooting/` ページ（`docs_md/troubleshooting.md` 23行）は「else `~/.kiro/crew-venv`. Ensure `~/.local/bin` (pipx default) or `~/.kiro/crew-venv/bin` is on `PATH`」と記述しており、`install.md` 196-198行・公式 `installation/` ページ（`docs_md/installation.md` 59行）と一致します。**この一致は v0.6.0 の時点で既に成立しており**（`~/.kiro/crew/venv` は v0.3.0 時点の公式ページの記述）、本サイトの注記が追随していませんでした。`PATH` には `~/.local/bin` か `~/.kiro/crew-venv/bin` を追加します。
 >
@@ -75,7 +82,7 @@ v0.9.0 の `install.md` 200-215行（`99e6253`）によれば、管理対象venv
 
 ### macOS: 再起動後、ログインするまで Gateway が上がらない
 
-自動ログインをオフにした Mac（SSH や Tailscale で使う Mac mini など）で、再起動後にゲートウェイのポート（既定 5476）が応答せず、Mac のログイン画面でログインすると自動で上がる場合です。`kirocrew service install` は**ユーザー単位の LaunchAgent**を設定します。launchd はこれをログインセッションの `gui/<uid>` ドメインに読み込み、このドメインは Mac 自体でログインして初めて生じます。SSH でのログインでは作られません。この動作は仕様どおりです（`macos-troubleshooting.md` 127-159行）。
+自動ログインをオフにした Mac（SSH や Tailscale で使う Mac mini など）で、再起動後にゲートウェイのポート（既定 5476）が応答せず、Mac のログイン画面でログインすると自動で上がる場合です。`kirocrew service install` は**ユーザー単位の LaunchAgent**を設定します。launchd はこれをログインセッションの `gui/<uid>` ドメインに読み込み、このドメインは Mac 自体でログインして初めて生じます。SSH でのログインでは作られません。この動作は仕様どおりです（`macos-troubleshooting.md` 179-222行。v0.11.1 では 127-159行）。
 
 - SSH から確かめるには `launchctl print "gui/$(id -u)/dev.kirocrew.gateway"` と `lsof -nP -iTCP:5476 -sTCP:LISTEN` を実行します。ログイン前は前者が `gui` ドメインが見つからないと答え、後者は何も出しません
 - 対処は、そのユーザーの自動ログインをオンにする（System Settings > Users & Groups）か、再起動のたびに 1 回ログインすることです
@@ -83,8 +90,50 @@ v0.9.0 の `install.md` 200-215行（`99e6253`）によれば、管理対象venv
 
 詳細は [03_running-24-7.md](03_running-24-7.md) の「macOS: ログインするまで Gateway が上がりません」を参照してください。
 
-出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>（127-170行）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>（805-808行）
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。仕様書・ガイドの差分で確認したもので、CHANGELOG の説明なし）
+出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>（179-222行）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>（845-849行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。v0.11.1 の行番号は 127-170行・805-808行。仕様書・ガイドの差分で確認したもので、CHANGELOG の説明なし）
+
+### macOS: Finder や Dock から起動したアプリで、MCP サーバの `${VAR}` が展開されない
+
+Finder や Dock から開いたアプリは launchd の環境を引き継ぎ、シェルのプロファイル（`~/.zprofile`・`~/.zshrc`）を実行しません。そのため MCP サーバの `env` が `"${GITHUB_PAT}"` のような参照を使っていると、変数が設定されず、参照がリテラルのままサーバに渡り、サーバは起動しても各呼び出しが `401 Bad credentials` などで失敗します（Terminal から開いたときは動きます。`open` を Terminal から実行する確認は、その Terminal の環境が渡るため、この検査になりません）。ゲートウェイのログ（`~/.kiro/crew/gateway.log`）に、サーバ名と変数名だけが出ます（値は出ません）。対処は、値を、アプリの起動方法に依存しない場所に置き、アプリを完全に終了して開き直すことです。
+
+- **暗号化 vault（認証情報に推奨）**: Settings → Secrets に値を保存し、サーバの値を `"secret://GITHUB_PAT"` に変え、Customize → Connections → MCP Servers でそのサーバのルーティングをオンにします。ルーティングは必須で、ルーティングしていない `secret://` のサーバは起動しません。値を変えるとサーバの起動内容が変わるため、そのページで起動を再承認します
+- **データホームの `.env`**: `~/.kiro/crew/.env`（mode `600`）に `GITHUB_PAT=...` の行を書くと、Gateway の起動時に環境へ読み込まれます。ただしこの値は Gateway が起動するすべてのプロセス（エージェントを含む）に届くため、トークンには vault のほうが適しているとガイドは記述しています
+
+出典: `docs/guides/macos-troubleshooting.md` 129-178行。CHANGELOG.md v0.12.0節 336行に「A stdio MCP server whose command or environment value uses `${HOME}` now starts instead of timing out」の記述があります（`${VAR}` の展開の仕様そのものの説明ではありません）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+### macOS: 企業プロキシの背後で「Connection unstable — please try again.」が出る
+
+シェルに `HTTP_PROXY`／`HTTPS_PROXY` を設定していても、Finder や Dock から開いたアプリはそれを引き継ぎません。**環境に標準のプロキシ変数が1つも無いとき、アプリは `scutil --proxy` でシステムのプロキシ設定を読み、`HTTP_PROXY`／`HTTPS_PROXY`／`NO_PROXY` を Gateway と子プロセスに設定します**（`NO_PROXY` は loopback を常に含みます）。`*`・`*.*`・`10.*`・`10/8`・「Bypass proxy settings for simple hostnames」のように `NO_PROXY` で表せないものは、何も設定しません。環境に標準のプロキシ変数が既にあれば、それが優先されます。
+
+- **止めるには**: `launchctl setenv NO_PROXY localhost,127.0.0.1` を実行し、アプリを完全に終了して開き直します（`launchctl unsetenv NO_PROXY` で再び有効になります）
+- **プロキシが PAC ファイル、またはシェルだけの変数のとき**: `launchctl setenv HTTP_PROXY …` と `launchctl setenv HTTPS_PROXY …` で launchd に直接設定します
+
+出典: `docs/guides/macos-troubleshooting.md` 224-290行（kirodotdev/KiroCrew#19821 の修正に言及）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。仕様書・ガイドの差分で確認したもので、CHANGELOG の説明なし）
+
+### macOS: `mcp.extra_path_dirs`
+
+見つからないのが MCP サーバの launcher だけなら、`mcp.extra_path_dirs`（絶対パスのリスト）を使えます。**エージェントの子プロセスの `PATH` の最後にも追加され、spawn ごとに読まれる**ため、次のセッションが編集を取り込みます。MCP gateway daemon は起動時に `PATH` を引き継ぐため、Gateway の再起動が要ります（`macos-troubleshooting.md` 40-49行。**CHANGELOG に説明なし**）。
+
+### Linux: AppImage で、エージェント実行が無効のまま起動する
+
+Ubuntu 23.10 以降（`kernel.apparmor_restrict_unprivileged_userns=1`）では、直接起動した AppImage がサンドボックスに必要なユーザー名前空間を作れず、サンドボックスが fail closed になります。公式 `troubleshooting/` ページ（51-60行。Page updated 2026-10-28）は、状態の確認と、AppArmor のプロファイルを AppImage に付けるコマンド、外すコマンドを `sandbox` サブコマンドで案内しています（コマンド名は本サイトの許可リストに未登録のため、ここには載せません。公式ページを参照してください）。`kirocrew service install` はサービス自身のユニット用のプロファイルを持つため、この手順は AppImage を手で起動するときだけに当てはまります。リポジトリ側は `install.md` の「Linux: the agent sandbox and unprivileged user namespaces」節（v0.12.2 では 1022行）にあります。公式ページのどの節が前回の固定時点から新しいかは、前回の本文が手元に無く特定していません
+
+### 更新後に、保存済みの値が旧い既定値のまま
+
+公式 `troubleshooting/` ページ（316-318行）は、`kirocrew config defaults` で、旧い既定値のままの保存値を一覧し、`--adopt` で現在の既定値を採用、`--keep` で意図した値として記録する手順を案内しています（キーを指定して1件ずつ決めることもできます）。v0.12.x では、`session.watchdog_rss_max_mb`・`agent.kas_persist_mcp_sign_in`・Windows の `agent.sandbox_allow_unsandboxed_exec` が、旧既定値の扱いの対象です。詳細は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) を参照してください。
+
+### `kirocrew restart`・`kirocrew stop` が拒否される
+
+- **`restart`**（CHANGELOG.md v0.12.1節 130-132行、`modules/cli.md` 376行）: インストール済みのサービスが止まっていて Gateway も動いていないとき（`kirocrew stop` のあとなど）は、何も起動せず exit 1 です。ユニットファイルのパスとスコープ（`system`・`user`・`launchd`）を示す1行の案内が出るので、サービスマネージャで起動します。ポートが別のプロセスに使われているときは、保持者を名指しして `--port` を勧めます
+- **`stop`**（CHANGELOG.md v0.12.2節 33行、`modules/cli.md` 375行）: systemd が停止を拒否した（sudo または polkit が拒否）ときは、成功とせず exit 1 で、手で実行するコマンドを示します。`gateway.lock` の保持者がデスクトップアプリのとき、または別のユニットの alias が動いているときも拒否します
+- 詳細は [03_running-24-7.md](03_running-24-7.md) の「v0.12.2での変更（`restart`・`stop`・`service install`・更新）」を参照してください
+
+### Kiro Crew LTS で、ゲートウェイエラーが出る
+
+公式 `lts/` ページ（Page updated 2026-11-11）によれば、Kiro Crew LTS にはサインインのダイアログが無く、Kiro CLI のサインインを使います。端末で `kiro-cli login` を実行して組織のシングルサインオンでサインインしてからアプリを開き、サインインを求めるゲートウェイエラーが出たら **Retry** を選びます。サインイン後もエラーが続くときは、`kiro-cli login` をやり直し、個人アカウントでなく組織のシングルサインオンを使ったかを確かめます。LTS の詳細は [01_installation.md](01_installation.md) の「Kiro Crew LTS」節を参照してください（本節の内容は公式 `lts/` ページだけが出典で、リポジトリ側の記述は見つかりませんでした）。
 
 ### Windows: インストール後に `python: command not found`
 
@@ -127,10 +176,10 @@ v0.9.0 の `docker.md` 197-207行・254-311行（`99e6253`）は、原因を次�
 出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>（Windows。`git`／`cr` の件は `endpoint-security-blocking-spawned-tools.md` が扱い、同ガイドは原因の説明が macOS／Linux 固有で、例外を絞る手順だけを Windows にも使うよう案内しています）
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
-**v0.10.0 以降の追記（`windows-install.md` の差分で確認したもの。CHANGELOG の説明なし）**: 行番号は v0.11.1（`fe6f5be`）のものです。切り分けの節は 771行以降にあります
+**v0.10.0 以降の追記（`windows-install.md` の差分で確認したもの。CHANGELOG の説明なし）**: 行番号は v0.11.1（`fe6f5be`）のものです。切り分けの節は 771行以降にあります（v0.12.2 の `b659923` では、同ガイドの「Troubleshooting」節は 833-993行です）
 
 - **アプリが原因を画面に表示します**（v0.10.0 から。v0.10.0 タグの `windows-install.md` 763行にあり、v0.9.0 にはありません）。再読み込みを使い切ると、ウィンドウプロセスが何回、どの終了コードで終了したかを示すネイティブのダイアログが出ます。Windows で終了コードが `-2147483645` で、ダッシュボードのページがまだ読み込まれていなければ、このサンドボックスの原因を名指しし、サンドボックスは無効化されていないと述べ、この節を開くボタンが付きます。古い版は黒いウィンドウだけで、ログの行は同じです（786-793行）
-- **ブラウザで Gateway を使う別の手段**（v0.10.0 から）: ウィンドウが描画できないホスト（VMware／VirtualBox のゲストへの RDP、VDI、無人サーバ）では、デスクトップアプリ無しで `kirocrew gateway` を動かし、ダッシュボードをブラウザで使えます。手順と、この方法に監視（`service install`・ブート時の起動・再起動）が無い点は [02_windows.md](02_windows.md) の「v0.11.1での変更」を参照してください（`windows-install.md` 732-769行）
+- **ブラウザで Gateway を使う別の手段**（v0.10.0 から）: ウィンドウが描画できないホスト（VMware／VirtualBox のゲストへの RDP、VDI、無人サーバ）では、デスクトップアプリ無しで `kirocrew gateway` を動かし、ダッシュボードをブラウザで使えます。手順と、この方法に監視（`service install`・ブート時の起動・再起動）が無い点は [02_windows.md](02_windows.md) の「v0.11.1での変更」を参照してください（`windows-install.md` 732-769行。v0.12.2 では 794-831行）
 - 終了コードが別の値でも、この故障を除外できません。次の起動チェックで確かめます（同 804-807行）
 
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
@@ -141,7 +190,7 @@ v0.9.0 の `docker.md` 197-207行・254-311行（`99e6253`）は、原因を次�
 
 エージェントバックエンドがハンドシェイクに応答しませんでした。よくある原因:
 
-1. **`kiro-cli`が未インストール**: ダッシュボードの**Set up Kiro**ページで案内される、または`kirocrew doctor`が欠落を報告。**v0.11.0 以降のデスクトップアプリは Kiro CLI を同梱せず**、利用者が導入した kiro-cli を検出し、見つかるまで **Set up Kiro** ページがインストールとサインインのコマンドを表示します（`install.md` 585-592行）。`BUNDLE_KIRO_CLI=1` でビルドしたアプリだけが同梱版を持ち、その場合は同梱版が `PATH` 上に無いため、ページが同梱バイナリの絶対パス付きサインインコマンドを表示します。**v0.8.0〜v0.10.0 のデスクトップアプリは同梱版を持ち**、同じ表示をしていました。v0.9.0 以前のアプリから更新して自前の kiro-cli を入れていなければ、<https://kiro.dev/cli/> の手順で入れます（サインインは引き継がれます）。wheel・ソース・Docker・リモートGatewayではGatewayホストへの導入が必要です（[01_installation.md](01_installation.md)参照。公式 `installation/` ページは同梱の記述のままで、食い違いがあります）
+1. **`kiro-cli`が未インストール**: ダッシュボードの**Set up Kiro**ページで案内される、または`kirocrew doctor`が欠落を報告。**v0.11.0 以降のデスクトップアプリは Kiro CLI を同梱せず**、利用者が導入した kiro-cli を検出し、見つかるまで **Set up Kiro** ページがインストールとサインインのコマンドを表示します（`install.md` 661-668行。v0.11.1 では 585-592行）。`BUNDLE_KIRO_CLI=1` でビルドしたアプリだけが同梱版を持ち、その場合は同梱版が `PATH` 上に無いため、ページが同梱バイナリの絶対パス付きサインインコマンドを表示します。**v0.8.0〜v0.10.0 のデスクトップアプリは同梱版を持ち**、同じ表示をしていました。v0.9.0 以前のアプリから更新して自前の kiro-cli を入れていなければ、<https://kiro.dev/cli/> の手順で入れます（サインインは引き継がれます）。wheel・ソース・Docker・リモートGatewayではGatewayホストへの導入が必要です（[01_installation.md](01_installation.md)参照。公式 `installation/` ページは同梱の記述のままで、食い違いがあります）
 2. **ログインしていない**: `kiro-cli login` を実行
 3. **MCP設定が壊れている**: `kirocrew setup --agent-only --clean` でエージェントを最初から再構築
 4. **初回起動が遅い**: MCPサーバの初期化に60秒以上かかることがある。待つ
@@ -149,7 +198,7 @@ v0.9.0 の `docker.md` 197-207行・254-311行（`99e6253`）は、原因を次�
 ## 未確認事項
 
 - 完全なトラブルシューティング項目（本ページは主要な項目のみを記載。詳細は公式ページを参照）
-- 更新後の管理対象venv（`crew-venv-<version>`／`crew-venv-current`）で `PATH` に追加するディレクトリ（上記「`kirocrew: command not found`」の注記参照）。v0.11.1 の `install.md` 209-221行と公式 `troubleshooting/` ページ（`docs_md/troubleshooting.md` 23行）にも記載がなく、判定できません
+- 更新後の管理対象venv（`crew-venv-<version>`／`crew-venv-current`）で `PATH` に追加するディレクトリ（上記「`kirocrew: command not found`」の注記参照）。v0.12.2 の `install.md` 211-243行と公式 `troubleshooting/` ページ（`docs_md/troubleshooting.md` 23行。Page updated 2026-10-28）にも記載がなく、判定できません（**継続**）
 
 > 以前ここに記載していた venvパスの食い違い（公式 `~/.kiro/crew/venv` と `install.md` `~/.kiro/crew-venv`）は、公式ページも `~/.kiro/crew-venv` に揃ったため**解消**として外しました（上記「インストール後に`kirocrew: command not found`」の注記参照）。
 

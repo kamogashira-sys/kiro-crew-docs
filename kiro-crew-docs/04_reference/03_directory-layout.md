@@ -10,7 +10,9 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.11.1での再測定: ツリーは変更なし・Mate の `~/.kiro/mates/`・`engines/kas/`・`panel-templates/`・`cloud.json` の `microvm`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cloud.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
-**出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20）
+**出典**（v0.12.2での再測定: ツリーは変更なし・更新時のビルドログ・`node-bin-dir`・Bot の `~/.kiro/mates/` 配下のパス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20。本文の変更なし）
 
 ---
 
@@ -18,6 +20,7 @@
 
 - [データホーム](#データホーム)
 - [ディレクトリ構造の詳細](#ディレクトリ構造の詳細)
+- [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [旧パスからの移行](#旧パスからの移行)
 - [未確認事項](#未確認事項)
@@ -30,7 +33,7 @@ Kiro Crew の永続状態は **`~/.kiro/crew/`** に置かれます。環境変�
 
 ## ディレクトリ構造の詳細
 
-公式アーキテクチャ文書が示す構造です（抜粋。`overview.md` 662-684行、`99e6253`）。**v0.7.2 までは v0.6.0 から変更がありませんでしたが、v0.8.0 のタグで `members/`・`memory_stores/` の2行が加わり**（v0.8.0 の `overview.md` 664-665行）、v0.9.0 の `overview.md` では `lessons.jsonl` の注記も「Global V1 learned corrections」になっています。他の行は同じです。**v0.11.1（`fe6f5be`）の `overview.md` 666-689行のツリーは v0.9.0 から変わっていません**（行番号がずれただけです）。
+公式アーキテクチャ文書が示す構造です（抜粋。`overview.md` 662-684行、`99e6253`）。**v0.7.2 までは v0.6.0 から変更がありませんでしたが、v0.8.0 のタグで `members/`・`memory_stores/` の2行が加わり**（v0.8.0 の `overview.md` 664-665行）、v0.9.0 の `overview.md` では `lessons.jsonl` の注記も「Global V1 learned corrections」になっています。他の行は同じです。**v0.11.1（`fe6f5be`）の `overview.md` 666-689行のツリーは v0.9.0 から変わっていません**（行番号がずれただけです）。**v0.12.2（`b659923`）の `overview.md` も v0.11.1 から差分がなく**（タグ間の `docs/` の差分に含まれません）、ツリーと書き込み先の記述は変わっていません。
 
 ```
 ~/.kiro/crew/
@@ -63,9 +66,9 @@ Kiro Crew の永続状態は **`~/.kiro/crew/`** に置かれます。環境変�
 
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（エージェント JSON の書き込み先。v0.11.0 で生じた食い違い）
 > - `docs/architecture/overview.md` 694行（`fe6f5be`）: `~/.kiro/agents/` が唯一の書き込み先
-> - `docs/system-specs/modules/crew-mode.md` 3569-3587行・CHANGELOG.md v0.11.0節 67-70行（Mate 2.0）: Mate 専用のエージェントファイルは **`~/.kiro/mates/agents/`** に書かれ、`~/.kiro/agents/` には置かれない。書いたデータホームは `~/.kiro/mates/owners.json` に記録され、他のインスタンスが書いたファイルは置き換えない。所有者の確認と書き込みは `mates/owners.lock` のロックの下で行われる
+> - `docs/system-specs/modules/crew-mode.md` 3569-3587行・CHANGELOG.md v0.11.0節 405-408行（v0.11.1 のタグでは 67-70行）（Mate 2.0）: Mate 専用のエージェントファイルは **`~/.kiro/mates/agents/`** に書かれ、`~/.kiro/agents/` には置かれない。書いたデータホームは `~/.kiro/mates/owners.json` に記録され、他のインスタンスが書いたファイルは置き換えない。所有者の確認と書き込みは `mates/owners.lock` のロックの下で行われる
 >
-> 呼称は v0.11.0 から UI・CHANGELOG が Mate に変わりました（v0.10.0 以前・公式ページでは crewmate。コード識別子・設定キー・API パスは crewmate のままです）。
+> 呼称は v0.11.0 から UI・CHANGELOG が Mate に変わり、**v0.12.0 で UI・プロンプトの呼称が Bot に変わりました**（v0.10.0 以前・公式ページでは crewmate。コード識別子・設定キー・API パス・ファイルパスは crewmate／mates のままです。`crew-mode.md` 4125行（v0.12.2）は、Bot 専用のエージェントファイルが `~/.kiro/mates/agents/` にあり `~/.kiro/agents/` にないと記述）。
 
 ### ツリー以外の文書に現れるデータホーム内のパス
 
@@ -91,6 +94,30 @@ Kiro Crew の永続状態は **`~/.kiro/crew/`** に置かれます。環境変�
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（データホームのツリー）
 > 公式 `installation/` ページ「Data home」節（`docs_md/installation.md` 159-176行。Page updated 2026-10-20）のツリーは、上の `overview.md` のツリーと異なる項目を含みます: `workspace/lessons.jsonl`（`overview.md` はデータホーム直下の `lessons.jsonl`）、`conversations/`（`overview.md` は `sessions/`）、`audit.log`（`overview.md` は `security_events.jsonl`）、`agents/`（`overview.md` は「生成された kiro-cli 用のエージェント JSON はこのディレクトリには置かれない」と記述）。公式 `configuration/` ページの「Data home」節は、ディレクトリ構成についてこの `installation/` ページを参照するよう案内しています。**食い違いは v0.9.0 でも継続しています**: 公式ページのツリーは v0.7.2 から変わっておらず、`overview.md` のツリーは上記のとおり2行増えました（v0.8.0〜）。そのため、公式ページのツリーには `members/`・`memory_stores/` もありません。
 
+## v0.12.2での変更
+
+v0.11.2・v0.12.0・v0.12.1・v0.12.2 に「Before you upgrade」節はありません。上の「ディレクトリ構造の詳細」のツリー本体は v0.11.1 から変わっていません。次のパスが、ほかの一次情報に現れます（**CHANGELOG に説明なし**）。
+
+| パス | 内容 | 出典（`b659923`） |
+|---|---|---|
+| `<データホーム>/logs/frontend-build.log` | `kirocrew update` が行うダッシュボードのビルドとインストールの出力。`0600`、実行ごとに上書き。ビルドが失敗すると、更新が再起動の前に止まり、このファイル名を示す | `docs/system-specs/modules/cli.md` 1856行、`docs/guides/install.md` 328-333行。CHANGELOG.md v0.12.0節 304行に「if the dashboard build fails, an update stops before restarting and tells you why」の記述がある（ログファイルの名前は説明されない） |
+| `<データホーム>/node-bin-dir` | `ensure-node.sh` が書くマーカー。更新が Node の場所を見つけるために読む | `docs/system-specs/modules/cli.md` 1853行、`install.md` 391行（`python-bin` と並ぶマーカー） |
+| `<データホーム>/run/gateway-<port>.pid` | Gateway の pid の記録。`kirocrew stop` が、デスクトップアプリが管理する Gateway かを判定するときに、Windows で `gateway.lock` が保持者の pid を隠すため使う | `docs/system-specs/modules/cli.md` 375行 |
+
+`~/.kiro/mates/` 配下では、v0.11.1 の表の `agents/`・`owners.json`・`owners.lock` に加えて、次のパスが `crew-mode.md` に現れます（呼称は UI で Bot に変わりましたが、パスは mates のままです）。
+
+| パス | 内容 | 出典（`b659923`） |
+|---|---|---|
+| `~/.kiro/mates/retired/<name>.json`（`<name>.1.json` …） | 退役した Bot の記録（同名が重なると連番になる） | `crew-mode.md` 4710・4738行 |
+| `~/.kiro/mates/migrated.json` | 移行の記録（Bot ごとの `threads.<name>`、`mounts_checked` など） | `crew-mode.md` 4717・4754行 |
+| `~/.kiro/mates/revoked-approvals.json` | 取り消された承認の記録（`mate_approval_revocations` が書く） | `crew-mode.md` 4922行 |
+| `~/.kiro/mates/tool-access.json` | ツールアクセスのカードを Bot ごとに記録する | `crew-mode.md` 5079行 |
+
+上の4つのうち `retired/`・`migrated.json` は v0.11.1 の `crew-mode.md` にも記述があり、v0.12.2 で加わったかは本ページでは判断していません。`revoked-approvals.json`・`tool-access.json` が v0.11.1 の仕様書に無かったかは、再確認していません。`overview.md` のツリーには載っていません。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
 ## v0.11.1での変更
 
 v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。上の「ディレクトリ構造の詳細」のツリー本体は v0.9.0 から変わっていません（`overview.md` 666-689行）。次のパスが追加で現れます。
@@ -99,7 +126,7 @@ v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。�
 |---|---|---|
 | `engines/kas/<version>/` | `kirocrew kas install` が書く KAS エンジン一式（sha256 でピン留めした `@kiro/agent` と Node ランタイム）。OS サンドボックスのすべてのモードで、エージェントからは読み取り専用の keystone leaf になる | v0.10.0〜。`docs/system-specs/modules/cli.md` 384行、`security.md` 1287行。CHANGELOG に説明なし（`kirocrew kas install` の既定実行は CHANGELOG.md v0.11.1節 45-47行） |
 | `panel-templates/<id>/` | 利用者が置く Dashboard ページ。同梱のページと並んで提示される。エージェントのどの書き込み経路もこのフォルダを拒否する | v0.10.0。`docs/system-specs/modules/dashboard-instances.md` 195-199行、CHANGELOG.md v0.10.0節 256-259行 |
-| `gateway.lock` | 最後に動いた Gateway の pid を保持するファイル。ロック自体は実行中のプロセスが保持し、再起動で解放される。削除しない | `docs/guides/macos-troubleshooting.md` 161-170行。CHANGELOG に説明なし |
+| `gateway.lock` | 最後に動いた Gateway の pid を保持するファイル。ロック自体は実行中のプロセスが保持し、再起動で解放される。削除しない | `docs/guides/macos-troubleshooting.md` 161-170行（v0.12.2 では 213-219行）。CHANGELOG に説明なし |
 
 データホームの外の `~/.kiro/` にも、v0.11.0（Mate 2.0）で次のパスが加わりました（上の食い違いの注記を参照）。
 
@@ -123,9 +150,9 @@ v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。�
 
 ## 未確認事項
 
-- データホームのツリーについて、公式 `installation/` ページ（Page updated 2026-10-20）と `docs/architecture/overview.md` の記述が異なる（**v0.11.1 でも継続**。公式ページのツリーは変わらず、`overview.md` のツリーは v0.9.0 から変わらない。v0.8.0 以降は `overview.md` が `members/`・`memory_stores/` を加えた分も差になっている。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
-- エージェント JSON の書き込み先（`overview.md` の「唯一の書き込み先 `~/.kiro/agents/`」と、`crew-mode.md`・CHANGELOG の Mate 専用 `~/.kiro/mates/agents/`。**v0.11.0 で生じた新規の食い違い**。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
-- `KIROCREW_HOME` の検証規則（展開・解決したうえで、ファイルシステムやドライブのルート、システムディレクトリを拒否する）は `config.md` 228行（`fe6f5be`。v0.9.0 では 170行）にあるが、公式ページには見つかっていない（**継続**）
+- データホームのツリーについて、公式 `installation/` ページ（Page updated 2026-10-20）と `docs/architecture/overview.md` の記述が異なる（**v0.12.2 でも継続**。公式ページのツリー（`docs_md/installation.md` 159-176行。本文の sha256 は前回の固定時点と同じ）は変わらず、`overview.md` のツリーは v0.9.0 から変わらない。v0.8.0 以降は `overview.md` が `members/`・`memory_stores/` を加えた分も差になっている。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
+- エージェント JSON の書き込み先（`overview.md` の「唯一の書き込み先 `~/.kiro/agents/`」（v0.12.2 でも変更なし）と、`crew-mode.md` 4125行・CHANGELOG の Bot（旧 Mate）専用 `~/.kiro/mates/agents/`。**継続**。**v0.11.0 で生じた新規の食い違い**。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
+- `KIROCREW_HOME` の検証規則（展開・解決したうえで、ファイルシステムやドライブのルート、システムディレクトリを拒否する）は `config.md` 222-373行の「Data Home Location」節（v0.12.2。`fe6f5be` では 228行、v0.9.0 では 170行）にあるが、公式 `configuration/` ページの「Data home」節には見つかっていない（**継続**）
 
 ## 関連リンク
 

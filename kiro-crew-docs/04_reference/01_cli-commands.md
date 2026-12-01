@@ -20,12 +20,15 @@
 **出典**（v0.12.2での再検証: コマンド一覧の突合・`open`・`perf`・`kas login`・`app update`・`restart --when-idle`・`doctor` の27項目・`cron add`・`policy source/fetch`・`config defaults`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-11-06）
+**出典**（v0.14.0 での再検証・サブコマンド語44→56・新規12語）: <https://kiro.dev/docs/crew/interfaces/cli-reference/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>（cli-reference は Page updated 2026-11-18）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
 ## 📑 このページの内容
 
 - [コマンド一覧](#コマンド一覧)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -111,6 +114,33 @@
 > **注記（v0.7.2 で訂正）**: 本ページは以前、`eval`・`telemetry`・`tailnet` は主出典 `modules/cli.md`「## Commands」節に記載が無いと注記していました。これは `21584ea`（v0.3.0）時点の `modules/cli.md` に基づく記述で、**v0.6.0 の `modules/cli.md`（191・193・194行）には既に3つとも記載されていました**（v0.7.2 では 259・261・262行、v0.9.0 では 263・265・266行）。本サイトの注記が追随していませんでした。`modules/cli.md` を主出典としても、他の一次情報だけに存在するコマンドを見落とさないよう、複数系統を横断確認する方針は変わりません（v0.9.0 時点では `config defaults`・`pod prune`・`file-delivery`・`secrets import` が `modules/cli.md` の表に無く、公式ページや別節・ガイドで確認していました。**v0.12.2 では `config defaults`（674行）と `pod prune` が表に載り、`file-delivery` は仕様書・ガイドから記述が消え、`secrets import` は引き続き表に無く「Secrets Command」節（1111行）にあります**）。
 >
 > `modules/cli.md` の表には、本サイトの表記規約上のCLIサブコマンド許可リストに未登録のコマンド群も記載されています（エージェント定義・履歴統合・AppArmorプロファイル管理など）。本ページはこれらを掲載していません。
+
+## v0.14.0での変更
+
+`modules/cli.md` の「## Commands」節の表で、セルが `kirocrew <語>` で始まる語は v0.12.2 の44語から **56語**（新規12語。消滅0・改名0）になりました。公式 `interfaces/cli-reference/`（Page updated 2026-11-18）は39語を載せ、下の新規12語のうち `tmp`・`models`・`trace`・`remote-control` だけを載せています。READMEには新規12語のどれもありません。
+
+| 語 | `cli.md` の行 | 内容 |
+|---|---|---|
+| `kirocrew tmp reclaim PATH... [--dry-run]` | 382 | `/tmp`・`/var/tmp` の直下にある、自分が所有して30分間変更されていないファイル・ディレクトリを削除（公式 cli-reference に記載あり） |
+| `kirocrew mcp reload <server>` | 383 | 実行中の MCP ゲートウェイの daemon で、1つの MCP サーバのバックエンドを作り直す |
+| `kirocrew models [NAME] [--json] [--port N]` | 386 | `--model` が受け付けるモデル名を一覧（公式 cli-reference に記載あり） |
+| `kirocrew usage [--days N \| --since YYYY-MM-DD] [--by model\|agent\|channel\|session] [--json]` | 405 | 最近の消費（クレジット・ターン・コスト／トークン）を日別またはバケット別に表示 |
+| `kirocrew gateway-pid [--port N]` | 406 | このホームの Gateway の pid を表示（v0.9.0 以降は表に無い語として記録していました） |
+| `kirocrew secrets import/authorize` | 407 | vault の `.env` インポートと、Custom secret の origin ごとの許可（`ALLOWED_CLI_COMMANDS` には登録済み。表に載ったのは v0.14.0 が初） |
+| `kirocrew bench list/fetch/retrieval/compare/kb-retrieval/lesson-recall/session-recall` | 408 | ベンチマークコーパスと golden set に対してメモリ層を測る |
+| `kirocrew resume [SESSION...] [--all] [--port N]` | 411 | 実行中の Gateway でチャットを再開（引数なしは、最後の正常停止が切ったチャット） |
+| `kirocrew acceptance-check --json <check> <ref>` | 437 | ゴールの受け入れチェックに、インストール済みエディションの `acceptance_checks` アダプタ経由で答える |
+| `kirocrew trace show <key>` | 438 | キー（ターン ID・セッションキーなど）を持つ最新のトレースをウォーターフォールで表示（公式 cli-reference に記載あり） |
+| `kirocrew remote-control [status [--json] \| on \| off]` | 449 | 個人の Remote Control 設定の端末側（公式 cli-reference に記載あり） |
+| `kirocrew resource-subs list/remove <id>` | 775 | MCP リソース購読の operator 向けビュー |
+
+**語は同じで行が変わったもの**（CHANGELOG 0.14.0節 33-38行ほか）: `kirocrew gateway --headless`（ダッシュボードなしで Gateway と Crew API を起動。`cli.md` 371行）、`kirocrew token --bearer`（Crew API の `Authorization: Bearer` 用の credential を stdout に出す。399行。`--ttl` の既定は `20h`）、`kirocrew chat --headless`・`--continue`・`--list`・`--resume`・`--or-new`、`kirocrew update --release VERSION`（403行）、`kirocrew cron history`、`kirocrew memory forget --file`・`restore`・`import-text`・`dream list`、`kirocrew service install --headless`（413行）、`kirocrew doctor`（31項目。[05_troubleshooting.md](../03_deployment/05_troubleshooting.md)）。`kirocrew gateway` の `--no-tunnel`（373行）・`--seed`（369行。開発用）もあります。`kirocrew logout --link <link>` は CHANGELOG 0.14.0節 35行と `remote-and-mobile.md` 746-749行にあり、`cli.md` の表にはありません。
+
+`ALLOWED_CLI_COMMANDS` に未登録のまま残る語は `agent`・`consolidate`・`sandbox` です。`file-delivery` は v0.14.0 の `docs/`・`README.md` に記述がなく（公式 `security/` と CHANGELOG 0.7.0節にはあります）、未確認のままです。
+
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

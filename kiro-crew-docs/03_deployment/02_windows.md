@@ -16,6 +16,8 @@
 **出典**（v0.12.2での再検証: 保存済みの `false` の採用・機能別対応状況（Browser・クラウド・Code Review Sage）・クラウド crew の起動・`resource_limits`・アプリ無しの Gateway）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/voice-streaming.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/chat/voice/>（Page updated 2026-10-20。前回の固定時点と同じ）
+**出典**（v0.14.0 での再検証・Windows の機能別対応・Kiro CLI のサンドボックス・クラウド起動の UI 名）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://kiro.dev/docs/crew/chat/voice/>（voice は Page updated 2026-11-25）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -24,6 +26,7 @@
 - [デスクトップ版の導入](#デスクトップ版の導入)
 - [OSレベルサンドボックス層の不在](#osレベルサンドボックス層の不在)
 - [機能別対応状況](#機能別対応状況)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -144,6 +147,20 @@ WindowsにはKiro CrewのOSサンドボックスバックエンド（Linuxのuse
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
 > （参照: 2026-09-13 / commit `8575209` / 版 v0.6.0）
+
+## v0.14.0での変更
+
+- **Kiro CLI を選んだときのサンドボックス**: `windows-install.md` 324-341行は、KAS は `kiro-cli acp --agent-engine v3` を通しても Kiro Crew の組み込みエンジンから起動しても閉じ込めなしで動く（324-331行）と記述し、Kiro CLI を選ぶとチャットが Kiro CLI のサンドボックスの中に置かれるのは、kiro-cli が v2 エンジンで動くときだけ（333行）と書きます。本ページの「Kiro CLI のサンドボックスの中にチャットを置くには、Settings → Agent Harness で Kiro CLI を選びます」は v0.12.2 までの記述です
+- **ベクトルメモリ／埋め込み**: 既定の `memory.embedding_provider`（`llama_cpp`）では、どのプラットフォームでもリモートのエンドポイント・Docker・Ollama サーバは介在せず、`ollama_http` を設定したときだけ Ollama サーバを使います（`windows-install.md` 415行）
+- **クラウド crew の起動の UI 名**: `windows-install.md` 418・432-433・470行は「**Add Crew → Set up a new Crew**」と記述します（v0.12.2 は Settings → Remote Crew → Set up a new one）
+- **Windows で働かない `resource_limits` のキー**: `windows-install.md` 725-727行の列挙に `max_user_processes` が加わりました
+- **`kirocrew service install`**: `windows-install.md` 911-914行は「`kirocrew service install` has no Windows backend」と記述し、v0.12.2 までの本ページにある PR #11289 への言及は v0.14.0 の `windows-install.md` にありません
+- **公式 `chat/voice/`**: Page updated は 2026-11-25（前回の固定時点は 2026-10-20 で、sha256 も変わりました）。Piper を既定とする公式（105・129行）と、`voice-streaming.md` 10行の記述の食い違いは継続しています
+- 機能別対応状況の表は `windows-install.md` 397-428行（ブラウザ 413行・Code Review Sage 411行・音声 417行・クラウド起動 418行）です。Windows の非サンドボックス実行の既定の食い違いは継続しています
+
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

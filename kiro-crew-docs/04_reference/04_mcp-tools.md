@@ -4,6 +4,8 @@
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・管理対象 MCP サーバ数の一致・ツール数）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/agent-mcp-and-skill-reach.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/enterprise-mcp-governance.md>、<https://kiro.dev/docs/crew/capabilities/mcp-tools/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -12,6 +14,7 @@
 - [管理対象サーバ](#管理対象サーバ)
 - [ツール一覧](#ツール一覧)
 - [ブラウザのMCPツール](#ブラウザのmcpツール)
+- [v0.14.0でのMCP関連の変更](#v0140でのmcp関連の変更)
 - [v0.12.2でのMCP関連の変更](#v0122でのmcp関連の変更)
 - [v0.11.1でのMCP関連の変更](#v0111でのmcp関連の変更)
 - [v0.9.0でのMCP関連の変更](#v090でのmcp関連の変更)
@@ -40,7 +43,7 @@
 
 上表は v0.12.2 の `architecture/mcp.md` の「Server and tool inventory」表（2304-2319行。v0.11.1 では 1799-1815行、v0.9.0 では 1532-1546行）に従っています。ツール数は、この表が名前を挙げる数です。`mcp.md` は `kirocrew-core` のツールについて、**権威ある一覧は `kiro_crew.mcp_tools.build_tool_list()`**（`src/` 側）と記述しており（2971-2974行。v0.11.1 では 2403-2406行、v0.9.0 では 1620-1622行）、`src/` は解析していないため、本サイトは `kirocrew-core` のツール数を書きません。オプトインのサーバの付与方法は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md) を参照してください。
 
-`kirocrew-dashboard` の 38 ツール（v0.12.2 タグの目録表 2312行。v0.11.1 の目録は 37 ツール、v0.9.0 の目録は 31 ツール）:
+`kirocrew-dashboard` の 38 ツール（v0.12.2 の記述。v0.14.0 は42。v0.12.2 タグの目録表 2312行。v0.11.1 の目録は 37 ツール、v0.9.0 の目録は 31 ツール）:
 
 - フォルダ（6）: `chat_folder_tree`・`chat_folder_create`・`chat_folder_move`・`chat_folder_update`・`chat_folder_move_session`・`chat_folder_delete`
 - ボードタグ（4）: `chat_tag_list`・`chat_tag_create`・`chat_tag_update`・`chat_tag_assign`
@@ -57,6 +60,8 @@ v0.11.1 で追加された `session_continue`・`session_rename`・`session_gene
 
 `session_*` の各ツールの説明は `modules/session-control.md` 14-38行の表（v0.12.2。v0.11.1 では 14-37行）に従います（例: `session_set_model` は待機中のセッションに保留中のモデル／推論 effort の選択を記録し、次のターン開始時に反映します。実行中の対象は `target_busy` で拒否されます）。
 
+> **v0.14.0 で解消しました**: v0.14.0 は `architecture/mcp.md` 324行（本文「holds the eleven servers」。常時4・gated 1・オプトイン6）、`architecture/agent-mcp-and-skill-reach.md` 62-66行、`guides/enterprise-mcp-governance.md` 106行（「eleven servers」）、`modules/mcp-shareability.md` 339行（「All eleven managed servers」。v0.12.2 は44行で「All nine」）の4つがすべて **11** で一致します。以下は v0.12.2 までの食い違いの記録です。
+>
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** 管理対象サーバの数について、v0.12.2 の出典は次のとおり分かれます。
 >
 > - **10サーバ**: `architecture/mcp.md` 211-216行（本文。`kirocrew-secrets` を含めない）
@@ -128,6 +133,22 @@ v0.11.1 で追加された `session_continue`・`session_rename`・`session_gene
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。3-18・919-926・995-1004・1343-1352行。v0.11.1 の記述は commit `fe6f5be` の 3-14行）
 **出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
 出典: CHANGELOG.md v0.12.0節 212行（`b659923`）
+
+## v0.14.0でのMCP関連の変更
+
+`mcp.md` 3124-3134行の目録（v0.14.0）で、v0.12.2 から変わったツール数は次のとおりです。
+
+| サーバ | v0.12.2 | v0.14.0 | 追加されたツール |
+|---|---|---|---|
+| `kirocrew-dashboard` | 38 | **42** | `session_queue`・`session_run_queued`・`session_set_note`・`work_dispatch` |
+| `kirocrew-work` | 5 | **7** | `work_ask_record`・`accept_eval` |
+| `kirocrew-panel` | 10 | **11** | `dashboard_save` |
+| `kirocrew-mate` | 11 | **15** | `set_check_ins`・`offer_dashboard_page`・`memory_list`・`propose_memory_changes` |
+
+`kirocrew-guide` 12・`kirocrew-cron` 9・`kirocrew-computer` 11・`kirocrew-crew-log` 3・`kirocrew-debug` 5・`kirocrew-secrets` 1 は変わりません。管理対象サーバ数は 11 で、4つの出典が一致しました（[08_mcp-integration.md](../01_features/08_mcp-integration.md)）。上の表と「38ツールの内訳」は v0.12.2 の記述です。新しい4ツールの分類は、`mcp.md` の目録の行と `session-control.md` の表で確認していません（未確認）。`chat_folder_file_self` は v0.14.0 の目録にも無く、理由の記述は見つかっていません（未確認）。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2でのMCP関連の変更
 
@@ -212,7 +233,7 @@ v0.10.0〜v0.11.1 の変更のうち、本ページの範囲のものです。�
 - `local_knowledge_search` を名前空間で絞り込む引数名: CHANGELOG v0.7.0節（v0.9.0 のファイルでは 977行、v0.11.1 のファイルでは 1378行）は「scoped to one namespace」と記載しています。v0.9.0 の `modules/knowledge.md` 506行が記述する絞り込みは `source_id` のみで、名前空間を指定する引数は仕様書で確認できません。公式 `features/knowledge` は「Scope a search to one source or namespace」と書きますが、引数名はありません
 - v0.7.2 の `mcp.md` の目録にあった `browse_outline`・`browse_search` は、v0.8.0 以降の `mcp.md` と全 docs・CHANGELOG に記述がなく、廃止か改名か、単に列挙から外れたのかを一次情報から確認できません（本ページでは扱いません）
 - `pod_*` ツールの導入版: CHANGELOG は v0.7.0節で記載していますが、`mcp.md` の目録に載るのは v0.8.0 以降です
-- 管理対象サーバの数: v0.7.2 時点の食い違いは v0.9.0 で一致しましたが、v0.11.1 で再発し、v0.12.2 では `mcp.md` 本文（10サーバ）・同目録表と他の仕様書（11サーバ）・`mcp-shareability.md`（9サーバ）に分かれています（上記「[管理対象サーバ](#管理対象サーバ)」参照）
+- 解消済み（v0.14.0 で4つの出典が11に一致）。旧記述: 管理対象サーバの数: v0.7.2 時点の食い違いは v0.9.0 で一致しましたが、v0.11.1 で再発し、v0.12.2 では `mcp.md` 本文（10サーバ）・同目録表と他の仕様書（11サーバ）・`mcp-shareability.md`（9サーバ）に分かれています（上記「[管理対象サーバ](#管理対象サーバ)」参照）
 - `session_move_to_column`・`chat_session_pin_move` の個別の説明: v0.12.2 の `session-control.md` の表にも行がなく、`mcp.md` の目録に名前があるだけです
 - `chat_folder_file_self` が v0.12.2 の目録から消えた理由、`work_dispatch`（`modules/session-control.md` 43行）が属するサーバ、`kirocrew-secrets` の本文の説明（`mcp.md` は目録表のみ）、CLI の `mcp-secrets` サブコマンドの記述（`modules/cli.md` に見つかりません）: 一次情報で確認できません
 

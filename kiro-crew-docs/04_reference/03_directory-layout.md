@@ -13,6 +13,8 @@
 **出典**（v0.12.2での再測定: ツリーは変更なし・更新時のビルドログ・`node-bin-dir`・Bot の `~/.kiro/mates/` 配下のパス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20。本文の変更なし）
+**出典**（v0.14.0 での再検証・`~/.kiro` 側のフォルダ・公式 installation/ のツリー）: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-11-25）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -20,6 +22,7 @@
 
 - [データホーム](#データホーム)
 - [ディレクトリ構造の詳細](#ディレクトリ構造の詳細)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [旧パスからの移行](#旧パスからの移行)
@@ -93,6 +96,16 @@ Kiro Crew の永続状態は **`~/.kiro/crew/`** に置かれます。環境変�
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（データホームのツリー）
 > 公式 `installation/` ページ「Data home」節（`docs_md/installation.md` 159-176行。Page updated 2026-10-20）のツリーは、上の `overview.md` のツリーと異なる項目を含みます: `workspace/lessons.jsonl`（`overview.md` はデータホーム直下の `lessons.jsonl`）、`conversations/`（`overview.md` は `sessions/`）、`audit.log`（`overview.md` は `security_events.jsonl`）、`agents/`（`overview.md` は「生成された kiro-cli 用のエージェント JSON はこのディレクトリには置かれない」と記述）。公式 `configuration/` ページの「Data home」節は、ディレクトリ構成についてこの `installation/` ページを参照するよう案内しています。**食い違いは v0.9.0 でも継続しています**: 公式ページのツリーは v0.7.2 から変わっておらず、`overview.md` のツリーは上記のとおり2行増えました（v0.8.0〜）。そのため、公式ページのツリーには `members/`・`memory_stores/` もありません。
+
+## v0.14.0での変更
+
+- **ツリーの値は変わりません**: `docs/architecture/overview.md` 665-693行（v0.12.2 は 662-684行）のツリー、「Generated kiro-cli agent JSON does **not** live here」（696-699行）、旧パス `~/.kirocrew` の記述（665-666行）は、内容が v0.12.2 から変わっていません
+- **公式 `installation/`** は Page updated が 2026-11-25 になりました（前回の固定時点は 2026-10-20 で、sha256 も変わっています）。Data home のツリーは 173-189行で、`workspace/lessons.jsonl`・`conversations/`・`audit.log`・`agents/` の内容は変わらず、食い違いは継続しています
+- **`~/.kiro` 側に残るフォルダ**: `docs/guides/install.md` 1562-1572行は、`~/.kiro/crew-python`・`crew-auth-staging`・`mates`・`agents`・`settings` を挙げます（状態ディレクトリ `~/.kiro/crew` は変わりません）
+- 行番号の更新: `crew-mode.md` の `~/.kiro/mates/agents/` は 4669行、`owners.json`・`owners.lock` は 4681-4683行、`retired/` は 5955・5982行、`migrated.json` は 5998行、`revoked-approvals.json` は 6197行、`tool-access.json` は 6475行です
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

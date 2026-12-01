@@ -26,6 +26,8 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.11.2〜v0.12.2 での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>（v0.11.2 は Release 本文: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.11.2>）
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。v0.11.2 の確認は commit `31ee6e4`）
+**出典**（v0.14.0 での再検証・ハーネスの数・内蔵エンジンの規則 1b・LTS の呼称）: <https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -38,6 +40,7 @@
 - [ハーネスごとの機能差](#ハーネスごとの機能差)
 - [バックエンドをまたいで同じもの](#バックエンドをまたいで同じもの)
 - [設定キー](#設定キー)
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -154,6 +157,19 @@ CHANGELOG v0.6.0 節は、これらが**従来は Kiro CLI 以外では fail clo
 | `agent.kas_bundle` | KAS を kiro-cli の relay ではなく Crew 自身のエンジンで動かす経路のスイッチ（v0.10.0）。CHANGELOG v0.10.0 節 299-301行は既定オフと記述（v0.11.1 のファイルの行番号）。v0.11.0 のスイッチの場所は Settings → Developer → Feature Previews（CHANGELOG v0.11.0節 154-157行）。公式ページ（Page updated 2026-11-11）は Settings → Agent Harness の「Use the built-in KAS engine」（既定オフ）と記述します。v0.12.0 以降は、このスイッチがオフでも kiro-cli が使えないときは Crew 自身のエンジンで動きます（[v0.12.0 以降の変更](#v0120-以降の変更)）。[v0.11.1での変更](#v0111での変更)も参照 |
 | `agent.kas_persist_mcp_sign_in` | KAS のリモート MCP のサインインをセッションをまたいで保持する。**v0.11.2 以降は既定オン**（v0.11.2 の Release 本文・CHANGELOG v0.12.0節 223行）。v0.11.0・v0.11.1 では既定オフでした（CHANGELOG v0.11.0節 158-161行）。`false` を保存するとオフになります。詳細は [v0.12.0 以降の変更](#v0120-以降の変更) |
 | `agent.deepseek_env` | DeepSeek Harness の環境変数名を `secret://` の vault 参照に対応づける（既定は空。公式 Configuration ページ Page updated 2026-10-20 の設定表）。[v0.8.0での変更](#v080での変更)を参照 |
+
+## v0.14.0 での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。**Preview・既定オフ** の表記は、公式ページと本ページの上の節のとおりです。
+
+- **ハーネスの数**: 公式 `features/agent-backends/` の表（Page updated 2026-11-18。23-31行）は9行（Kiro CLI・Claude Code・Kiro Agent・Codex・OpenCode・Pi・goose・MiMo Code・DeepSeek Harness）です。仕様書は `harness-parity.md` 35行が12（「twelve harnesses」）、`claude-code-provider.md` 8-10行も同じ12です（Strands・GitHub Copilot CLI・Google Antigravity を含みます）。公式の表に Strands・Copilot・Antigravity はありません。裁定しません。上の記述の「10」「8」は v0.12.2 までの値です
+- **MiMo Code**（0.13.0 以降）: `mimo` バイナリを使います（公式 30行。CHANGELOG 0.13.0節 319-324行）。ハーネス間の steer も加わりました
+- **Google Antigravity**（0.14.0）: Settings → Agent Harness に加わります。Antigravity ACP release 1.4.4 のみが対象です。DeepSeek Harness には **Provider key** の欄が加わり、キーは Settings → Secrets に保存されます。Bot は Pi でチャットと worker を動かせます（CHANGELOG 0.14.0節 90行）
+- **KAS を動かす経路の規則（1b）**: `acp-client.md` 6403-6416行の規則は、(1) `agent.kas_bundle` がオンなら bundle、(1b) パッケージ版で `agent.kas_bundle` が未設定のとき、Kiro Crew 自身のサインインが使えるか、エンジンがすでにホストで動いていれば bundle、と記述します。`agent.kas_bundle` を保存した場合は、どちらの値でも規則 1b は無効になります。v0.12.2 の `acp-client.md` に規則 1b の記述はありません
+- **「エンタープライズビルド」の呼称**: v0.14.0 の仕様書（`harness-parity.md` 81・83行）は LTS ビルドの語を使います。公式 `lts/`（Page updated 2026-11-21）が LTS エディションを説明します。「enterprise ビルド」と「LTS ビルド」が同じものを指すかは、一次情報に記述がなく、未確認です
+
+**出典**: <https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.0 以降の変更
 

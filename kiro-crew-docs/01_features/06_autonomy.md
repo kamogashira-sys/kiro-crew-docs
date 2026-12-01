@@ -33,6 +33,8 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・`cron add --every` の下限・Task Runner の run のエージェント・サブエージェントの深さ）: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/taskrunner.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/subagent.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -43,6 +45,7 @@
 - [Heartbeat（分類外・実在する第6の仕組み）](#heartbeat分類外実在する第6の仕組み)
 - [Task Runner](#task-runner)
 - [Subagents](#subagents)
+- [v0.14.0 での変更](#v0140-での変更)
 - [未確認事項](#未確認事項)
 
 ---
@@ -225,6 +228,8 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 出典: CHANGELOG.md v0.3.0節（`21584ea`）。
 
 > **Cron自体の最小間隔（v0.3.0で確認、v0.9.0・v0.11.1で再確認）**: `docs/system-specs/modules/learn-cron-dashboard.md` の「## Cron Service (`cron.py`)」節（236行、v0.9.0、`99e6253`）が、3種のスケジュール方式を「`every` (interval, **min 60s**), `at` (one-shot timestamp), `cron` (5-field expression)」と定義しています（379行。v0.7.2 では 173行（`c67c506`）、v0.3.0（`21584ea`）時点では59行）。あわせて、他エージェントからインポートしたスケジュールにも「整数秒かつ60秒以上」の検証ルールがあります（同ファイル1204行。v0.7.2 では 910-911行、`21584ea` 時点では299行）。
+>
+> **v0.14.0 で仕様書の記述が見つかりました**（上の「[v0.14.0 での変更](#v0140-での変更)」）。以下は v0.12.2 までの記述です。
 >
 > `kirocrew cron add --every` の下限そのものを明記した記述は、`modules/cli.md` 226行と公式 cron ページ（Page updated 2026-10-20）には見つかっていません。Cron Service の最小60秒は仕様書にあり（v0.11.1 でも 455行・1437行、`fe6f5be`。v0.12.2 では 565行、`b659923`）、`cron add --every` 自体にこの下限が適用されるかは一次情報に記述がありません（未確認）。
 
@@ -510,6 +515,19 @@ v0.7.2 の仕様書（`taskq.md` 9-10行・`subagent.md` 308-311行、`c67c506`�
 - **メモリ上限が全同時エージェントの合計に適用される**。上限が同時実行中の全エージェントにまとめて適用されるようになり、小さなspawnを多数行ってホストのメモリを食い潰すことができなくなりました（CHANGELOG 218行）
 
 出典: CHANGELOG.md v0.3.0節（`21584ea`）。
+
+## v0.14.0 での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+- **`cron add --every` の下限**: `cli.md` 384行は、`add --every N` が60秒未満のとき、ストアの最小の60秒で保存され、stderr に `Warning:` を出すと記述します（`update` は拒否）。`POST /api/crons` は同じ警告を `warnings` に返します。これは v0.13.0 で加わった記述で、v0.12.2 の `cli.md` にはありません（CHANGELOG に説明はなく、仕様書の差分にだけあります）。公式 cron ページ（90行）は `--every 300` の例だけで、下限の記述はありません。下の未確認事項の「適用されるかは記述がありません」は、仕様書については解消しました
+- **Task Runner の run のエージェント**: `agent` を指定しない run は、起動したチャットのエージェントでステップ・レビュー・分解を動かします（`taskrunner.md` 33-53行。`workflow_memory.inherited_step_agent`）。`Project.agent` には明示指定だけが保存されます。CHANGELOG に対応する説明は見つかっていません
+- **サブエージェントの深さ**: `subagent.md` 1419-1427行は、`SubagentInfo.depth` が root セッションの子で1、sub-agent の子で親の深さ＋1であり、`_MAX_SPAWN_DEPTH`（4）を超える子は SEL の `rejected_depth_cap` で拒否されると記述します。一方 `subagent.md` 282行の `_SYSTEM_PREFIX`（再帰を防ぐ注入文）との関係は、どちらの文書も説明していません。サブエージェントからさらに起動できるかは、未確認のままです
+- **Cron の追加（CHANGELOG 0.14.0節 74-78行・0.13.0節 341-350行）**: `kirocrew cron history`・`cron add --at` のタイムゾーン・`--on-tab-close`、Schedule ページの **Waiting** と **Cancel this run**、Watches（0.13.0 節 347行）など。個々の項目は公式 cron ページで確認していません（未確認）
+- **Preview（Feature Previews）**: v0.14.0 節 159-163行に載る Preview は、Preview のままです
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/taskrunner.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/subagent.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## 未確認事項
 

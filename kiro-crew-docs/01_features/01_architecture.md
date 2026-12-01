@@ -10,11 +10,14 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（既定ハーネス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・既定ハーネス・ハーネス数・内蔵 KAS エンジン）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/claude-code-provider.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>、<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-18）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
 ## 📑 このページの内容
 
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.2 での変更](#v0122-での変更)
 - [v0.11.1 での変更](#v0111-での変更)
 - [3層構造](#3層構造)
@@ -26,6 +29,18 @@
 
 ---
 
+## v0.14.0 での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。以下の既定ハーネスとハーネス数の記述は、v0.12.2 までの記述を置き換えます。
+
+- **既定のハーネス**: v0.14.0 の `architecture/overview.md` 19-22・36-40行は、既定を KAS（kiro-cli の v3 エンジン）と記述し、Kiro CLI ハーネスは選べる下限（floor）と書きます。`agent.acp_backend` が未設定または `""` のときは KAS（`DEFAULT_ACP_BACKEND` = `kas`）で動き、保存済みの `"kiro"` が Kiro CLI ハーネスを選びます。v0.12.2 の `overview.md` は「`kiro-cli` is the default and baseline harness」と記述していました。食い違いの当事者は、リポジトリ内の仕様書同士から、公式（`features/agent-backends/` 23行は Kiro CLI を Default backend と記述）と、CHANGELOG・仕様書（`overview.md` を含む）に変わりました。裁定しません
+- **内蔵の KAS エンジン**: CHANGELOG 0.14.0節 88行は、デスクトップアプリ・wheel・コンテナイメージで、Kiro Crew 自身のサインインが通れば Kiro Agent が内蔵エンジンで動くと記述します。**Settings → Agent Harness → Engine** で Kiro CLI と切り替えられ、Kiro Agent には Recommended の印が付きます。`guides/install.md` 50-55行は、kiro-cli が使えるときはその ACP リレー（`kiro-cli acp --agent-engine v3`）、そうでなければ同梱の KAS エンジンを使うと記述します。v0.12.2 までの「内蔵エンジンのスイッチ（`agent.kas_bundle`）は shadow testing にあり、全プラットフォームで既定オフ」は、v0.14.0 の `install.md` に該当の記述がありません
+- **ハーネスの数**: `harness-parity.md` 7-17行・35行は12（Kiro・Claude Code・KAS・Strands・Codex・OpenCode・MiMo Code・Pi・goose・DeepSeek・Copilot・Google Antigravity）、`claude-code-provider.md` 8-10行も同じ12です。仕様書内の10対8の食い違いは解消しました。公式 `features/agent-backends/` の表（23-31行）は9行で、Strands・Copilot・Antigravity は表にありません。裁定しません。MiMo Code は 0.13.0 以降、Google Antigravity は 0.14.0 で加わりました（CHANGELOG 0.14.0節 90行。Antigravity ACP release 1.4.4 のみ）
+- **Session Environments**: `providers.md` 83-94行は「Coder, Fly.io Sprites and boxd are the workspace」providers と記述します（Feature Preview のまま）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.2 での変更
 
 v0.11.2〜v0.12.2 の変更のうち、本ページの範囲のものです。`architecture/overview.md` は v0.11.1 から差分がなく、3 層構造・`agent.provider` は `acp` 固定・データホームの記述は変わりません。
@@ -33,14 +48,14 @@ v0.11.2〜v0.12.2 の変更のうち、本ページの範囲のものです。`a
 ### 選択できるハーネスが増えた（出典間で数が異なる）
 
 - Settings → Agent Harness に **Strands** と **GitHub Copilot CLI** が加わりました（CHANGELOG.md v0.12.0節 216-217行）。Strands は Strands CLI をインストールすると一覧に出ます。GitHub Copilot CLI は、1.0.100 以外の版のセッションが、インストールのコマンドを示して拒否されます
-- 仕様書 `harness-parity.md` 8-9・15・42-44行（v0.12.2）は、選択できるハーネスを Kiro CLI・Claude Code・KAS・Strands・Codex・OpenCode・Pi・goose・DeepSeek・Copilot の **10**（「ten harnesses」）と記述します
+- （v0.12.2 の記述。v0.14.0 は12。上の「v0.14.0 での変更」）仕様書 `harness-parity.md` 8-9・15・42-44行（v0.12.2）は、選択できるハーネスを Kiro CLI・Claude Code・KAS・Strands・Codex・OpenCode・Pi・goose・DeepSeek・Copilot の **10**（「ten harnesses」）と記述します
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 選択できるハーネスの数について、`harness-parity.md`（v0.12.2）は上記の **10** を記述し、同じ版の `claude-code-provider.md` 5-12行は、kiro-cli・Claude・KAS・Codex・OpenCode・Pi・goose・DeepSeek の **8** を記述します（Strands・Copilot を挙げません。前回版と同文）。公式 `features/agent-backends`（Page updated 2026-11-11）の表も 8 つで、Strands・Copilot は載りません。
 
 ### 既定のハーネスと内蔵 KAS エンジンの関係
 
 - `guides/install.md` 51-57行（v0.12.2）は、新規の設定は KAS ハーネスを使い、kiro-cli がインストール済みでサインインできるときは kiro-cli 自身の ACP リレー（`kiro-cli acp --agent-engine v3`）を通り、そうでなければ Kiro Crew が同梱する KAS エンジンを通ると記述します。どちらの経路になるかは `kirocrew doctor` の KAS バックエンド節の `route:` 行に出ます。`agent.acp_backend` を `kiro` にすると kiro-cli のままです
-- 内蔵エンジンのスイッチ（`agent.kas_bundle`）は shadow testing にあり、全プラットフォームで既定オフです（同 669-681行）。ハーネスの選択の既定（KAS）と、スイッチの既定（オフ）は別の設定です
+- （v0.12.2 までの記述。上の「v0.14.0 での変更」）内蔵エンジンのスイッチ（`agent.kas_bundle`）は shadow testing にあり、全プラットフォームで既定オフです（同 669-681行）。ハーネスの選択の既定（KAS）と、スイッチの既定（オフ）は別の設定です
 - 既定のハーネスについての出典間の食い違いは、v0.12.2 でも続いています（下記「[v0.11.1 での変更](#v0111-での変更)」の注記）
 
 ### エージェントバックエンド選択の公開範囲

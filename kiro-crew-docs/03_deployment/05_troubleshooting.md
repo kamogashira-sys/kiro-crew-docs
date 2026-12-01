@@ -16,6 +16,8 @@
 **出典**（v0.12.2での再検証: `doctor` の27項目・KAS bundle route での Node・`restart`/`stop` の拒否・macOS の MCP `${VAR}` とプロキシ・保存済みの旧既定値）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/troubleshooting/>（Page updated 2026-10-28。前回の固定時点の本文が手元に無く、変更箇所は特定していません）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）
+**出典**（v0.14.0 での再検証・`kirocrew doctor` の項目数・Docker のサンドボックス無効化）: <https://kiro.dev/docs/crew/troubleshooting/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>（troubleshooting は Page updated 2026-11-18）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -24,6 +26,7 @@
 - [まず `kirocrew doctor`](#まず-kirocrew-doctor)
 - [インストール・セットアップ](#インストールセットアップ)
 - [エージェント（kiro-cli）関連](#エージェントkiro-cli関連)
+- [v0.14.0での変更](#v0140での変更)
 - [未確認事項](#未確認事項)
 
 ---
@@ -194,6 +197,18 @@ v0.9.0 の `docker.md` 197-207行・254-311行（`99e6253`）は、原因を次�
 2. **ログインしていない**: `kiro-cli login` を実行
 3. **MCP設定が壊れている**: `kirocrew setup --agent-only --clean` でエージェントを最初から再構築
 4. **初回起動が遅い**: MCPサーバの初期化に60秒以上かかることがある。待つ
+
+## v0.14.0での変更
+
+- **`kirocrew doctor` は31項目になりました**: `modules/cli.md` 2086-2125行の「Doctor Checks」は31項目で、28 Managed service・29 Agent spec paths・30 Codex allowlists・31 PATH launcher が新しい項目です（v0.12.2 は27項目）。上の「27項目」は v0.12.2 までの記述です
+- **Docker のサンドボックス無効化**: `KIROCREW_ALLOW_UNSANDBOXED=1` は、ボリュームに `config.json` がまだ無い初回だけ有効です（`docker.md` 89行・228-231行）。`config.json` がすでにあるときは、`agent.sandbox_allow_unsandboxed_exec=true` を `config.json` に書きます
+- **macOS の MCP の `${VAR}`**: `macos-troubleshooting.md` 165行は、画面名を「**MCP Servers**」と記述します（v0.12.2 は `Customize → Connections → MCP Servers`）
+- **Windows のトラブルシューティング**: `windows-install.md` の「Troubleshooting」節は957-1120行です。`git`・`cr`・ビルド・テストの実行がブロックされる、または `EPERM` で失敗する件は 1067-1076行です
+- **公式 `troubleshooting/`**: Page updated は 2026-11-18（前回の固定時点は 2026-10-28）。AppImage の節は 51-60行、`config defaults` の節は 316-318行、venv のパスは 23行（`~/.kiro/crew-venv`）で、内容は前回と変わりません
+
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## 未確認事項
 

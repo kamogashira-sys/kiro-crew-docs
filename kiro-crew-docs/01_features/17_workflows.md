@@ -26,6 +26,8 @@
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）。<https://kiro.dev/docs/crew/features/workflows/>は Page updated 2026-10-12 のまま変更なし
+**出典**（v0.14.0 での再検証・Conductor mode の GA・パトロールの既定値・`ctx.agent` の引数）: <https://kiro.dev/docs/crew/features/workflows/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-24）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/workflows.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/monitor-architecture.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -39,6 +41,7 @@
 - [グローバルワークフローライブラリ](#グローバルワークフローライブラリ)
 - [エージェントが制御する監視ループ](#エージェントが制御する監視ループ)
 - [Workflows アプリ](#workflows-アプリ)
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -196,6 +199,19 @@ kirocrew app enable workflows
 - **セッション動詞（同 365-400行）**: 起動元のセッションとして動きます。起動元のセッションが必要で、空・`cron:` キー・無人スロット（`cron-`・`workflow-`）は `no_launching_session` で拒否されます。`open_session`・`send_to_session` は、run のメモリモードが `persistent` のときだけ使え、それ以外は `restricted_memory_mode` です。`send_to_session` は起動元が作ったセッションにだけ届き（`not_creator`）、`set_session_mode` は `normal`・`trust_reads`・`trust` の順位を上げず、下げるだけです
 - ほかに、同仕様書は `ctx` の節として Scheduling combinators・Concurrency・Progress・Budget を持ちます。これらの中身は本サイトでは確認できていません
 
+## v0.14.0 での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+- **Conductor mode（GA）**: 本ページの「Ultra Mode（Preview）」は、0.13.0 で Conductor mode として GA になりました。Feature Previews のスイッチはなく、`kirocrew-conductor` エージェントで動きます（`agent.crew_mode_agent` で変更可）。LTS エディションは提供しません（公式 `chat/sessions/` 58-69行、CHANGELOG 0.13.0節 259-263行）。詳細は [02_sessions.md](02_sessions.md)。Ultra Mode と Crew Mode の関係の未確認は解消しました（`crew-mode.md` 1-16行は旧 Crew Mode を retired とし、Conductor mode を別の仕組みと記述）
+- **conductor の既定パトロールの値が変わりました**: `monitor-architecture.md` 141行は「gated, every 300 seconds (`PATROL_INTERVAL_SECS`), with no cycle cap」で、実行時間の上限は `monitoring.max_runtime_secs`（出荷値は7日）です。v0.12.2 は「gated, every 600 seconds, 300 cycles and 86400 seconds」でした。監視ループの静かな間隔の床は `_IDLE_LEDGER_QUIET_FLOOR`（10。212行）で、v0.12.2 の `work-ledger` の40ではなくなりました。下の「変わっていません」は v0.12.2 までの記述です
+- **`ctx.agent` の引数**: `workflows.md` 134-140行のシグネチャは、`…, session=None, nudge=None, backend=None, memory=False` まで持ちます。`backend` はステップが動くハーネス（`"kiro"` は Kiro CLI。226-239行）、`memory=True` は `agent.subagent_memory` の設定にかかわらず memory グループを読み込みます（241-250行）
+- **ライブラリの管理場所の呼称**: 公式 `features/workflows/` は 54行が「Agent Capabilities → Workflows」、58行が「In Kiro Crew 0.13.0 or later, **Customize → Workflows** adds **Remove from library**」と、同じページ内で両方を使います。公式ページ同士でも呼称が異なります。裁定しません
+- **`ci-red-triage`**（CHANGELOG 0.14.0節 92-96行）: Skills and workflows の節に記述があります。個別の確認はしていません（未確認）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/workflows.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/monitor-architecture.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.0 以降の変更
 
 本節は v0.11.2・v0.12.0・v0.12.1・v0.12.2 の範囲の変更を扱います。CHANGELOG の日付は v0.12.0=2026-11-05、v0.12.1=2026-11-09、v0.12.2=2026-11-11 です（v0.11.2 に CHANGELOG の版節はありません）。公式 Workflows ページ（Page updated 2026-10-12）に変更はありません。**仕様書の差分にだけあり、CHANGELOG・Release 本文に説明がない項目には、その旨を注記します。**
@@ -211,7 +227,7 @@ v0.12.0 で、画面・プロンプト・言語の Mate の呼称が **Bot** に
 - crew の conductor は、引き続き拒否されます
 - member（crewmate）のスロットは、証明された呼び出し元自身のスレッドで、固定パトロールとしてだけ受け付けます（`autonudge_authz.admits_member_default_patrol`）。トラストの記録は「default-patrol grant」で自己 arm ではなく、発火時の guard は、保存済みの行が固定パトロール（`conductor_patrol.is_fixed_patrol_payload`）のままのときだけ wake を許します
 - 同 174-180行: member の呼び出し元が作業台帳を持つときは固定パトロールだけが得られます。cron・app・sub-agent のターンも、そのスレッドで同じ固定パトロールを arm できますが、それ以外は arm できません。仕様書は、リポジトリの所有者がこの残余を承認したと記述します。crew の呼び出し元は引き続き拒否されます
-- 既定パトロールの値（gated・600 秒・300 サイクル・86400 秒）と、監視ループの静かな間隔の床（10 と、`work-ledger` の 40）は変わっていません
+- （v0.12.2 までの記述。v0.14.0 は gated・300 秒・サイクル上限なし。上の「v0.14.0 での変更」）既定パトロールの値（gated・600 秒・300 サイクル・86400 秒）と、監視ループの静かな間隔の床（10 と、`work-ledger` の 40）は変わっていません
 
 ### `/workflow` と Task Runner の無効化
 
@@ -240,7 +256,7 @@ v0.12.0 で、画面・プロンプト・言語の Mate の呼称が **Bot** に
 - bind の応答は `patrol: armed | existing | refused | unsupported` に加えて、`patrol_reason` を返します。値は `no-loop`・`replaced-system-stopped`・`active-work-ledger`・`active-other-watch`・`user-stopped`・`outside-arm-refused`・`session-cannot-host-loop`・`arm-failed`・`autonudge-disabled`・`no-ledger` です。`patrol_note` は、bind の後に `work-ledger` の watch が有効でない場合、conductor 自身が同じターンで `monitor_start` を張るよう伝えます
 - `session_create`（`POST /api/session-control/create`。dry run でないもの）も dispatch として同じ `ensure_patrol` を呼び出し元に実行し、応答に同じ項目が付きます。作業台帳を持たない呼び出し元には何も張らず（`no-ledger`）、そのことが応答に書かれます
 - crew の conductor は拒否されます。member（crewmate。v0.12.0 以降の画面の呼称は Bot）のスロットについては、v0.12.2 の仕様書が別の記述を持ちます（[v0.12.0 以降の変更](#v0120-以降の変更)）
-- 値は変わっていません（gated・600秒・300サイクル・86400秒）。既定パトロールの印 `default_patrol: true` も同じで、conductor 自身の `monitor_start`・`monitor_watch`、人のダッシュボードからの作成、チャネルからの arm が有効な既定パトロールを置き換える点も同じです
+- 値は v0.12.2 まで変わっていません（gated・600秒・300サイクル・86400秒。v0.14.0 は gated・300秒・サイクル上限なし）。既定パトロールの印 `default_patrol: true` も同じで、conductor 自身の `monitor_start`・`monitor_watch`、人のダッシュボードからの作成、チャネルからの arm が有効な既定パトロールを置き換える点も同じです
 
 出典: `modules/monitor-architecture.md` 136-165行（v0.9.0 では 129-146行）。
 

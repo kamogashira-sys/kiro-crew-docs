@@ -4,6 +4,8 @@
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/onboarding-import.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・カテゴリ数 8→7）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/onboarding-import.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -11,9 +13,10 @@
 
 - [2つの引き継ぎ経路](#2つの引き継ぎ経路)
 - [3フェーズ](#3フェーズ)
-- [8カテゴリ](#8カテゴリ)
+- [7カテゴリ](#7カテゴリ)
 - [衝突方針](#衝突方針)
 - [移行されないもの（明示的な非対象）](#移行されないもの明示的な非対象)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -37,7 +40,7 @@
 
 このモジュールは**投影（projection）であり、ミラーではありません**。他エージェントのレイアウトを読み、Kiro Crew自身のコンテナにKiro Crew自身のAPI経由でのみ書き込みます。独自のストレージ形式を発明したり、Kiro Crewが読まないファイルを書いたり、他エージェントのストアをそのまま複製することはありません。
 
-> **ソース数（v0.11.1）**: v0.11.0 で Amazon Quick（ソース ID は `amazon_quick`）が加わり、組み込みは 5 から 6 になりました（CHANGELOG.md v0.11.0節 512-514行（v0.11.1 のタグでは 174-176行）、`onboarding-import.md` 28-31・39-41行。[v0.11.1での変更](#v0111での変更)）。カテゴリは 8 のままです。以下の「以前の記述の訂正」は、v0.7.2 時点までの 5 ソースの履歴です。
+> **ソース数（v0.11.1）**: v0.11.0 で Amazon Quick（ソース ID は `amazon_quick`）が加わり、組み込みは 5 から 6 になりました（CHANGELOG.md v0.11.0節 512-514行（v0.11.1 のタグでは 174-176行）、`onboarding-import.md` 28-31・39-41行。[v0.11.1での変更](#v0111での変更)）。カテゴリは 8 のままでした（v0.14.0 は7。下の「7カテゴリ」）。以下の「以前の記述の訂正」は、v0.7.2 時点までの 5 ソースの履歴です。
 
 初回起動時のオンボーディングフロー（Kiro CLIの前提条件チェックの後、テーマツアーの前）、およびSettingsからオンデマンドで実行できます。
 
@@ -57,7 +60,9 @@
 | Dry run（プレビュー） | `preview_import()` | **しない — ディスクに一切触れない** |
 | Apply（適用） | `apply_import()` | する（マージのみ） |
 
-## 8カテゴリ
+## 7カテゴリ
+
+> **v0.14.0 の変更**: v0.12.2 までは8カテゴリで、`denied_commands`（手作業で調整された拒否ルール）を含んでいました。v0.14.0 の `onboarding-import.md` 180-190行の表は7カテゴリ（`instructions`・`memories`・`skills`・`mcp_servers`・`settings`・`workspaces`・`schedules`）で、204行は「Foreign deny rules are not imported either (`denied_commands` is not in `CATEGORY_IDS`)」と記述します。788行の不変条件は「**No command rules.** Neither a foreign allow-list nor a foreign deny-list is imported」です（v0.12.2 は 776行で、拒否リストだけを取り込む記述でした）。`claude_code` の対象から `permissions.deny`、`openclaw` の対象から `exec-approvals.json` が外れました（538・540行）。CHANGELOG v0.13.0〜v0.14.0 節に、この変更の記述は見つかりません（仕様書にだけある変更です）。下の表の `denied_commands` の行は v0.12.2 までの記述です。
 
 | カテゴリ | 理由 | 移送先 |
 |---------|------|-------|
@@ -65,7 +70,7 @@
 | `memories` | プレーンMarkdownの知識。エージェント間で意味的に安定 | メモリ階層 |
 | `skills` | 自己完結型ディレクトリ＋`SKILL.md`。ほぼ同一の形式 | `skills/imported/<source>/<name>/` |
 | `mcp_servers` | 事実上の標準形式（`mcpServers` / `[mcp_servers.*]`） | `mcp.json` → `mcpServers`。v0.11.1 の仕様書は **`disabled: true` で書き込む**と記述（利用者が確認してから動かすため）。例外は `amazon_quick` で、Quick 側で動いていたサーバの有効・無効の状態を保つ（下記「[v0.11.1での変更](#v0111での変更)」） |
-| **`denied_commands`** | 手作業で調整された拒否ルール。再作成は手間がかかりミスしやすい | `config.json` → `hooks.denied_commands.user_added` |
+| **`denied_commands`**（v0.12.2 まで。v0.14.0 は対象外） | 手作業で調整された拒否ルール。再作成は手間がかかりミスしやすい | `config.json` → `hooks.denied_commands.user_added` |
 | `settings` | 曖昧さのないスカラーのみ（タイムゾーン・テーマモード・テーマ色） | `config.json` |
 | `workspaces` | プロジェクトディレクトリ（明示的な設定からのみ） | `config.json` → `workspaces` |
 | `schedules` | 移植可能なcron/interval仕様 | `CronService`。**必ず `enabled=False`** |
@@ -93,7 +98,7 @@
 | `mcp_servers` | skip・rename・overwrite | `<name>-<source>`、次に `<name>-<fingerprint[:8]>` |
 | `workspaces` | skip・rename | `base-<source>`、次に `base-<fp[:8]>`（`skip` は衝突を報告するだけで、接尾辞は `rename` のときだけ作られる） |
 | `instructions`・`memories` | 適用なし（merge-only） | — |
-| `denied_commands`・`settings` | 適用なし（不足分だけ追加） | — |
+| `denied_commands`（v0.12.2 まで）・`settings` | 適用なし（不足分だけ追加） | —（v0.14.0 の `n/a — merge-missing only` は `settings` だけ。`onboarding-import.md` 400行） |
 | `schedules` | skip のみ（重複するスケジュールは `_same_schedule` で照合） | — |
 
 `skills` の `rename` の名前が `<name>-imported-<source>` から `<name>-<source>` に変わった点は、v0.8.0 タグ（347行）と v0.9.0 タグ（379行）の仕様書の差分で確認したもので、CHANGELOG/Release 本文は説明していません。v0.11.1 の仕様書の表（`skills` と `mcp_servers` の `rename` は `<name>-<source>`、次に `<name>-<fingerprint[:8]>`）は、上記と同じです。
@@ -113,7 +118,15 @@
 | **ランタイム状態** | サブエージェントの記録・ツール結果・チェックポイント・フック状態・実行中のタスク状態 |
 | **アーキテクチャ固有の設定** | プラグイン／フック／バインディング／エージェントリストの設定、メモリバックエンドの選択、プロバイダとモデルのマッピング（Kiro CrewはKiroACP専用のため移送先がない） |
 | **不透明なバイナリストア** | 他エージェントのSQLiteメモリストアは `unsupported_memory_database` として報告されるのみで解析されない |
-| **許可リスト（拒否リストとは逆）** | 他エージェントの `permissions.allow` はセキュリティ境界を**広げる**ため、インポートしない（拒否ルールのみ対象） |
+| **許可リスト（拒否リストとは逆）** | 他エージェントの `permissions.allow` はセキュリティ境界を**広げる**ため、インポートしない（v0.12.2 までは拒否ルールのみ対象。v0.14.0 は拒否リストも取り込まない） |
+
+## v0.14.0での変更
+
+- インポートのカテゴリは8から7になりました（上の「[7カテゴリ](#7カテゴリ)」）。ソースの数は6のままです（`onboarding-import.md` 33-34行）
+- 初回起動は2つの章（Import setup と Customize tour）を持ちます。再生したインポーターが開いている間は、ホストが Customize tour を完了フラグから導かないため、画面に出る初回起動の章は1つだけです（`onboarding-import.md` 9-18行）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/onboarding-import.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

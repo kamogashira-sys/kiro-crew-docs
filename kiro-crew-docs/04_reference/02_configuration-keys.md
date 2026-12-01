@@ -21,6 +21,8 @@
 **出典**（v0.12.2での再検証: 既定値の変更（`session.watchdog_rss_max_mb`・`agent.kas_persist_mcp_sign_in`・Windows の `agent.sandbox_allow_unsandboxed_exec`）・新規キー・`resource_limits`・環境変数）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session-control.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
+**出典**（v0.14.0 での再検証・既定値が変わった設定・新規キー・環境変数）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -28,6 +30,7 @@
 
 - [設定ファイル](#設定ファイル)
 - [主な設定キー](#主な設定キー)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0・v0.8.0での変更](#v090v080での変更)
@@ -120,6 +123,31 @@
 | **`telegram.bot_token`**（v0.3.0） | `""`（空） | **Telegramのbot token（@BotFather発行）。v0.3.0でmulti-accountが撤回され、単一トークンのみが受理されるようになった**。従来のaccount mapは**parseされ保持されるが読まれない**。**`config.md` 753行は「prefer the `TELEGRAM_BOT_TOKEN` credential」と記述しており、設定ファイルに直接書くよりも認証情報（環境変数・`.env`）経由が推奨されます**（[01_features/11_interfaces.md](../01_features/11_interfaces.md)参照） |
 | **`knowledge.auto_ingest_artifacts`**（v0.3.0） | **`false`** | **Knowledge Libraryへのローカルartifact自動取り込み。v0.3.0でopt-in（既定オフ）化された**。有効にすると既存のartifactもバックフィルされる（[01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md)参照） |
 | **`knowledge.embed_timeout_secs`** | `10.0` | Knowledge Libraryの1リクエストあたり埋め込みタイムアウト（秒）。0・未設定は組み込みの既定値10秒になる |
+
+## v0.14.0での変更
+
+> **下の「主な設定キー」の表のうち、次の表のキーは v0.14.0 で既定値が変わっています。現在値は次の表です。**
+
+| キー | v0.12.2 まで | v0.14.0 | 出典 |
+|---|---|---|---|
+| `memory.embedding_provider` | `llama_cpp`（固定。旧値も強制的に `llama_cpp`） | `llama_cpp`（既定）と `ollama_http`（0.13.0 以降）を受理。ほかの値（旧 `ollama`・`none` を含む）は `llama_cpp` に読み替える。`ollama_http` は `memory.ollama_url`（既定はこのマシンの Ollama サーバ。値は `install.md` 94-98行）・`memory.ollama_model`・`memory.ollama_allow_remote` と組で使う | `install.md` 94-98行、`memory-skills-hooks.md` 1099行 |
+| `telemetry.enabled` | `false`（何も記録されない） | `true`（ローカル記録。0.13.0 以降）。`telemetry.retention_days` 30・`telemetry.max_total_mb` 100。保存済みの旧設定は保持。出典間の食い違いは [06_telemetry-and-privacy.md](../03_deployment/06_telemetry-and-privacy.md) | `config.md` 4036-4038行、`metrics.md` 7-8行、公式 `configuration/` 120行 |
+| `instances.enabled`（Remote Crew） | `false` | リポジトリ（`instances.md` 6・577行、`config.md` 970行）と CHANGELOG 0.14.0節 56-58行は `true`（保存済みの `false` は保持）。公式 `configuration/` 127行は既定 `false`。**食い違い。裁定しません** | 同左 |
+| `memory.kind_routing` | `off`（`off`／`shadow`／`enforce`） | `enforce`（`off`／`enforce`。保存済みの `shadow` は `enforce`）。`memory.lesson_fold`・`memory.rule_authority_order`・`memory.relevance_rule` も `off`／`enforce` で既定 `enforce` | `config.md` 3942・3947-3951行 |
+| `memory.inject_lessons_per_turn` | `false`（bool） | `"off"`（`off`／`shadow`／`enforce`。保存済みの `true`／`false` は `enforce`／`off`） | `config.md` 3955行 |
+| `memory.embedding_idle_evict_secs` | `3600`（`0` で解放しない） | `"auto"`（16 GiB 以下のホストで600秒、以外は3600秒。保存済みの数値は保持） | `config.md` 967行 |
+| `hooks.batch_write_guard` | オフ | **オン**（0.13.0 以降）。`hooks.batch_write_guard_commands` の既定は空のリスト | `config.md` 4099行、CHANGELOG 0.13.0節 328行 |
+| `mcp_gateway.enabled`（Share MCP Backends） | 記載なし | **オン**（0.14.0。保存済みの `false` は保持） | CHANGELOG 0.14.0節 141行 |
+| `agent.kas_bundle` | `false`（全プラットフォームで既定オフ。シャドウテスト中） | 省略時は `False` と読まれるが、パッケージ版は未設定のとき Kiro Crew 自身のエンジンを優先する（規則 1b。保存した値は常に優先される） | `config.md` 2228-2235行、`install.md` 748-751行、`acp-client.md` 6403-6416行 |
+
+**新規キー（抜粋）**: `memory.fact_origin_gate`（`off`）・`memory.dream`（`off`）・`agent.deny_override`（`true`。`config.md` 3873行）・`agent.sandbox_readonly_paths`／`agent.sandbox_readonly_exceptions`（`[]`。公式 `security/` 40行）・`session.max_per_creator`（50。`config.md` 3922行。公式 `configuration/` 123行は10〜450）・`session.automated_idle_timeout_secs`（`0`。`config.md` 3910行）・`dashboard.entry_port`（既定オフ。再起動後に有効。Crew API だけを2つ目の loopback ポートで提供。CHANGELOG 0.14.0節 29行）・`agent.subagent_memory`（`full`。`withhold` で sub-agent に記憶を持たせない）・`telemetry.traces_enabled`（`false`）・`telemetry.traces_otlp_endpoint`・`messaging.queue_mode`（`steer`／`queue`。Slack の返信中のメッセージ）・`slack.code_channels`・`slack.thread_conductor`・`slack.shared_access`（いずれも既定オフ）・`dashboard.command_bar_enabled`・`taskrunner.enabled`・`dashboard.channels_enabled`（既定オフ。core に統合された元 builtin App のスイッチ。`app-kit-platform.md` 9639-9690行）。
+
+**環境変数**: `KIROCREW_TELEMETRY_DISABLED=1` は**ハートビートだけ**を止めます（README 291・297行）。ローカルメトリクスを含む全体を止めるのは `DO_NOT_TRACK=1`（292・300行）です。公式 `configuration/` 195行は `KIROCREW_TELEMETRY=0` を挙げます。`KIROCREW_PORT` の既定 5476 は公式 `configuration/` 230行・`config.md` 5299行で変わりません。
+
+**値が変わらなかったもの**: `agent.sandbox`（`auto`。`config.md` 3860行）、`agent.max_subagents`・`subagent_auto_max`（0・32。3866-3867行）、`agent.subagent_max_turns`（1000。3868行）、`agent.subagent_timeout_secs`（10800。3869行）、`agent.chat_turn_timeout_secs`（14400。クランプ 300〜86400。3871行）、`session.watchdog_rss_max_mb`（4096。3919行）を v0.14.0 で再確認しました。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

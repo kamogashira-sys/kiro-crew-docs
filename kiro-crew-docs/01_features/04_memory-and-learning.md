@@ -19,6 +19,8 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.7.0での変更。仕様書の行番号は v0.7.2 のもの）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-10-04 / commit `c67c506` / 版 v0.7.2）
+**出典**（v0.14.0 での再検証・Settings > Memory・埋め込みの Ollama・`kind_routing` ほかの既定値の変更）: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -29,6 +31,7 @@
 - [減衰の3機構](#減衰の3機構)
 - [競合解決の優先順位](#競合解決の優先順位)
 - [メモリモード](#メモリモード)
+- [v0.13.0〜v0.14.0での変更](#v0130v0140での変更)
 - [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -206,6 +209,51 @@ Crew のセッションには `memory_mode` があり、値は **`persistent`（
 **出典**: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.13.0〜v0.14.0での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません。既定値の変更は「既定値が変わりました」と書きます）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+### 既定値が変わった設定
+
+| キー | v0.12.2 まで | v0.14.0 | 出典 |
+|---|---|---|---|
+| `memory.kind_routing` | `off`（値は `off`・`shadow`・`enforce`） | `enforce`（2026-11-20 から既定。値は `off`・`enforce` の2値で、保存済みの `shadow` は `enforce` として読む。`off` で元の動作に戻る） | `config.md` 3942行、CHANGELOG 0.14.0節 24行 |
+| `memory.lesson_fold`・`memory.rule_authority_order`・`memory.relevance_rule` | キーなし | いずれも `enforce`（`off` で旧挙動に戻る） | `config.md` 3947・3949・3951行、CHANGELOG 0.14.0節 24行 |
+| `memory.inject_lessons_per_turn` | `false`（bool） | `"off"`（文字列。`off`・`shadow`・`enforce`。保存済みの `true`・`false` は `enforce`・`off` として読む） | `config.md` 3955行 |
+| `memory.embedding_idle_evict_secs` | 3600 | `"auto"`（16 GiB 以下のホストで600秒、それ以外は3600秒。保存済みの数値は保持） | `config.md` 967行 |
+
+`inject_lessons_per_turn` の型の変更は v0.14.0 です（v0.13.0・v0.13.1 の `config.md` は bool）。CHANGELOG に説明がなく、仕様書にだけある項目です。`enforce` はフォローアップのメッセージごとに、まだ見せていない一致 lesson を最大3件追加し、`shadow` は追加せずに注入レシートへ記録します。`embedding_idle_evict_secs` の変更も仕様書の変更表（#36969）にだけ記述があります。一覧は [05_limits.md](../04_reference/05_limits.md) を参照してください。
+
+### Settings > Memory（v0.14.0）
+
+メモリは Settings > Overview と Developer のメモリグラフから、専用のページに移りました（CHANGELOG 0.14.0節 17行。仕様書は `/settings/memory`。`memory-skills-hooks.md` 1904-1907行）。Graph 表示・トピック検索・ストアの切り替え、**Audit** タブ（行われた・拒否されたすべてのメモリ書き込みを、フィルタ・期間・前後の値・拒否したルールつきで一覧。各 Bot のメモリページにもあります）があります。**More actions → Test recall** は、新しいセッションが始まるときのメモリ・lesson・プロバイダの facts と、入力したタスクで想起される内容を表示します。主ストアの各経験に strength チップと減衰の曲線が付き、Strength フィルタ（Strong・Fading soon・Faded）で並べ替えられます。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（画面の場所）
+> - **CHANGELOG 0.14.0節 17行・`memory-skills-hooks.md` 1904-1907行**: Settings > Memory
+> - **公式 `features/memory/`**（Page updated 2026-11-18）の「Editing saved memories」「Managing memory from the dashboard」: Settings → Overview の Memory カード。公式 `features/knowledge/`（158行）の表は「Settings -> Memory」
+
+### 追加された操作
+
+- `kirocrew memory forget --file <path>`（キーの一覧を1回の確認で削除）、`kirocrew memory restore --store <bot store> --merge-from <memory.db>`（ストアに欠けている行だけを戻す。`--apply` まで dry run）、`kirocrew memory import-text <file> [--store <name>] [--yes | --dry-run]`（テキストファイルの facts のうちメモリに無いものを一覧し、確認したものを保存）、`kirocrew memory dream`（`cli.md` 748・752行。CHANGELOG 0.14.0節 19・23行）
+- 公式 CLI リファレンス（Page updated 2026-11-18）の `memory forget` は1キーだけの記述（308-317行）で、`--file`・`import-text` の記載はありません。公式は新しく `kirocrew memory dream`（319-330行）を載せています。CHANGELOG・`cli.md` と公式で語の有無が異なります。裁定しません
+- `memory.fact_origin_gate`（既定 `off`）: 人が送っていないターンから、利用者についての facts を学習しないようにします
+- consolidation は進行中の作業の状態を保存する facts から外し、近い重複のルールを畳み、保存したルールを先頭に置きます（CHANGELOG 0.14.0節 24行）
+- 他のチャットの記憶を持ち込ませない設定: カスタムエージェントの spec の `includeCrossSessionContext: false`、`agent.subagent_memory`（`withhold`。既定 `full`。ダッシュボードのスイッチなし。CHANGELOG 0.14.0節 25行）
+- `memory.dream`（既定 `off`。0.13.0 以降）
+
+### 埋め込みの提供元（S18）
+
+`memory.embedding_provider` は `llama_cpp`（既定・in-process）と `ollama_http`（v0.13.0 以降）の2値を受理し、他の値（旧 `ollama`・`none` を含む）は `llama_cpp` に変換されます（`memory-skills-hooks.md` 1099行・3575行）。`ollama_http` は Memory と Knowledge のテキストを Ollama サーバへ送ります（`memory.ollama_url`・`memory.ollama_model`・既定はこのマシン。リモートの https は `memory.ollama_allow_remote`。CHANGELOG 0.13.0節 363-365行）。公式 `features/memory/` に「Embeddings through Ollama」の節があります（259-271行）。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（`embedding_provider` の値）
+> - **`docs/architecture/overview.md`** 414-415行: 「`memory.embedding_provider` accepts only `llama_cpp`」
+> - **`install.md` 94-98行・`memory-skills-hooks.md` 1099行**: `llama_cpp` と `ollama_http` の2値
+
+本ページの下の記述にある「`llama_cpp` のみを受理」は v0.12.2 までの記述です。
+
+**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.0〜v0.12.2での変更
 
@@ -489,7 +537,7 @@ v0.7.0 の CHANGELOG と v0.7.2 タグのリポジトリ仕様書 `memory-skills
 
 **Memory と Knowledge Library は同じ埋め込み機構を共有します。**
 
-Memory（本ページの6層メモリ）と [Knowledge Library](05_knowledge-library.md) は、vendored された `llama-cpp-python` による**常時オン・in-processの共有シングルトン埋め込み器**（`get_shared_embedder()`）を使います。`memory.embedding_provider` は `llama_cpp` のみを受理し、legacy値 `"ollama"`／`"none"` も**強制的に `llama_cpp` にコアース**されます。外部デーモンは不要・設定で無効化できません。
+Memory（本ページの6層メモリ）と [Knowledge Library](05_knowledge-library.md) は、vendored された `llama-cpp-python` による**常時オン・in-processの共有シングルトン埋め込み器**（`get_shared_embedder()`）を使います。（v0.12.2 までの記述。v0.13.0 以降は `ollama_http` も受理します）`memory.embedding_provider` は `llama_cpp` のみを受理し、legacy値 `"ollama"`／`"none"` も**強制的に `llama_cpp` にコアース**されます。外部デーモンは不要・設定で無効化できません。
 
 公式ドキュメント `features/knowledge/` も「Knowledge items are embedded for semantic search using **the same in-process embedding runtime as Memory**」と明記しており、両者が同一機構を共有することを確認できます。Ollamaは、埋め込みモデルのCDNダウンロードが失敗した場合の**任意のフォールバック手段**（`ollama pull qwen3-embedding:0.6b` を手動実行）として`troubleshooting.md`に案内されているのみで、既定の実装ではありません。
 

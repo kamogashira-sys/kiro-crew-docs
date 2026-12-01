@@ -4,6 +4,8 @@
 
 **出典**: <https://kiro.dev/sitemap.xml>（実測）／<https://kiro.dev/docs/crew/>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 対応時点の確認）: <https://kiro.dev/sitemap.xml>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0。固定時点の `PIN.json` の `reference_date`）
 
 ---
 
@@ -19,7 +21,7 @@
 
 ## 54ページの構造
 
-`kiro.dev/docs/crew/` 配下は**54ページ**（sitemap.xml実測。2026-11-17 取得）。内訳は**トップ1＋カテゴリ索引6＋カテゴリ配下40＋単独7＝54**です。
+`kiro.dev/docs/crew/` 配下は**54ページ**（sitemap.xml実測。2026-12-01 取得）。内訳は**トップ1＋カテゴリ索引6＋カテゴリ配下40＋単独7＝54**です。
 
 ```
 /docs/crew/                                     ← トップ1
@@ -52,6 +54,10 @@
 > | `system/` | [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md)（System & storage 節） |
 >
 > `features/computer-use/`・`features/browser/` は **v0.4.1 まで公式ページが存在せず**、モジュール仕様書のみが出典でした。単独ページは5→6（`system/` の追加）です。1対1の割当は [`scripts/kiro-crew-docs/ledgers/official-pages.md`](../../scripts/kiro-crew-docs/ledgers/official-pages.md) で管理しています。
+
+> **v0.14.0 対応時点の確認**: sitemap（固定時点）の `docs/crew/` 配下は**54件**で、v0.12.2 対応時点と URL 集合が一致します（**新規0件・消滅0件**）。Page updated と `.md` sha256 が v0.12.2 対応時点の台帳から変わったページは**28件**です（台帳 [`official-pages.md`](../../scripts/kiro-crew-docs/ledgers/official-pages.md) と `PIN.json` の突合。Page updated だけ、または sha256 だけが変わったページは0件）。主な変化は `installation/`（2026-10-20 → 2026-11-25）、`lts/`（2026-11-11 → 2026-11-21）、`chat/sessions/`（2026-11-11 → 2026-11-24）、`configuration/`・`security/`（いずれも 2026-11-19）です。20ページが 2026-11-18 の Page updated を持ちます。公式 CLI リファレンス（`interfaces/cli-reference/`、Page updated 2026-11-18）は、v0.14.0 の `usage`・`resume`・`gateway --headless` などをまだ載せていません。
+>
+> **出典**: <https://kiro.dev/sitemap.xml>（参照: 2026-12-01）
 
 > **v0.12.2 対応時点の確認**: sitemap 上の `docs/crew/` 配下は**54件**です（v0.11.1 対応時点の49件から、**新規5件・消滅0件**）。構成はトップ1＋カテゴリ索引6＋カテゴリ配下40＋単独7です。
 >
@@ -114,18 +120,22 @@ kiro.dev には Crew 用の changelog パスがあります（2026-11-17 に `cu
 | URL | HTTP ステータス |
 |---|---|
 | `https://kiro.dev/changelog/crew/` | 200 |
+| `https://kiro.dev/changelog/crew/0-13/` | 200（v0.14.0 対応時点の確認。本文に `0.13.0` と `0.13.1` の文字列あり） |
 | `https://kiro.dev/changelog/crew/0-12/` | 200 |
 | `https://kiro.dev/changelog/crew/0-11/` | 200 |
 
-- sitemap に、`changelog/crew/` 配下の英語の URL が14件あります（`/changelog/crew/`・`/changelog/crew/page/2/`・版系列別の `0-1/`〜`0-12/` の12ページ）
+- sitemap に、`changelog/crew/` 配下の英語の URL が、v0.12.2 対応時点では14件（`/changelog/crew/`・`/changelog/crew/page/2/`・版系列別の `0-1/`〜`0-12/` の12ページ）、v0.14.0 対応時点（2026-12-01）では15件（`0-1/`〜`0-13/`）あります。`0-14/` は v0.14.0 対応時点の取得では HTTP 404（未公開）でした。その後の再取得では 200 で、本文に `0.14.0` の文字列があります
 - `changelog/crew/` ページの絞り込み項目は、All・IDE・CLI・Web・Crew・Mobile・Models・GovCloud・General の順に表示されます
 - 版系列ページには版ごとのエントリと日付が載ります（ページ上の日付は英語形式の表記で、以下は ISO 形式に直して書きます）。`changelog/crew/` では 0.12.0 のエントリ（見出し「Bots for Everyone and a Browser You Can Take Over」）が 2026-11-05、0.12.1 が 2026-11-10（Latest Patches）、`changelog/crew/0-11/` では 0.11.0 が 2026-10-30、0.11.2 が 2026-11-04、0.11.1 が 2026-10-31 です
-- 2026-11-17 取得時点で、`changelog/crew/0-12/` の本文に `0.12.2` の文字列はありません（`0.12.0` と `0.12.1` のみ）
+- 2026-11-17 取得時点では、`changelog/crew/0-12/` の本文に `0.12.2` の文字列はありませんでした（`0.12.0` と `0.12.1` のみ）。v0.14.0 対応時の再確認では、同ページの本文に `0.12.2` の文字列があります
 
 本サイトは、`changelog/crew/` を一次情報ヒエラルキーのどこに置くかを決めていません（人の判断事項。手順書 §3.2）。版と日付の正本は引き続き GitHub の `CHANGELOG.md` と Releases です。kiro.dev 側の日付との対応は次のとおりで、**3系統の日付を併記するだけで、裁定しません**。
 
 | 版 | kiro.dev `changelog/crew/` | `CHANGELOG.md` の版節 | GitHub Release 公開日 |
 |---|---|---|---|
+| 0.14.0 | 未公開（取得時点）。再取得では `0-14/` が公開されている | 2026-11-24 | 2026-11-30 |
+| 0.13.1 | 2026-11-21（`0-13/` の表示） | 2026-11-21 | 2026-11-22 |
+| 0.13.0 | 未確認（`0-13/` の本文に `0.13.0` の文字列あり） | 2026-11-16 | 2026-11-19 |
 | 0.12.0 | 2026-11-05 | 2026-11-05 | 2026-11-05 |
 | 0.11.2 | 2026-11-04 | 2026-11-03（v0.11.2 タグのみ。v0.12.x タグには版節なし） | 2026-11-04 |
 | 0.11.1 | 2026-10-31 | 2026-10-31 | 2026-10-31 |
@@ -136,7 +146,7 @@ kiro.dev には Crew 用の changelog パスがあります（2026-11-17 に `cu
 
 ## `llms.txt` の Crew 節
 
-<https://kiro.dev/llms.txt>（2026-11-17 取得）の166行に `## Crew` 節があり、`kiro.dev/docs/crew` 配下の54URLが載っています。この54URLの集合は、sitemap の英語 `docs/crew/` 54URLと一致します。`changelog/crew` の URL は `llms.txt` に載っていません。本ページは以前「`llms.txt` に crew の言及が0件」と記載していました（詳細は [03_information-sources.md](03_information-sources.md)）。
+<https://kiro.dev/llms.txt>（2026-11-17 取得）の166行（v0.14.0 対応時点の 2026-12-01 取得では181行）に `## Crew` 節があり、`kiro.dev/docs/crew` 配下の54URLが載っています。この54URLの集合は、sitemap の英語 `docs/crew/` 54URLと一致します。`changelog/crew` の URL は `llms.txt` に載っていません。本ページは以前「`llms.txt` に crew の言及が0件」と記載していました（詳細は [03_information-sources.md](03_information-sources.md)）。
 
 > **出典**: <https://kiro.dev/llms.txt>（参照: 2026-11-17）
 

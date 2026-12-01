@@ -9,6 +9,8 @@
 （参照: 2026-08-22 / commit `21584ea` / 版 v0.3.0）
 **出典**（egress既知ギャップの根拠）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・サンドボックスの適用時点・SSH agent・秘匿化・Denied Commands）: <https://kiro.dev/docs/crew/security/>（Page updated 2026-11-19）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -18,6 +20,7 @@
 - [バックエンド不在時の挙動](#バックエンド不在時の挙動)
 - [macOSでの相互排他](#macosでの相互排他)
 - [ガバナンスファイルの配置](#ガバナンスファイルの配置)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -38,7 +41,7 @@
 kirocrew config set agent.sandbox <mode>
 ```
 
-または Settings → Security、Developer ページの Config タブ。設定可能な値は `auto`（既定）／`strict`（v0.8.0 で追加）／`off`（[01_features/09_security.md](../01_features/09_security.md)の表を参照）。変更は、変更後に開始したセッションに適用されます（`config.md` 3340行。v0.11.1 の 2969行と同一）。
+または Settings → Security、Developer ページの Config タブ。設定可能な値は `auto`（既定）／`strict`（v0.8.0 で追加）／`off`（[01_features/09_security.md](../01_features/09_security.md)の表を参照）。変更は、変更後に開始したセッションに適用されます（v0.12.2 まで。v0.14.0 では、より厳しい値は実行中のセッションにも次のターンで適用されます）（`config.md` 3340行。v0.11.1 の 2969行と同一）。
 
 **推奨（公式のBest practices）**: `agent.sandbox` は `auto` または `strict` に保つ。特別な理由がない限り `off` で運用しない。
 
@@ -96,6 +99,23 @@ kirocrew policy explain     # ツール呼び出しがどう評価されるか�
 ```
 
 > **v0.3.0での`policy show`の詳細**: `show`は拒否コマンドカタログを**カテゴリ別のグループ件数として要約**し、`--ids`を付けると各カテゴリのrule idを列挙します。**エンタープライズポリシーが有効かどうかに関わらず、全インストールで利用可能**です（`docs/system-specs/modules/cli.md` 135行・`21584ea`。v0.11.1 では 598行・`fe6f5be`）。CHANGELOG（176行）は「拒否されている内容をソースを見ずに読めるようになった」と述べています。拒否ルールの件数は、v0.11.1 の公式ページ・仕様書にも記載がなく未確認です（経緯は [01_features/09_security.md](../01_features/09_security.md#8つの保護機構公式の順序) を参照してください）。
+
+## v0.14.0での変更
+
+運用に関わる変更だけを書きます。仕様の詳細は [09_security.md](../01_features/09_security.md) の「v0.14.0での変更」を参照してください。
+
+- **`agent.sandbox` の変更の適用**: より厳しい値は実行中のセッションを次のターンで再起動して適用し、より緩い値は変更後に始めるセッションから適用されます（`config.md` 3860行。v0.12.2 は「変更後に開始したセッションに適用」）。CHANGELOG に対応する説明は見つかっていません
+- **読み取り専用フォルダ**: `agent.sandbox_readonly_paths`（既定 `[]`）と `agent.sandbox_readonly_exceptions`（既定 `[]`）で、読めるが書けないフォルダを指定できます（0.13.0 以降。公式 `security/` 40行）
+- **SSH agent**: **Settings → Security → SSH agent** の **Allow SSH agent** で同意を与え、**Stop allowing SSH agent** で取り消します（CHANGELOG 0.14.0節 72行）。ターミナルから同意ファイルに `{"enabled": true}` を書く従来の方法も使えます。共有 MCP ゲートウェイの backend は、同意ファイルの `mcp_gateway_backends` に名前を書かない限り転送を受けません。ソケットは子のサンドボックス内から到達できる場所にある必要があります（`security-deep-dive.md` 219-248行）。同意の既定の食い違いは継続しています
+- **`hooks.batch_write_guard`** は既定オンです（0.13.0 以降。[07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md)）
+- **Denied Commands の組み込みルール**: `aws configure export-credentials` などの認証情報の取り出しを拒否する3件が加わりました（CHANGELOG 0.14.0節 69-70行）
+- **秘匿化トグル**: 公式 `security/`（138-140行）は既定オン、`security.md` 3906行は既定オフと記述します。裁定しません。詳細は [09_security.md](../01_features/09_security.md) を参照してください
+- **`telemetry.enabled`** は既定オンです（0.13.0 以降。[06_telemetry-and-privacy.md](06_telemetry-and-privacy.md)）
+- **`agent.deny_override`**（既定 `true`。0.13.0 以降）: 拒否ルールの override カードを出すかを決めます（`config.md` 3873行）
+- ガバナンスに新しい scope が加わっています（`capabilities.credential_redaction_off`）。旧 `capabilities.credential_redaction_seams_off` は廃止されました
+
+**出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

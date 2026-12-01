@@ -17,6 +17,8 @@
 **出典**（v0.12.2 での再検証・ブラウザの駆動方式の置き換え・Computer Use のガバナンスキー）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。`features/browser/` の公式ページは Page updated 2026-11-07 で、v0.11.1 の固定時点（2026-09-25）から更新されています。`features/computer-use/` は 2026-08-31 のまま変化なし）
 **出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+**出典**（v0.14.0 での再検証・Linux の Computer Use・ブラウザの分離と実行上限・LTS の呼称）: <https://kiro.dev/docs/crew/features/computer-use/>（Page updated 2026-08-31）、<https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）、<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-21）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -24,6 +26,7 @@
 
 - [Computer Use（デスクトップGUI自動化）](#computer-useデスクトップgui自動化)
 - [ブラウザ自動化](#ブラウザ自動化)
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -64,7 +67,7 @@
 
 v0.12.0 から、エージェントは**1つのドライバ**でブラウザを操作します。Browser Harness（MIT）が CDP で Chromium 系ブラウザを駆動し、ゲートウェイがバージョンを固定してデーモンを動かし、ページをチャットの中のライブカードとして流します（`browser.md` 1-8行）。`browser` MCP ツールは名前・ガバナンス確認・URL ゲートを保ち、その背後だけが入れ替わりました。詳細は「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照してください。
 
-- **ツール**: `browser` は `kirocrew-core` の MCP ツールで、15個の op（`navigate`・`back`・`snapshot`・`click`・`drag`・`hover`・`scroll`・`type`・`press_key`・`select_option`・`wait_for`・`console`・`screenshot`・`tabs`・`reflex`）を持ちます（`browser.md` 917-921行・994-1006行）
+- **ツール**: `browser` は `kirocrew-core` の MCP ツールで、v0.12.2 時点では15個の op（v0.14.0 では増えています。上の「[v0.14.0 での変更](#v0140-での変更)」）（`navigate`・`back`・`snapshot`・`click`・`drag`・`hover`・`scroll`・`type`・`press_key`・`select_option`・`wait_for`・`console`・`screenshot`・`tabs`・`reflex`）を持ちます（`browser.md` 917-921行・994-1006行）
 - **前段のゲート**: shim が、`capabilities.browse` のガバナンス確認（拒否されると、代わりのブラウザはなく拒否のまま）と、`navigate` の URL ゲート（公開 HTTP(S) と、`dashboard.browser_local_origins` の loopback エントリだけ）を通してから、ゲートウェイの `POST /api/browser/op` へ要求を送ります（`browser.md` 919-926行）
 
 ```
@@ -76,6 +79,34 @@ agent turn ──MCP browser(op, args)──▶ POST /api/browser/op ──▶ o
 公式 `features/browser/` は、公開ページの本文だけが要る依頼は、ブラウザを使わずに答えられる場合があると説明しています。`web_fetch` への案内が v0.12.2 で成り立つかは、後述のとおり判断できません。
 
 > **v0.11.1 までの記述**: 以前の2経路（デスクトップアプリのネイティブ Chromium ビューと `playwright-cli` のシェル経路）の説明は、「[v0.11.1での変更](#v0111での変更)」の「v0.11.1 までのブラウザ経路」に移しました。v0.12.0 で置き換えられ、移行手順やフラグはありません（`browser.md` 1427-1440行）。
+
+## v0.14.0 での変更
+
+CHANGELOG.md v0.14.0節 80-84行（「The agent's browser and desktop」）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+### Computer Use: cua-driver と Linux の記述（出典間で食い違い）
+
+CHANGELOG 0.14.0節 84行は、**Settings → Computer Use** の **Set up Computer Use** ダイアログがオープンソースの cua-driver をチェック済みのリリースとしてダウンロードできると記述します。これは Linux X11 の既定で、Windows ではオーナーがアップストリームのドライバーを選んだときだけ動き、macOS は組み込みドライバーのままです。`computer-use.md` 2055-2063行は、keystone の `driver` キー（`auto`・`native`・`upstream`）を記述します。Linux の `auto` は upstream、Windows の `auto`・`native` は native、Windows で upstream を選べるのはオーナーだけが書ける `computer_use.json` です。macOS の `upstream` は拒否されます。v0.13.0 のタグの `computer-use.md` に `cua-driver` の語はなく、v0.14.0 の変更です。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（Linux の Computer Use）
+> - **公式 `features/computer-use/`**（7・11・26行。Page updated 2026-08-31）: 既定オフ。macOS と Windows。Linux はサポートしない
+> - **CHANGELOG 0.14.0節 84行・`computer-use.md` 1970-1976行の「Platform support」表**: Linux は X11（または Wayland デスクトップ上の XWayland のアプリ）で upstream driver。要素の操作は AT-SPI、背景キーと座標ジェスチャーは書き込み可能な `/dev/uinput` が必要。X サーバのない Wayland セッションは拒否
+> - **`computer-use.md` 8-10行**: 「Linux reports a typed refusal」（同じファイルの冒頭と表で記述が異なります）
+
+本ページの「v0.4.0時点でmacOSとWindowsに対応します」の記述は v0.4.0 時点のものです。`computer_use.json` は read-only のサンドボックス leaf です（`computer-use.md` 117行）。
+
+### Computer Use: 「enterprise ビルド」から「LTS ビルド」へ
+
+v0.12.2 の `computer-use.md` は enterprise ビルドと書いていました。v0.14.0 の 538-548行は「An LTS build is off until a policy turns the key on」と書き、`locked_by_edition: true`（ポリシーのどの項目でもキーをオンにできない場合）を加えています。`harness-parity.md` 81・83行も LTS の語です。公式 `lts/`（5-24行。Page updated 2026-11-21）が LTS エディションを説明しており、LTS エディションが公開されているかは公式ページで確認できます。公式 `lts/` に Computer Use の記述はなく（`computer` の語は0件）、LTS ビルドで Computer Use がオフという記述は仕様書にだけあります。v0.12.2 の「enterprise ビルド」と v0.14.0 の「LTS ビルド」が同じものを指すかは、一次情報に記述がなく、未確認です。
+
+### ブラウザ
+
+- **Browser isolation**（**Settings → Browser**）: **Isolated browser per chat**（`browser.isolation: per_session`・既定 `shared`。`browser.md` 739-741行・1962-1964行）が、チャットごとに cookie とサインインを分けます。同じサイトの別アカウントに、別々のチャットでサインインできます
+- **実行上限**: `browser.run.max_ops`・`browser.run.max_repeats`・`browser.run.max_minutes`（いずれも既定 `0`＝制限なし。`browser.md` 2036-2040行）。上限を超えると、チャットの次の op が `run_budget` で拒否され、別の方法を試すか、どこまで進んだかを伝えるよう促されます
+- **op の増加**: v0.14.0 の `browser.md` 1465-1467行は op の件数を書いていません（「fifteen」の語は v0.14.0 にありません）。op の表（1576-1599行）には、v0.12.2 の15個に加えて `read`・`paste`・`fill`・`dispatch_key`・`wait_for_element`・`wait_for_network_idle`・`upload`・`dialog`・`ask`・`js`・`cdp`・`http_get`・`iframe_target`・`set_appearance`・`resize` が載っています。件数は確認していません（未確認）
+- **承認カードの Trust**: 承認カードの Trust メニューが、1つのサイトでセッションの間、読み取り、または読み取り・クリック・入力・アップロードを信頼できるようになりました（CHANGELOG 0.14.0節 82行）
+- **App のブラウザアクセス（Preview）**: 承認した App が、そのチャットのブラウザを表示・読み取り・操作します（CHANGELOG 0.14.0節 163行）。詳細は [10_apps.md](10_apps.md) を参照してください
+- **設定キーの範囲**: 本ページのブラウザ設定表は公式 `features/browser/` の「Configuration keys」表と一致します。仕様書 `browser.md` 2036-2040行は、表にない `isolation`・`report_changes`・`run.*` も config セクション `browser` のキーとして挙げています
 
 ## v0.12.0 以降の変更
 
@@ -296,7 +327,7 @@ v0.9.0 の `browser.md` は、`navigate` が自動で操作するのを公開 HT
 
 v0.11.1 の `computer-use.md` は、enterprise ビルドではオプトインが無視されると記述していました。`is_enabled()` は `False` を返し、`GET /api/computer-use/config` は `locked_by_policy: true` を返し、`enabled: true` を送る PUT は 409 `locked_by_policy` で拒否されます。仕様書は、これをガバナンスのスコープではなくエディションによる固定と位置づけ、`oss` ビルドは変わらないと記述しています（501-506行）。この段落は v0.11.0 のタグの仕様書から出現します。
 
-enterprise ビルドが公開されているかどうかは、一次情報で確認できません（「[未確認事項](#未確認事項)」参照）。CHANGELOG・Release 本文は説明していません。
+enterprise ビルドは v0.14.0 の仕様書では LTS ビルドの語になっています。LTS エディションは公式 `lts/` が説明しています（上の「[v0.14.0 での変更](#v0140-での変更)」）。CHANGELOG・Release 本文は説明していません。
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
@@ -439,7 +470,7 @@ v0.3.0のCHANGELOGは「**The Browser panel is the browser**（Browser panelが�
 
 ## 未確認事項
 
-- enterprise ビルドの提供状況: `computer-use.md` 504-511行（`b659923`）が enterprise ビルドの挙動に言及しますが、公開されたビルドかどうかは一次情報で確認できません。本サイトは「仕様書にガバナンスキー `capabilities.computer_use` による固定の記述がある」ことだけを書きます
+- LTS ビルドと Computer Use の関係: 公式 `lts/` は LTS エディションを説明しますが、Computer Use の記述はありません。LTS ビルドでオフという挙動は `computer-use.md` 538-548行にだけ記述があります。v0.12.2 の「enterprise ビルド」と v0.14.0 の「LTS ビルド」が同じものを指すかは、一次情報に記述がなく未確認です（enterprise ビルドが公開されているかという前回の未確認事項は、公式 `lts/` で解消しました）
 
 以前の未確認事項（エージェントがデスクトップアプリの埋め込み Browser ビューを `playwright-cli` を介さずに直接操作するのかどうか）は、v0.9.0 の `modules/browser.md` 3-7行（`99e6253`）が `browser` MCP ツールによる操作を記述し、公式 `features/browser/` ページと一致したため、解消しました。v0.12.0 でブラウザの駆動方式自体が Browser Harness に置き換わりました（上記「[v0.12.0 以降の変更](#v0120-以降の変更)」）。
 

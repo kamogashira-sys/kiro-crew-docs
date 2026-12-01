@@ -18,6 +18,8 @@
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/agent-host-contract.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.7.0での変更）: <https://kiro.dev/docs/crew/capabilities/skills/>（Page updated 2026-09-25）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/capabilities/agent-templates/>（Page updated 2026-10-12）
+**出典**（v0.14.0 での再検証・`hooks.batch_write_guard`・`SessionLaneChanged`・Kiro Powers・Bots の割当）: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/capabilities/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/agent-plugins.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -30,6 +32,7 @@
 - [`skill://` によるIDE/CLIとの往復](#skill-によるidecliとの往復)
 - [Hooks](#hooks)
 - [Steering](#steering)
+- [v0.13.0〜v0.14.0での変更](#v0130v0140での変更)
 - [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -171,7 +174,7 @@ Hooks の編集画面は、Kiro Agent（KAS バックエンド）由来の6つ�
 | `FileDeleted` | Kiro Agent がファイルを削除した後 | `never fires` |
 | `UserTriggered` | フックを手動で実行したとき | `never fires` |
 
-仕様書も、`ALLOWED_HOOK_EVENTS` は11件（自動で発火する5件と、`hooks.HOOK_EVENTS_KAS_ONLY` の6件）で、後者の6件は「registrable but fired by nothing」（登録できるがどこからも発火されない）と記載しています（`memory-skills-hooks.md` 6643-6644行。v0.11.1 では 5643-5645行。この記述は別イベント `SessionLaneChanged` の節の中にあり、その節自体は未実装の仕様を扱うと断っていますが、3つのイベント集合の現状は同じ箇所に書かれています）。CHANGELOG v0.8.0節 411-413行は、イベントピッカーが11個の Kiro Agent トリガーのフックを書けるようにし、Test でいつでも実行できると記載しています（公式 hooks ページの「自動5件＋テスト専用6件」と合わせると11件です）。公式ページの「None fires automatically in Crew 0.8」は版が「0.8」のまま、Page updated 2026-11-11 のページにも残っています（`capabilities__hooks.md` 58行）。v0.9.0・v0.12.2 の仕様書にも矛盾する記述は見つかりません。
+（v0.12.2 時点の記述。v0.14.0 では `ALLOWED_HOOK_EVENTS` は12件で、`SessionLaneChanged` は発火するイベントに変わりました。上の「v0.13.0〜v0.14.0での変更」）仕様書も、`ALLOWED_HOOK_EVENTS` は11件（自動で発火する5件と、`hooks.HOOK_EVENTS_KAS_ONLY` の6件）で、後者の6件は「registrable but fired by nothing」（登録できるがどこからも発火されない）と記載しています（`memory-skills-hooks.md` 6643-6644行。v0.11.1 では 5643-5645行。この記述は別イベント `SessionLaneChanged` の節の中にあり、その節自体は未実装の仕様を扱うと断っていますが、3つのイベント集合の現状は同じ箇所に書かれています）。CHANGELOG v0.8.0節 411-413行は、イベントピッカーが11個の Kiro Agent トリガーのフックを書けるようにし、Test でいつでも実行できると記載しています（公式 hooks ページの「自動5件＋テスト専用6件」と合わせると11件です）。公式ページの「None fires automatically in Crew 0.8」は版が「0.8」のまま、Page updated 2026-11-11 のページにも残っています（`capabilities__hooks.md` 58行）。v0.9.0・v0.12.2 の仕様書にも矛盾する記述は見つかりません。
 
 ### アクション
 
@@ -243,6 +246,19 @@ CHANGELOG v0.8.0節 405行の見出しは「More backends, and hooks you can aut
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 出典: CHANGELOG.md v0.8.0節 249-253行（`99e6253`）。
 
+## v0.13.0〜v0.14.0での変更
+
+- **Bots は専用ページに移りました**: 公式 `bots/` 配下の4ページの担当は [18_bots.md](18_bots.md) です（v0.12.2 までは本ページに暫定割当）
+- **`hooks.batch_write_guard` は既定オンです（v0.13.0 以降）**: v0.12.2 までは既定オフでした。拒否の条件は「読み取りと一緒に送られた書き込みのうち、エージェントがまだ見ていない ID や値を引用するもの」に絞られました（CHANGELOG 0.13.0節 328行、`config.md` 4099行。`hooks.batch_write_guard_commands` は既定で空リスト）
+- **フックのイベント**: `memory-skills-hooks.md` 8071-8082行は、`SessionLaneChanged`（ボードのレーン遷移）を発火するイベントとして記述し、`HOOK_EVENTS` は6件、`ALLOWED_HOOK_EVENTS` は12件（6件と `HOOK_EVENTS_KAS_ONLY` の6件）と書いています。公式 `capabilities/hooks/`（Page updated 2026-11-18）は、自動発火の5イベント（43-52行）とテスト専用の6イベント（64行。「None fires automatically in Crew 0.8」）を記述し、`SessionLaneChanged` は記述していません。公式と仕様書の記述が異なります。裁定しません（v0.12.2 の「矛盾する記述は見つかりません」は成り立たなくなりました）
+- **Rescan hooks folder（0.13.0 以降）**: 公式 `capabilities/hooks/` 23行。プロジェクトのフォルダの agent が宣言する `hooks` は、フォルダごとに Turn on するまで KAS で走りません（27行）
+- **Kiro Powers（Agent Plugins）**: **Customize → Kiro Powers** は、インストール済みの Kiro Powers を一覧表示するだけで、有効化しません（CHANGELOG 0.13.0節 337-339行、`agent-plugins.md` 冒頭 1-18行。発見と検証だけを行う client）
+- **フォルダの Additional steering の更新**: v0.14.0 の `config.md` は、アプリ／メンバーの principal には空への更新を許可し、owner でないダッシュボードのセッションには、`steering_dirs` を送る更新を 403 `owner_only` で拒否すると記述します（旧記述の「すべての呼び出し元に許可」は v0.9.0 時点）。CHANGELOG に対応する説明は見つかっていません
+- **画面名**: 公式 `capabilities/`（Page updated 2026-11-18）は見出しが「Agent Capabilities」（5・9行）で、21行は「Customize → Kiro Powers」と書き、同一ページ内でも混在します。公式 `features/knowledge/` は「Customize -> Knowledge」です
+
+**出典**: <https://kiro.dev/docs/crew/capabilities/hooks/>・<https://kiro.dev/docs/crew/capabilities/>（いずれも Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.0〜v0.12.2での変更
 
 v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書、公式ページで確認できる、本ページの範囲に関わる変更です。経由版の v0.11.2（2026-11-03 / 2026-11-04）の CHANGELOG 版節は v0.12.x のタグにありません。3つの版（v0.12.0〜v0.12.2）の CHANGELOG に「Before you upgrade」節はありません。項目ごとに由来する版を示します。
@@ -262,7 +278,7 @@ Preview かどうかについて、CHANGELOG v0.12.0節 198行（Preview スイ�
 
 - **KAS のターンで、自分の `~/.kiro/hooks` のフックスクリプトが走ります**: 公式 hooks ページは、Kiro Crew 0.12.0 以降、自分の `~/.kiro/hooks` フォルダの実行可能なフックスクリプトが Kiro Agent（KAS）のターンでも、Kiro CLI のハーネスと同様に走ると記載しています。Hooks ページでオフにしたスクリプトはオフのままです（公式 hooks ページ `.md` 21行）。CHANGELOG は、pre-tool のフックが終了コード 2 で終わるとツールをブロックすると記載しています（CHANGELOG v0.12.0節 280行）
 - **メッセージングチャネルのターンでも、Hooks ページのフックが走ります**: 0.12.0 以降、Hooks ページに保存した `UserPromptSubmit` と `Stop` のフックが、メッセージングチャネルのターンでも走ります。`AgentSpawn`・`PreToolUse`・`PostToolUse` のフックはそこでは走りません。終了コード 0 のフックの標準出力と、終了コード 2 のフックの `BLOCKED:` の行は、フックのコンテキストとしてプロンプトに入ります。チャネルの `Stop` のフックは、次のターンを要求できません。エージェント自身の `hooks` は、それを実行するハーネスに残ります（公式 hooks ページ 25-27行）。CHANGELOG は、1:1 の Slack DM でも走ると記載しています（CHANGELOG v0.12.0節 280行）。仕様書は、フックの `prompt` が、ダッシュボードのターンとチャネルのターンのどちらでも、モデル向けに組み立てたプロンプトではなく、ターンのメッセージであると記載しています（`memory-skills-hooks.md` 6478-6490行）
-- **`hooks.batch_write_guard`**（既定オフ）: 有効にすると、同じ並列バッチの中で読み取りと一緒に送られた書き込みを、引数が推測になるため拒否します（CHANGELOG v0.12.0節 282行）。関連する設定 `hooks.batch_write_guard_commands`（リスト、既定は空）とともに、`config.md` 3546行が `config.json` の `hooks` 節の設定として記載しています（`config.md` に記載があるのは v0.12.1 の版からです）。上の「[Hooks](#hooks)」の `hooks.confirm_tools` と並ぶ、`config.json` 側の設定です
+- **`hooks.batch_write_guard`**（v0.12.2 までは既定オフ。v0.13.0 以降は既定オン）: 有効にすると、同じ並列バッチの中で読み取りと一緒に送られた書き込みを、引数が推測になるため拒否します（CHANGELOG v0.12.0節 282行）。関連する設定 `hooks.batch_write_guard_commands`（リスト、既定は空）とともに、`config.md` 3546行が `config.json` の `hooks` 節の設定として記載しています（`config.md` に記載があるのは v0.12.1 の版からです）。上の「[Hooks](#hooks)」の `hooks.confirm_tools` と並ぶ、`config.json` 側の設定です
 
 ### スキル
 

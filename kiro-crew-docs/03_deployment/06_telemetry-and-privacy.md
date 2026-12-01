@@ -4,6 +4,8 @@
 
 **出典**: <https://github.com/kirodotdev/KiroCrew>（README「Anonymous usage telemetry」節 256-338行）
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。本節の本文は v0.11.1 タグ（`fe6f5be`）の 256-338行と同一で、v0.9.0 タグ（`99e6253`）の 243-325行とも同一）
+**出典**（v0.14.0 での再検証・`telemetry.enabled` の既定・Privacy 章・無効化の経路・トレース）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/telemetry-otlp-export.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -17,6 +19,7 @@
 - [ローカル設定を上書きする2つの経路](#ローカル設定を上書きする2つの経路)
 - [メトリクス／OTLPエクスポート（別系統・既定オフ）](#メトリクスotlpエクスポート別系統既定オフ)
 - [アプリ内 session-pulse アンケート](#アプリ内-session-pulse-アンケート)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [送られないもの](#送られないもの)
@@ -28,7 +31,7 @@
 
 Kiro Crewは**匿名の1日1回のハートビート**を送信します。これにより開発者はどれだけのコピーが稼働中か、どのリリース・Python マイナー版・インストール経路のサポートが必要かを把握できます。
 
-公式カタログからのインストール・更新成功後には、**匿名のApp単位のレシート**も送信されます。**両方の信号が既定でオンで、同じ制御方法を使います。** ただし**最初の送信は、初回起動時のプライバシー開示（Privacy 章）が表示されるまで保留されます**。
+公式カタログからのインストール・更新成功後には、**匿名のApp単位のレシート**も送信されます。**両方の信号が既定でオンで、同じ制御方法を使います。** ただし**（v0.12.2 までの記述。v0.14.0 の出典間の記述は「v0.14.0での変更」を参照）最初の送信は、初回起動時のプライバシー開示（Privacy 章）が表示されるまで保留されます**。
 
 仕様書（`metrics.md` 2209-2222行。v0.11.1 では 1881-1894行、v0.9.0 タグでは 1732-1745行）は、最初のハートビートが Privacy 章の確認（`dashboard.privacy_acked`）まで保留されると記述しています。`kirocrew telemetry enable|disable` も、ヘッドレスホスト向けにこのフラグを立てます。ゲートは**初回送信だけ**に掛かり（`beacon.is_first_send()`）、送信済みのインストールは再度ゲートされません。`dashboard.privacy_acked` は `dashboard.onboarded` にフォールバックするため、Privacy 章が存在する前に初回起動を終えた利用者が再びゲートされることはありません。インストールレシートも同じ判定でゲートされます。
 
@@ -104,7 +107,7 @@ kirocrew telemetry status         # 送信内容を正確に表示
 > **⚠️ 本ページのここまでの内容とは別の仕組みです。混同しないでください。**
 >
 > - **①匿名利用テレメトリ**（本ページの上記すべて）: **既定オン**。`kirocrew telemetry enable/disable/status` で操作します
-> - **②メトリクス／OTLPエクスポート**（この節）: **既定オフ**。`telemetry.enabled` で操作します
+> - **②メトリクス／OTLPエクスポート**（この節）: v0.12.2 までは**既定オフ**、v0.13.0 以降は `telemetry.enabled` が既定オン（ローカル記録。「v0.14.0での変更」参照）。`telemetry.enabled` で操作します
 >
 > 名前が似ていますが、設定キー・既定値・送信先・目的がいずれも異なります。
 
@@ -118,10 +121,10 @@ kirocrew telemetry status         # 送信内容を正確に表示
 
 | 設定 | 既定 | 意味 |
 |---|---|---|
-| `telemetry.enabled` | **`false`** | 何も記録されません。メトリクスの呼び出し箇所は安価な no-op になります |
+| `telemetry.enabled` | **`false`**（v0.12.2 まで。v0.13.0 以降は `true`） | 何も記録されません（v0.12.2 まで）。メトリクスの呼び出し箇所は安価な no-op になります |
 | `telemetry.otlp_endpoint` | **`""`（空）** | **マシンから何も出ません。** ローカルの JSONL シンクのみ |
 | `telemetry.otlp_endpoints` | **`[]`（空）** | 追加のコレクターはありません（下記「[複数のコレクター](#複数のコレクターtelemetryotlp_endpoints)」） |
-| OTLP エクスポータ用パッケージ（`opentelemetry-exporter-otlp-proto-http`） | **未インストール** | 別途インストールするまで、OTLP エクスポータはインポートできません |
+| OTLP エクスポータ用パッケージ（`opentelemetry-exporter-otlp-proto-http`） | **未インストール**（v0.12.2 まで。v0.13.0 以降は基本依存） | 別途インストールするまで、OTLP エクスポータはインポートできません |
 
 送出（egress）にはエンドポイント（`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` のエントリ）の設定**と** OTLP エクスポータ用パッケージのインストールの**両方**が必要です。ローカルシンクは OTLP に置き換わるのではなく**追加**されるため、エンドポイントを設定してもダッシュボードは動き続けます。エンドポイントを設定していてもパッケージが無い場合、Kiro Crew は警告を記録してローカルのみのまま動きます（起動に失敗しません）。
 
@@ -189,6 +192,36 @@ CHANGELOG の v0.12.0〜v0.12.2 の節に、`otlp_endpoints`・`otlp_hosts` の�
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>（4734行。v0.11.1 では 4093行、v0.9.0 タグでは 3466行）
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+## v0.14.0での変更
+
+v0.13.0 以降の変更です（CHANGELOG 0.13.0節 403-406行「Usage data and privacy」。v0.14.0 の仕様書・公式ページ・README で確認しました）。本ページの下の節のうち、②（メトリクス／OTLPエクスポート）の「既定オフ」「何も記録されません」と、①の「初回送信の保留」は v0.12.2 までの記述です。
+
+### ②メトリクス／OTLPエクスポート: `telemetry.enabled` の既定がオンになりました
+
+- `telemetry.enabled` は既定 `true` です。使用状況はこのマシンに、ディスクの上限内で記録されます。`telemetry.retention_days` の既定は30、`telemetry.max_total_mb` の既定は100です（v0.12.2 まではいずれも `false`・0・0）。`telemetry.enabled: false` を保存済みの既存環境は、その値が保持されます（`metrics.md` 5-8行、公式 `configuration/` 120行・191-199行、README 298-306行）
+- 公開ビルドは、確認済みの製品メトリクスの一覧を Kiro telemetry へ送ります（公式 `configuration/` 191行）。無効にするには **Settings → Privacy**、`kirocrew telemetry disable`、`telemetry.enabled: false`、`KIROCREW_TELEMETRY=0`、`DO_NOT_TRACK=1` のいずれかを使います
+- OTLP エクスポータ用パッケージは、基本依存になりました（`docs/guides/telemetry-otlp-export.md` 22行。v0.12.2 では「uninstalled」）。インストールしても送出は始まりません。この変更は CHANGELOG に説明がなく、タグ間の差分にだけあります
+- `telemetry.traces_enabled`（既定 `false`）: エージェントのターンの OpenTelemetry トレース（モデル・トークン・ツール呼び出し。テキストは含まない）を、`~/.kiro/crew/traces` のローカルファイルに記録します。`telemetry.traces_otlp_endpoint` を設定すると Langfuse・CloudWatch・OTLP コレクターにも送ります（公式 `configuration/` 199行ほか。新しいガイド `docs/guides/telemetry-otlp-traces.md` があります）
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（`metrics.md` 内の記述）
+> - **`docs/guides/telemetry-otlp-export.md` 22行**: OTLP エクスポータ用パッケージは「A base dependency」
+> - **`metrics.md` 2525行**: 「in `kirocrew[otlp]`, not the default dependency set」
+
+### Privacy 章（初回送信の保留）の記述が出典間で割れています
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+> - **CHANGELOG 0.13.0節 405-406行**: 公開ビルドが製品メトリクスを送るのは、初回起動の Privacy 章、またはターミナルの通知がそれを示した後だけ。Privacy 章は1回だけ尋ね、「Keep on」と「Turn off」を選べる。以前のビルドが `telemetry.enabled: false` を書いたためにオフの環境は、一度だけ尋ねる
+> - **`metrics.md` 2755-2765行・2906-2910行**: 「Nothing waits for an acknowledgement」。最初のハートビートは、条件を通過した最初の起動で送られ、以前のビルドが書いていた `dashboard.privacy_acked` はもう読まれない。初回の画面はない
+> - **README 278-290行**: 「Both signals are enabled by default」。v0.12.2 の README にあった、初回開示まで最初の送信を待つという趣旨の文は、v0.14.0 の README にありません
+
+### ①匿名利用テレメトリ: 無効化の経路
+
+README 288-306行は次の4つを書きます: `kirocrew telemetry disable`（ローカルメトリクスとハートビート）、`export KIROCREW_TELEMETRY_DISABLED=1`（ハートビートだけ）、`export DO_NOT_TRACK=1`（すべて）、`kirocrew telemetry status`（2つのスイッチを表示）。`KIROCREW_TELEMETRY_DISABLED` と `DO_NOT_TRACK` はダッシュボードのトグルを上書きします。`kirocrew telemetry enable` が加わりました。送るフィールドは5つのままで、既定オンも変わりません。`metrics.md` 2755-2762行は、ハートビートとレシートを抑止する条件を6つ（`DO_NOT_TRACK`・`KIROCREW_TELEMETRY_DISABLED`・ガバナンスの pin または LTS ビルドのロック・設定トグルが false・CI・`KIROCREW_HOME` が既定外）と記述しています。
+
+### 公式とリポジトリの記述
+
+公式 `configuration/` 191行と README 362-374行は、`telemetry.enabled` が性能メトリクスを制御し、公開ビルドは製品メトリクスを Kiro telemetry に送ると記述します。v0.12.2 までの本ページにあった、公式・README は「ローカルのみ」で仕様書・ガイドは送出できるという食い違いは、この点では解消しました。公式 `configuration/` 120行の表は「Records usage metrics on this machine within disk caps」とだけ書きます。
 
 ## v0.12.2での変更
 

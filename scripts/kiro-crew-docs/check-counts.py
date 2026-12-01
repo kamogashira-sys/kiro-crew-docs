@@ -45,25 +45,25 @@ LEDGER_DIR = os.environ.get("KCD_LEDGER_DIR") or "scripts/kiro-crew-docs/ledgers
 
 SSOT = {
     "S1": {"value": 54, "label": "公式crewページ数"},
-    "S2": {"value": 508, "label": "docs/配下ファイル数"},  # v0.12.2タグ実測（v0.11.1タグは429、v0.9.0タグは349）
-    "S4": {"value": 22, "label": "安定版リリース数"},  # v0.12.2対応時点（2026-11-17）。版タグ vX.Y.Z のみ
-    "S5": {"value": 123, "label": "総リリース数"},  # 2026-11-17取得時点（プレリリース100。版タグでないReleaseが1件）
+    "S2": {"value": 901, "label": "docs/配下ファイル数"},  # v0.14.0タグ実測（v0.12.2タグは508、v0.11.1タグは429、v0.9.0タグは349）
+    "S4": {"value": 25, "label": "安定版リリース数"},  # v0.14.0対応時点（2026-12-01）。版タグ vX.Y.Z のみ
+    "S5": {"value": 136, "label": "総リリース数"},  # 2026-12-01取得時点（プレリリース100。版タグでないReleaseが1件）
     "S11": {"value": 137, "label": "拒否コマンドルール件数"},
-    "S12": {"value": 24, "label": "builtin App数"},
+    "S12": {"value": 16, "label": "builtin App数"},
     "S13": {"value": 7, "label": "メッセージングチャネル数"},
     "S14_sources": {"value": 6, "label": "インポート対応ソース数"},
-    "S14_categories": {"value": 8, "label": "インポートカテゴリ数"},
+    "S14_categories": {"value": 7, "label": "インポートカテゴリ数"},
 }
 
 # §5 のページ数3者一致の対象セクション（見出し・合計表・実ファイルの数を突合する）
 SECTIONS = {
     "00_information": 4,
-    "01_features": 18,
+    "01_features": 19,
     "02_update": 3,
     "03_deployment": 7,
     "04_reference": 6,
 }
-TOTAL_PAGES = 39  # サイト本体README含む合計
+TOTAL_PAGES = 40  # サイト本体README含む合計
 
 # Kiro Crew の版は vX.Y.Z 形式のタグだけ（ffmpeg-decoder-* などの配布用リリースは含めない）
 VERSION_TAG_RE = re.compile(r"v\d+\.\d+\.\d+")

@@ -78,7 +78,8 @@ DATE_OK_RE = re.compile(r"Page updated|出典|公式|引用|略記|月名フル|
 VERSION_RE = re.compile(r"\bv(\d+)\.(\d+)\.(\d+)\b")
 VALID_STABLE_VERSIONS = {"0.1.0", "0.1.1", "0.1.2", "0.1.3", "0.2.0", "0.3.0", "0.4.0", "0.4.1",
                          "0.5.0", "0.6.0", "0.7.0", "0.7.1", "0.7.2", "0.8.0", "0.9.0",
-                         "0.10.0", "0.11.0", "0.11.1", "0.11.2", "0.12.0", "0.12.1", "0.12.2"}
+                         "0.10.0", "0.11.0", "0.11.1", "0.11.2", "0.12.0", "0.12.1", "0.12.2",
+                         "0.13.0", "0.13.1", "0.14.0"}
 VERSION_ALLOW = [
     (re.compile(r"-rc\.\d+"), "プレリリース版への言及（実装済みとして書かない文脈）"),
 ]
@@ -138,6 +139,11 @@ ALLOWED_CLI_COMMANDS = {
     "open", "perf",
     # ↑ v0.12.2。`kirocrew open [SESSION] [--print]`（modules/cli.md 370行）、`kirocrew perf sample`（同 403行。KIROCREW_DEBUG=1 が必要な
     #   デバッグ用）。いずれも v0.12.2 の modules/cli.md の表で実在確認（commit b659923 / v0.12.2）。公式cli-reference・READMEには無い
+    "tmp", "mcp", "models", "usage", "gateway-pid", "bench", "resume", "acceptance-check", "trace",
+    "remote-control", "resource-subs",
+    # ↑ v0.14.0。modules/cli.md の「## Commands」節の表で実在確認（tmp 382行・mcp 383行・models 386行・usage 405行・gateway-pid 406行・
+    #   bench 408行・resume 411行・acceptance-check 437行・trace 438行・remote-control 449行・resource-subs 775行。commit 648afb5 / v0.14.0）。
+    #   公式cli-referenceに記載があるのは tmp・models・trace・remote-control のみ。READMEには無い（台帳 ledgers/cli-commands.md に記録）
     "kas",
     # ↑ v0.11.1。`kirocrew kas install/status/remove`。modules/cli.md 384行の表で実在確認（commit fe6f5be / v0.11.1）。
     #   公式cli-reference・READMEには無い。CHANGELOG v0.11.1節は `--no-kas` として言及（台帳 ledgers/cli-commands.md に記録）

@@ -3,9 +3,9 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: 各ページに記載の一次情報を集約（詳細出典は各節を参照。主要な一次情報は <https://kiro.dev/docs/crew/> と <https://github.com/kirodotdev/KiroCrew>）
-（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
-> **行番号について**: v0.12.0〜v0.12.2 で値が変わった項目、または v0.12.0 以降に追加された項目は、v0.12.2 タグ（`b659923`）の行番号を書いています。それ以外の項目の行番号は、項目ごとに書いた版のタグ（v0.11.1 の `fe6f5be`、または v0.9.0 の `99e6253`）のもので、v0.12.2 では行がずれています。それらの項目の値は、v0.12.2 の仕様書の同じ記述（キー名・定数名で検索）で変わっていないことを確認しています。行がずれた項目の v0.12.2 での行番号は、各機能ページの出典行を参照してください。
+> **行番号について**: v0.13.0〜v0.14.0 で値が変わった項目、または v0.13.0 以降に追加された項目は、v0.14.0 タグ（`648afb5`）の行番号を書いています。それ以外の項目の行番号は、項目ごとに書いた版のタグ（v0.12.2 の `b659923`、v0.11.1 の `fe6f5be`、または v0.9.0 の `99e6253`）のもので、v0.14.0 では行がずれています。それらの項目の値は、v0.14.0 の仕様書の同じ記述（キー名・定数名で検索）で確認できたものを、各行に版を書いています。
 
 ---
 
@@ -27,15 +27,15 @@
 | 項目 | 値 |
 |------|-----|
 | 公式docsのcrewページ数 | **54**（v0.11.1 の 49 から、`bots/`・`bots/how-bots-work/`・`bots/manage-bots/`・`bots/quickstart/`・`lts/` の5ページが増加） |
-| リポジトリ`docs/`配下ファイル数 | **508**（v0.12.2タグ。v0.11.1タグは429、v0.9.0タグは349、v0.8.0タグは298、v0.7.2タグは281） |
+| リポジトリ`docs/`配下ファイル数 | **901**（v0.14.0タグ。v0.12.2タグは508、v0.11.1タグは429、v0.9.0タグは349、v0.8.0タグは298、v0.7.2タグは281） |
 | リポジトリ`docs/system-specs/`配下ファイル数 | **108**（`.md` は105。v0.11.1タグは107（`.md` は104）で、v0.12.2 で `modules/shared-crew.md` が1ファイル増加。v0.9.0タグも107でファイルの集合は同一。v0.7.2タグは104で、v0.9.0 までに `modules/autopilot.md` が消滅し4ファイルが新規） |
-| 最新安定版 | **v0.12.2** |
-| 安定版リリース数 | **22**（v0.1.0〜v0.12.2） |
-| 総リリース数（プレリリース含む） | **123**（プレリリース100件。版番号でない Release `ffmpeg-decoder-7.1.1-r1` が1件。2026-11-17 取得時点の GitHub Releases 実測。v0.11.1 の取得時点は 106件） |
-| CHANGELOG.mdの版節数 | **19**（v0.12.2 タグの `CHANGELOG.md`。v0.11.2 の版節は v0.12.x タグにない。[日付の食い違い](../02_update/02_release-policy.md#日付の食い違い)参照） |
+| 最新安定版 | **v0.14.0** |
+| 安定版リリース数 | **25**（v0.1.0〜v0.14.0） |
+| 総リリース数（プレリリース含む） | **136**（プレリリース110件。版番号でない Release `ffmpeg-decoder-7.1.1-r1` が1件。2026-12-01 取得時点の GitHub Releases 実測。v0.12.2 の取得時点は 123件、v0.11.1 の取得時点は 106件） |
+| CHANGELOG.mdの版節数 | **22**（v0.14.0 タグの `CHANGELOG.md`。v0.11.2 の版節は v0.12.0 以降のタグにない。[日付の食い違い](../02_update/02_release-policy.md#日付の食い違い)参照） |
 | ライセンス | **Apache-2.0**（本サイトはMIT） |
 
-> **`[Unreleased]` 節について**: 固定参照時点（版 v0.12.2）の `CHANGELOG.md` に `## [Unreleased]` 節は**存在しません**（実測0件。v0.11.1・v0.9.0・v0.8.0・v0.7.2・v0.6.0 も0件）。`docs/build/changelog.md` 23行は「There is no `## [Unreleased]` section, and the gate refuses one.」と明記し、gateの実体は `scripts/check_changelog_history.py` です。したがって上の版節数19に `[Unreleased]` は含まれません。**節が復活した場合は出典から除外する方針を維持します**（[02_update/02_release-policy.md](../02_update/02_release-policy.md)参照）。
+> **`[Unreleased]` 節について**: 固定参照時点（版 v0.14.0）の `CHANGELOG.md` に `## [Unreleased]` 節は**存在しません**（実測0件。v0.12.2・v0.11.1・v0.9.0・v0.8.0・v0.7.2・v0.6.0 も0件）。`docs/build/changelog.md` 23行は「There is no `## [Unreleased]` section, and the gate refuses one.」と明記し、gateの実体は `scripts/check_changelog_history.py` です。したがって上の版節数19に `[Unreleased]` は含まれません。**節が復活した場合は出典から除外する方針を維持します**（[02_update/02_release-policy.md](../02_update/02_release-policy.md)参照）。
 >
 > **プレリリースの連番について**: 最大番号は件数と一致しません（例: `v0.5.0-insider.4`・`v0.6.0-insider.5` が欠番。v0.7.x 系・v0.8.0 系・v0.9.0 系にも欠番があり、`v0.10.0-insider.1` も欠番）。詳細は [02_update/02_release-policy.md](../02_update/02_release-policy.md) を参照してください。
 
@@ -46,10 +46,10 @@
 | 拒否コマンドルール件数 | **未確認**（公式 security・hooks ページと仕様書の v0.12.2 時点の記述に、件数の記載がありません。仕様書は件数を文書に書かない方針で、実行時の `GET /api/security/posture` で導出すると記述。旧版の記載値は 137。経緯は [09_security.md](../01_features/09_security.md#8つの保護機構公式の順序)） |
 | サンドボックスの値域（`agent.sandbox`） | **`auto`（既定）／`strict`／`off`**。`strict` を運用者の設定値にしたのは v0.8.0。公式 security・configuration ページ、`config.md` 2648行、`security-deep-dive.md` 96-100行が一致し、**v0.7.2 以前の3系統の食い違いは解消**。内部ティア `standard`（`auto` の解決先）と `cc` は運用者が書く値ではない。ガバナンスの `sandbox.min_level` 順序尺度は `("off", "standard", "cc", "strict")`（[09_security.md](../01_features/09_security.md)参照） |
 | `strict` が隠す対象 | 出典ごとに記述が異なる（公式 security ページ、`security.md` 727行、`config.md` 2648行、`install.md` 949-959行、CHANGELOG v0.8.0節。**裁定しない**。[09_security.md](../01_features/09_security.md)の表を参照） |
-| 既知のギャップ | **9点**（＋プラットフォーム依存のリソース上限）。v0.11.0 タグで追加された1点は「接頭辞もラベルもない40文字の秘密鍵らしき文字列の判定は推測にすぎない」（`security-deep-dive.md` 742-748行（v0.11.1 では 709-713行）。CHANGELOG に記述なし。v0.12.2 でも項目数は変わっていません）。ほかに、Design Critique の capture browser におけるクロスオリジン・サブリソースの DNS rebinding は v0.9.0 で、同一ユーザーによるランチャの自己汚染は受容・非防御とする項目は v0.7.0 で追加（[09_security.md](../01_features/09_security.md)参照） |
+| 既知のギャップ | **11点**（＋プラットフォーム依存のリソース上限）。v0.12.2 までは9点でした。v0.14.0 の `security-deep-dive.md` 743-890行で、「A connected computer runs whatever turn its chat runs」（766行）と「A sandboxed command's detached descendants are not bound to its lifetime」（881行）が加わり、旧「40文字の秘密鍵らしき文字列の判定は推測にすぎない」は「A credential no table row reads stays as written」（789行）に置き換わりました（[09_security.md](../01_features/09_security.md)参照） |
 | `mcp.honour_auto_approve` | 既定 **`true`**。変更後は Gateway の再起動が必要（`config.md` 2547行、公式 configuration ページ）。オーナーが書いた `autoApprove` 一覧のツールは承認カードと Crew のツールゲートを迂回（v0.8.0。v0.12.2 の `architecture/mcp.md` 223行・462行も「on by default」と記述） |
 | データホームのファイル権限 | ファイル `0600`・ディレクトリ `0700`（v0.9.0。既存ストアは起動時にスイープ。時間30秒・エントリ数1,000,000の上限。`security.md` 2198-2260行。v0.12.2 の `security.md` 3299-3300行も、データホーム配下のファイルは `0600`・ディレクトリは `0700` と記述） |
-| `hooks.batch_write_guard`（v0.12.x の仕様書） | 既定 **オフ**（bool）。`hooks.batch_write_guard_commands`（list）の既定は空（`config.md` 3546行。CHANGELOG v0.12.0節 282行（`b659923`）は、同じ並列バッチ内の読み取りと組の書き込みを拒否すると記述。公式ページに記述なし） |
+| `hooks.batch_write_guard` | v0.13.0 以降の既定 **オン**（bool。v0.12.x は既定オフ）。`hooks.batch_write_guard_commands`（list）の既定は空（`config.md` 4099行。CHANGELOG 0.13.0節 328行。読み取りと一緒に送られた書き込みのうち、エージェントがまだ見ていない ID や値を引用するものを拒否する。公式ページに記述なし） |
 
 ## メモリ
 
@@ -63,7 +63,7 @@
 | Semantic memoryキャップ | 12,000文字（公式ページ値。v0.6.0のリポジトリでは12,705文字=`int(165,000×7.7%)`） |
 | Episodic memoryキャップ | 3,000文字・上位8件（`_EPISODIC_INJECT_CAP`。基礎キャップの`_EPISODIC_MEMORY_CAP`はSemantic memoryと同じ7.7%=12,705文字だが、実際の注入時はこの3,000文字にさらにクランプされる） |
 | Lessonsキャップ | 37,250文字・最大50件（公式ページ値。最大50件は公式ページのみの記載で、仕様書での裏付けは未確認）。リポジトリでは起動時ルールブロックの上限 `_LESSONS_STARTUP_CAP` = **37,000文字**（33,000文字の割合ではない独立値）。`applies: on_topic` の lesson は別ブロック `[Learned experience]`（基準の5%）に入る |
-| 1ターンの lesson 追加（`memory.inject_lessons_per_turn`） | 既定 **`false`**。有効時は最大3件・合計2,000文字（`memory-skills-hooks.md` 7148行（v0.12.2。v0.11.1 では 6130行）、`config.md` 3415行。公式 docs と CHANGELOG に記載なし） |
+| 1ターンの lesson 追加（`memory.inject_lessons_per_turn`） | v0.14.0 の既定 **`"off"`**（文字列。`off`／`shadow`／`enforce`。保存済みの `true`／`false` は `enforce`／`off` として読む。v0.13.1 まで bool で既定 `false`）。`enforce` は最大3件（`config.md` 3955行。公式 docs と CHANGELOG に記載なし） |
 | lesson 一覧 API の窓（v0.11.0） | 既定 **50件**・上限 500（`LESSON_LIST_LIMIT`。`learn-cron-dashboard.md` 196行）。注入する lesson 数の上限ではない |
 | 統合1回の抽出上限 | セマンティック20件・エピソディック10件・暗黙の lesson 10件（`memory-skills-hooks.md` 386-390行） |
 | メモリの書き込み・注入スイッチ（v0.8.0） | `memory.persistence_enabled`・`memory.inject_memory`・`memory.inject_lessons`・`memory.inject_activity` はいずれも既定 **`true`** |
@@ -75,7 +75,7 @@
 | フォルダの Additional steering | 1フォルダ最大16件、1エントリ4,096文字（`config.md` 352-408行） |
 | Knowledge の抽出プール | `knowledge.pool_idle_ttl_secs` 既定 300秒（`0` で無効）、`knowledge.extraction_effort` 既定 `high`（仕様書のみの記載。v0.12.2 の `knowledge.md` 23行で確認） |
 | Knowledge の Web Page ソース（v0.12.0） | `knowledge.doc_ingest_hosts` 既定 **`[]`**（何も取得しない。完全一致のホスト名だけを許可。`knowledge.md` 441・572行、公式 knowledge ページ 45行。Page updated 2026-11-09） |
-| メモリの新しいキー（v0.12.x の仕様書） | `memory.kind_routing` 既定 `off`（`off`／`shadow`／`enforce`。`config.md` 3412行）。`memory.embedding_weight_repack` 既定 `true`、`memory.embedding_child_process` 既定 `false`、`memory.consolidation_write_child_process` 既定 `false`、`memory.recall_pool_processes` 既定 `0`（`1`〜`8` で読み取りを子プロセスに移す）（`memory-skills-hooks.md` 2945-2951行）。CHANGELOG に説明なし |
+| メモリの既定値の変更（v0.14.0） | `memory.kind_routing` 既定 **`enforce`**（値は `off`／`enforce`。保存済みの `shadow` は `enforce`。v0.12.2 まで既定 `off`）。`memory.lesson_fold`・`memory.rule_authority_order`・`memory.relevance_rule` 既定 `enforce`。`memory.embedding_idle_evict_secs` 既定 **`"auto"`**（16 GiB 以下のホストで600秒、以外は3600秒。v0.12.2 まで3600。`config.md` 967行）。新規キー `memory.fact_origin_gate`（`off`）・`memory.dream`（`off`）（`config.md` 3942-3955行。CHANGELOG 0.14.0節 24行）。v0.12.x の `memory.embedding_weight_repack` 既定 `true`、`memory.embedding_child_process` 既定 `false`、`memory.consolidation_write_child_process` 既定 `false`、`memory.recall_pool_processes` 既定 `0`（`1`〜`8` で読み取りを子プロセスに移す）は `memory-skills-hooks.md` 2945-2951行（v0.12.2）の値です |
 | observe モードの履歴（Slack） | 200件・1週間（`slack.observe_max_messages`・`slack.observe_ttl_hours` で設定可）。observe 以外は50件・5分 |
 | hooks のイベント数 | 自動で発火する5＋Kiro Agent 由来のテスト専用6＝登録可能11（`memory-skills-hooks.md` 5643-5645行） |
 
@@ -150,12 +150,12 @@
 
 | 項目 | 値 |
 |------|-----|
-| builtin App数 | **v0.11.1 の実測で 24。v0.12.2 は `src/` を解析しておらず未確認**（v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json` 実測。台帳は `scripts/kiro-crew-docs/ledgers/builtin-apps.md`）。v0.11.1 で `defaultEnabled: true` は `command_bar` と `projects`（Task Runner）の **2件**で、仕様書 `app-kit-platform.md` 1762-1765行（v0.12.2 では 2193-2196行）と一致。旧実測は `21584ea`（v0.3.0）の20件で、追加は `aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`の4件。v0.9.0・v0.10.0・v0.11.0 時点の件数は未実測。v0.12.2 の `app-kit-platform.md` 707-712行は `builtin` を「閉じた集合で、空にしていく途中」と記述 |
-| メッセージングチャネル数 | v0.12.2 時点（v0.9.0・v0.11.1 から変化なし）: 公式docsの設定ガイドページ **7**、公式 Interfaces の一覧 **10**、公式 Quick start は7件を例示、README **10**、`messaging.md` は **10** で一貫（v0.7.2 の「eleven」は v0.9.0 に出現しない）。出典間の総数は裁定しない（[01_features/11_interfaces.md](../01_features/11_interfaces.md)参照） |
+| builtin App数 | **16**（v0.14.0 の `src/kiro_crew/apps/builtins/*/app.json` 実測。commit `648afb5`。台帳は `scripts/kiro-crew-docs/ledgers/builtin-apps.md`）。`defaultEnabled: true` は **0件**（16件すべて `false`）。v0.11.1 は24件で、`command_bar` と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件（`agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects`）の経緯は未確認です。仕様書 `app-kit-platform.md` は、5件を pin 行だけを持つ app（9093-9094行）、3件を core の機能に統合された「Former app」（9639-9690行）と記述します |
+| メッセージングチャネル数 | v0.14.0 時点（v0.12.2 から変化なし）: 公式docsの設定ガイドページ **7**、公式 Interfaces の一覧 **10**、README **10**、`messaging.md` は **10** で一貫（`messaging.md` 1121行「all ten channels」）。出典間の総数は裁定しない（[01_features/11_interfaces.md](../01_features/11_interfaces.md)参照） |
 | インポート対応ソース数 | **6**（組み込み: Claude Code／Codex／Gemini／OpenClaw／Hermes／Amazon Quick（`amazon_quick`、v0.9.0 の `onboarding-import.md` には記載なし。`onboarding-import.md` 28-31行）。ほかにエディションが登録したソース。**本サイトは以前 MeshClaw と記載していましたが、v0.4.1 以降の仕様書は `gemini`**。[01_features/14_migration-import.md](../01_features/14_migration-import.md)参照） |
-| インポートカテゴリ数 | **8** |
+| インポートカテゴリ数 | **7**（v0.14.0。`denied_commands` が `CATEGORY_IDS` から外れた。`onboarding-import.md` 181-190行・204行。v0.12.2 は8。CHANGELOG に記述なし） |
 | Gatewayの既定ポート | **5476**（`KIROCREW_PORT`で変更可） |
-| 管理対象 MCP サーバ数 | ⚠ **出典間で食い違っています**（裁定しない）。`architecture/mcp.md` 211-216行（v0.12.2。本文）: **10**（v0.11.1 の 186-191行も10。常時4・gated 1・オプトイン5）。同 2304-2319行（目録表）・`architecture/agent-mcp-and-skill-reach.md` 58-66行・`guides/enterprise-mcp-governance.md` 106-110行: **11**（`kirocrew-secrets` を含む）。`modules/mcp-shareability.md` 44行: **9**（`kirocrew-mate`・`kirocrew-secrets` を挙げない）。`kirocrew-guide`・`kirocrew-mate` は v0.10.0 以降。v0.12.2 の目録表が名前を挙げるツール数は cron 9・computer 11・dashboard 38・work 5・crew-log 3・debug 5・panel 10・guide 12・mate 11・secrets 1（`mcp.md` 2304-2319行。v0.11.1 は dashboard 37、v0.9.0 は dashboard 31・panel 2）。権威ある一覧は `build_tool_list()`（`src/` 側。未解析）。v0.12.0 で Mate は Bot に改称されたが、サーバ名 `kirocrew-mate` は変わらない。[04_mcp-tools.md](04_mcp-tools.md)参照 |
+| 管理対象 MCP サーバ数 | **11**（v0.14.0）。`architecture/mcp.md` 324行（`agent._MANAGED_MCP_SERVERS` の「eleven servers」）・`architecture/agent-mcp-and-skill-reach.md` 62-66行・`guides/enterprise-mcp-governance.md` 106行が11で一致します。v0.12.2 までは `mcp.md` 本文が10、目録表などが11と食い違っていましたが、v0.14.0 で解消しました。ツール数は [04_mcp-tools.md](04_mcp-tools.md) を参照してください |
 | Artifact の上限 | slug 80文字／name 200文字／description 2,000文字／tags 16個（各64コードポイント）／本文 25 MiB／保持バージョン 50／自動登録ウィジェット 200（`artifacts.md` 1109-1124行） |
 | MCP App → チャットのメッセージ | 公式 apps ページ: 16,384文字・3秒に1通・1つのレンダリング済み App から20通まで。`mcp-apps.md` 119行: 総テキスト 16 KiB（単位が違うため両併記） |
 | App マニフェストの件数上限 | パネルタブ 8／ファイルメニュー行 10／セッションコントロール 2／`notifications.channels` 8（`manifest-reference.md` 394-396・473・583・898行） |
@@ -180,7 +180,7 @@
 
 | 項目 | 値 |
 |------|-----|
-| 既定状態 | **オフ**（`telemetry.enabled: false`） |
+| 既定状態 | v0.12.2 まで **オフ**（`telemetry.enabled: false`）。**v0.13.0 以降は既定オン**（`telemetry.enabled: true`。ローカル記録。保持30日・上限100 MB。エクスポートは明示的な opt-in。`metrics.md` 5-8行、公式 `configuration/` 120行・191-199行）。`telemetry.traces_enabled` は既定 `false` |
 | 送出先の既定 | **なし**（`telemetry.otlp_endpoint` は空。v0.12.x の仕様書にある `telemetry.otlp_endpoints` も既定 `[]`。ローカルJSONLシンクのみ） |
 | `telemetry.otlp_endpoints`（v0.12.x の仕様書） | リスト。読み込むのは最大 **16** エントリ（`MAX_ENTRIES`。`metrics.md` 611行）。CHANGELOG v0.12.0〜v0.12.2 に説明なし。公式 configuration ページと README は `telemetry.enabled` を「ローカルのみ」と記述しており、出典間の記述は異なる（[06_telemetry-and-privacy.md](../03_deployment/06_telemetry-and-privacy.md)参照） |
 | 送出に必要なもの | エンドポイント設定（`otlp_endpoint` または `otlp_endpoints` のエントリ）**と** OTLP エクスポータ用パッケージ（`opentelemetry-exporter-otlp-proto-http==1.44.0`）のインストールの**両方**（`pip install "kirocrew[otlp]"` はサポート対象のコマンドではない） |
@@ -191,6 +191,9 @@
 
 | 項目 | 出典A | 出典B |
 |------|-------|-------|
+| v0.14.0の日付 | CHANGELOG.md: 2026-11-24 | Release公開日: 2026-11-30 |
+| v0.13.1の日付 | CHANGELOG.md: 2026-11-21 | Release公開日: 2026-11-22 |
+| v0.13.0の日付 | CHANGELOG.md: 2026-11-16 | Release公開日: 2026-11-19 |
 | v0.12.2の日付 | CHANGELOG.md: 2026-11-11 | Release公開日: 2026-11-12 |
 | v0.12.1の日付 | CHANGELOG.md: 2026-11-09 | Release公開日: 2026-11-10 |
 | v0.12.0の日付 | CHANGELOG.md: 2026-11-05 | Release公開日: 2026-11-05（**一致**） |
@@ -220,8 +223,7 @@
 | 画面名 | CHANGELOG v0.9.0節・公式 agents ページ・公式 knowledge ページ: **Customize** | 公式 hooks ページほか capabilities ページ: **Agent Capabilities**（v0.12.2 の固定時点でも、公式ページ間で呼称が分かれている。CHANGELOG v0.12.0節 228行は「Capabilities」） |
 | 既定のエージェントハーネス（`agent.acp_backend` 未設定時） | 公式 agent-backends ページ（Page updated 2026-11-11）: **Kiro CLI** が既定 | `harness-parity.md` 90行・`config.md` 111行（v0.12.2。v0.11.1 では 89行・110行）・CHANGELOG v0.11.0節: 保存された選択がない新規インストールは **KAS**（Kiro CLI は保存値 `"kiro"` で明示的に選ぶ）。既存インストールの移行は確認できない（[15_agent-backends.md](../01_features/15_agent-backends.md)参照） |
 | SSH agent の転送（`SSH_AUTH_SOCK`） | 公式 security ページ（Page updated 2026-10-12）: 明示的な同意の後だけ（既定オフ） | `security.md` 1299行（v0.12.2。v0.11.1 では 930行）: `~/.ssh` が読めるティア（`off`・`standard`・`cc`）では同意なしで保持。`strict` と `~/.ssh` を隠すハーネスでは同意が必要（[09_security.md](../01_features/09_security.md)参照） |
-| 管理対象 MCP サーバ数 | `mcp.md` 211-216行（本文。v0.11.1 では 186-191行）: **10**。同 2304-2319行（目録表）・`agent-mcp-and-skill-reach.md` 58-66行・`enterprise-mcp-governance.md` 106-110行: **11**（`kirocrew-secrets` を含む） | `mcp-shareability.md` 44行: **9**（`kirocrew-mate`・`kirocrew-secrets` なし） |
-| エージェントハーネス数（v0.12.0〜） | 公式 agent-backends ページ（Page updated 2026-11-11）: **8種**（Kiro CLI・Claude Code・Kiro Agent・Codex・OpenCode・Pi・goose・DeepSeek Harness）。`agent-host-contract.md` 9行・`claude-code-provider.md` 7-9行も8種 | CHANGELOG v0.12.0節 216-217行: Strands と GitHub Copilot CLI が加わった。`harness-parity.md` 5-9行・41-42行: **10**（`agent-host-contract.md` の列の表も10列）（[15_agent-backends.md](../01_features/15_agent-backends.md)参照） |
+| エージェントハーネス数（v0.12.0〜） | 公式 agent-backends ページ（Page updated 2026-11-18）の表: **9行**（Kiro CLI・Claude Code・Kiro Agent・Codex・OpenCode・Pi・goose・MiMo Code・DeepSeek Harness。23-31行） | `harness-parity.md` 35行: **12**（Claude Code・KAS・Codex・OpenCode・MiMo Code・Pi・goose・DeepSeek Harness・GitHub Copilot CLI・Strands・Google Antigravity ほか。5-10行）。CHANGELOG 0.13.0節は MiMo Code を加えた（[15_agent-backends.md](../01_features/15_agent-backends.md)参照） |
 | Cron のタイムゾーンの既定（ジョブにも設定にもタイムゾーンがないとき） | 公式 cron ページ（Page updated 2026-11-11）: グローバル設定のタイムゾーン、それもなければ **UTC** | `learn-cron-dashboard.md` 817行・CHANGELOG v0.12.0節 287行: ホストのゾーン（`local`。検出できないときだけ UTC として読む）（[06_autonomy.md](../01_features/06_autonomy.md#タイムゾーンの既定)参照） |
 | `kirocrew file-delivery approve` | 公式 security ページ（Page updated 2026-10-12）198-203行: 手順を記述 | v0.12.2 の `security.md`・`cli.md`・`messaging.md`・`docs/feature-map/README.md`: 記述なし（v0.11.1 の4ファイルにはあり、v0.12.0 で `security.md`・`cli.md` から消えた）。CLI から削除されたかは未確認（`src/` の解析が必要）（[09_security.md](../01_features/09_security.md)参照） |
 | メッセージングチャネル数 | 公式設定ガイド: **7**・公式 Interfaces の一覧: **10** | README・`messaging.md`: **10**（出典間の総数は裁定しない。[11_interfaces.md](../01_features/11_interfaces.md)参照） |
@@ -229,11 +231,13 @@
 | 音声合成の既定プロバイダ | 公式 voice ページ 105行・129行: **`piper`** | `voice-streaming.md` 10・122行（v0.12.2）: 組み込みエンジンが既定で、ローカル `piper` は削除済み。`windows-install.md` 394行は Windows の既定を `system` と記述（CHANGELOG v0.12.0〜v0.12.2 に記載なし。公式 voice ページは Page updated 2026-10-20 のまま） |
 | Node.js の下限 | 公式 installation ページ: **22+** | `install.md` 40行・`cli.md` 1761行（v0.12.2。`MIN_NODE_VERSION`。v0.11.1 では 1425行）: **22.12.0** |
 
-> **解消した両併記**: 「埋め込み実装」（`knowledge.md` のOllama依存の旧記述）は **v0.6.0 で解消**、`session.pool_size` の既定値（0 vs 2）も v0.6.0 で `0` に一致しています。**v0.9.0 で次の3項目も解消しました**: ①「Subagent自動サイジング上限（`agent.subagent_auto_max`）」と「Subagent並行数の既定（`agent.max_subagents`）」は `config.md` が `subagent.md` と一致（0 と 32。v0.8.0 で変更）、②「Agent Backends の選択肢」は公式・CHANGELOG・仕様書が8種で一致、③「サンドボックスの値域」は `auto`／`strict`／`off` で一致。
+> **v0.14.0 で解消した食い違い**: 「管理対象 MCP サーバ数」は、`mcp.md` 324行・`agent-mcp-and-skill-reach.md`・`enterprise-mcp-governance.md` が11で一致しました。
+>
+> **解消した両併記**: 「埋め込み実装」（`knowledge.md` のOllama依存の旧記述）は **v0.6.0 で解消**、`session.pool_size` の既定値（0 vs 2）も v0.6.0 で `0` に一致しています。**v0.9.0 で次の3項目も解消しました**: ①「Subagent自動サイジング上限（`agent.subagent_auto_max`）」と「Subagent並行数の既定（`agent.max_subagents`）」は `config.md` が `subagent.md` と一致（0 と 32。v0.8.0 で変更）、②「Agent Backends の選択肢」は公式・CHANGELOG・仕様書が8種で一致（v0.12.0 以降は再び食い違っています。上の表）、③「サンドボックスの値域」は `auto`／`strict`／`off` で一致。
 
 ## 未確認事項
 
-- builtin App数（S12）: v0.11.1 の `src/` 実測で24件。v0.12.2 は `src/` を解析していないため未確認。追加4件の導入版と、v0.9.0・v0.10.0・v0.11.0 時点の件数も未実測
+- builtin App数（S12）: v0.14.0 の `src/` 実測で16件。`builtins/` に無い8件が無くなった版と経緯は、`src/` の他の部分を解析していないため確認していません。v0.9.0・v0.10.0・v0.11.0 時点の件数も未実測
 - 拒否コマンドルール件数: 公式ページ・仕様書の記述（v0.12.2 時点）に件数の記載がない
 - Autopilot の v0.12.2 での扱い、`orchestrator.max_plan_duration_seconds`・`orchestrator.stage_timeout_seconds`（出典の `autopilot.md` が v0.9.0 以降に存在しない。公式 configuration ページには `max_plan_duration_seconds` の行がある）
 - `session.watchdog_rss_max_mb` の既定が `0` から `4096` に変わった理由（CHANGELOG と Release 本文に説明がない。`config.md` 3391行のコメントは `4096` の根拠を記述しているが、版をまたぐ変更の理由は記述していない）

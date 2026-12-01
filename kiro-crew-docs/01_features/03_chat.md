@@ -12,6 +12,8 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.10.0・v0.11.0・v0.11.1での変更・Side Chat の読み取り専用ツールの対象・Dashboard の Preview 要否・Mate の呼称・`decisions.history_budget_chars` の既定・Autopilot の再確認）: <https://kiro.dev/docs/crew/chat/>・<https://kiro.dev/docs/crew/capabilities/agents/>・<https://kiro.dev/docs/crew/configuration/>（いずれも Page updated 2026-10-20）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{side,config,decisions,stt-streaming,themes,file-search,command-bar,history}.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**（v0.12.2 での再検証・Side Chat の読み取り専用バックエンド・Bot への改称・Tail-only Fork・Developer Mode の廃止）: <https://kiro.dev/docs/crew/chat/>（Page updated 2026-11-06）・<https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-12）・<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/chat/voice/>（Page updated 2026-10-20）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{side,history,session-summary,taskq,subagent,decisions,config}.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -21,6 +23,7 @@
 - [`/side`（サイドカンバセーション）](#sideサイドカンバセーション)
 - [`@` メンションによるファイル添付](#-メンションによるファイル添付)
 - [テーマ](#テーマ)
+- [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -39,17 +42,20 @@
 
 **v0.9.0 のリポジトリ**: `modules/autopilot.md` がありません（v0.7.2 と v0.8.0 のタグにはあります）。`modules/README.md` の索引行も消えています。v0.9.0 の仕様書は Autopilot を **「the retired chat Autopilot」** と呼ぶ記述を2か所に残しています（`taskq.md` 464行は `_stage_boundary_owner` の説明、`subagent.md` 3401-3402行は `stage_cancel` の tombstone の説明）。CHANGELOG の v0.8.0 節と v0.9.0 節に、Autopilot の変更・廃止を告知する項目はありません。
 
-**v0.11.1 のリポジトリ（再確認）**: `modules/autopilot.md` は v0.11.1 のタグにもありません。`taskq.md` 530行は `_stage_boundary_owner` を「written by the retired chat Autopilot」と、`subagent.md` 3923-3924行は `stage_cancel` の tombstone を「from the retired chat Autopilot」と記述しています（`fe6f5be`）。`decisions.md` 155行は、Decisions の注釈が動くセッションを `_session_auto_approves`（`_slot_is_trusted(slot) or state.is_yolo_active()`）で判定すると記述しています。CHANGELOG の v0.10.0〜v0.11.1 節にも Autopilot の変更・廃止を告知する項目はありません。公式 Sessions ページ（100-102行、Page updated 2026-10-20）は、今もセッション単位の Autopilot トグルを説明し、公式 Security ページ（Page updated 2026-10-12）は承認レベルの表に **Autopilot**（「All tools auto-approved for this session」）を載せています。
+**v0.11.1 のリポジトリ（再確認）**: `modules/autopilot.md` は v0.11.1 のタグにもありません。`taskq.md` 530行は `_stage_boundary_owner` を「written by the retired chat Autopilot」と、`subagent.md` 3923-3924行は `stage_cancel` の tombstone を「from the retired chat Autopilot」と記述しています（`fe6f5be`）。`decisions.md` 155行は、Decisions の注釈が動くセッションを `_session_auto_approves`（`_slot_is_trusted(slot) or state.is_yolo_active()`）で判定すると記述しています。CHANGELOG の v0.10.0〜v0.11.1 節にも Autopilot の変更・廃止を告知する項目はありません。公式 Sessions ページ（v0.11.1 の固定時点で 100-102行、Page updated 2026-10-20）は、セッション単位の Autopilot トグルを説明し、公式 Security ページ（Page updated 2026-10-12）は承認レベルの表に **Autopilot**（「All tools auto-approved for this session」）を載せています。
 
+**v0.12.2 のリポジトリ（再確認）**: `modules/autopilot.md` は v0.12.2 のタグにもありません。`taskq.md` 539行は `_stage_boundary_owner` を「written by the retired chat Autopilot」と、`subagent.md` 4458-4459行は `stage_cancel` の tombstone を「from the retired chat Autopilot」と記述しています。`decisions.md` 159行は、Decisions の注釈が動くセッションを `_session_auto_approves`（`_slot_is_trusted(slot) or state.is_yolo_active()`）で判定すると記述しています（`b659923`）。CHANGELOG の v0.12.0〜v0.12.2 の版節にも Autopilot の変更・廃止を告知する項目はありません。公式 Sessions ページ（108-110行、Page updated 2026-11-11）は、今もセッション単位の Autopilot トグルを説明しています。
+
+> ⚠️ **Proactive とは別物**です。
 > ⚠️ **Proactive とは別物**です。Proactiveは起動モード5分類の1つ（AutoNudge・goal-loopスキル）で、Autopilotとは異なる仕組みです。詳細は [06_autonomy.md](06_autonomy.md) を参照してください（本記述は v0.7.2 時点の確認で、v0.9.0 では再検証していません）。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 > - **公式ドキュメント（v0.9.0）**: セッション単位のツール自動承認のトグル（上記）
 > - **v0.7.2・v0.8.0 の `modules/autopilot.md`**: プラン承認とステージループを持つスロット単位のモード（上記）
-> - **v0.9.0・v0.11.1 の仕様書**: `modules/autopilot.md` がなく、2か所が「the retired chat Autopilot」と記述（v0.11.1 は `taskq.md` 530行・`subagent.md` 3923-3924行）
-> - **公式 Configuration ページ**（Page updated 2026-10-20）は `orchestrator.max_plan_duration_seconds`（既定 `7200`、「Whole-plan limit for unattended auto-run plans」。101行）を設定表に載せていますが、v0.9.0 と v0.11.1 の `config.md` にこのキーの記述はありません
+> - **v0.9.0・v0.11.1・v0.12.2 の仕様書**: `modules/autopilot.md` がなく、2か所が「the retired chat Autopilot」と記述（v0.11.1 は `taskq.md` 530行・`subagent.md` 3923-3924行、v0.12.2 は `taskq.md` 539行・`subagent.md` 4458-4459行）
+> - **公式 Configuration ページ**（Page updated 2026-10-20）は `orchestrator.max_plan_duration_seconds`（既定 `7200`、「Whole-plan limit for unattended auto-run plans」。101行）を設定表に載せていますが、v0.9.0・v0.11.1・v0.12.2 の `config.md` にこのキーの記述はありません（v0.12.2 の `docs/system-specs`・`docs/architecture` にもありません）
 >
-> プラン承認型の Autopilot が v0.9.0・v0.11.1 に存在するか、公式の「Autopilot トグル」と旧仕様書のモードが同じ機能を指すかは、一次情報から判断できません。`orchestrator.stage_timeout_seconds` も v0.9.0・v0.11.1 の仕様書・公式ドキュメントでは確認できません。
+> プラン承認型の Autopilot が v0.9.0・v0.11.1・v0.12.2 に存在するか、公式の「Autopilot トグル」と旧仕様書のモードが同じ機能を指すかは、一次情報から判断できません。`orchestrator.stage_timeout_seconds` も v0.9.0・v0.11.1・v0.12.2 の仕様書・公式ドキュメントでは確認できません。
 > 参考: v0.9.0 の `decisions.md` 155行（v0.11.1 も 155行）は、Decisions の注釈が動くセッションを「ツール呼び出しを自動承認するセッション（`_slot_is_trusted(slot)` または `state.is_yolo_active()`）」と記述しています。これが公式の「Autopilot トグル」と同じものかは、同ファイルに書かれていません。
 
 **出典**（v0.7.2・v0.8.0 の仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/v0.8.0/docs/system-specs/modules/autopilot.md>
@@ -62,7 +68,7 @@
 
 ## `/side`（サイドカンバセーション）
 
-親チャットのスロットに、一時的なQ&Aスレッドを追加する機能です（ユーザー向けの名称は **Side Chat**）。`/side` コマンド（v0.7.0 からは `/btw` も）またはActivityパネルの「Side Chat」タブから起動します。v0.7.0 で、Kiro CLI バックエンドでは読み取り専用ツールを承認なしで実行できるようになりました（「[v0.7.0での変更](#v070での変更)」参照）。v0.10.0 以降は、Kiro CLI 以外のバックエンドにも対象が広がっています（「[v0.11.1での変更](#v0111での変更)」の Side Chat 節。公式 Chat ページは Kiro CLI のバックエンドだけを記載しており、食い違いとして併記しています）。
+親チャットのスロットに、一時的なQ&Aスレッドを追加する機能です（ユーザー向けの名称は **Side Chat**）。`/side` コマンド（v0.7.0 からは `/btw` も）またはActivityパネルの「Side Chat」タブから起動します。v0.7.0 で、Kiro CLI バックエンドでは読み取り専用ツールを承認なしで実行できるようになりました（「[v0.7.0での変更](#v070での変更)」参照）。v0.10.0 以降は、Kiro CLI 以外のバックエンドにも対象が広がっています（「[v0.11.1での変更](#v0111での変更)」の Side Chat 節。公式 Chat ページは Kiro CLI のバックエンドだけを記載しており、食い違いとして併記しています。v0.12.2 では読み取り専用ツールを許可するバックエンドが6件に増えています。「[v0.12.0 以降の変更](#v0120-以降の変更)」参照）。
 
 **主な設計上の不変条件**:
 
@@ -96,6 +102,53 @@
 
 **テーマはKiroCrewのAppではなく、`useTheme`の上に構築された独立したサブシステムです。** `theme.json` は `"formatVersion": 1` を必須で宣言する必要があります。
 
+## v0.12.0 以降の変更
+
+v0.12.0〜v0.12.2 の CHANGELOG と v0.12.2 の仕様書・公式ページで確認できた、チャット体験の変更です（v0.11.2 は CHANGELOG に版節がありません）。
+
+### Side Chat: 読み取り専用ツールを許可するバックエンドが6件に
+
+v0.12.2 の `side.md` 626-627行は、`ACP_BACKENDS_SIDE_READONLY` を kiro-cli・KAS・claude・goose・deepseek・**strands** と記述しています（v0.11.1 までは strands を除く5件）。strands は Crew の gate モジュールがすべての Strands ツール呼び出しを承認要求に通し、読み取りとして扱うのは `side_read_only` セッションの許可された呼び出し（ハーネス自身の `read` 組み込みで、完全な envelope と絶対パスを持つもの。`fs_read` と名付けられる）だけです。シェルの読み取り専用コマンドを含むそれ以外の呼び出しは拒否されます（`side.md` 633行・671-681行）。CHANGELOG の v0.12.x の版節に、strands の Side Chat の項目は見つかりません（strands のハーネス追加は CHANGELOG.md v0.12.0節 216行）。
+
+| バックエンド | Side Chat のターンの読み取り専用の囲い方 | 出典（`side.md`） |
+|---|---|---|
+| strands | Crew の gate モジュールが、すべての呼び出しに承認要求を出させます。読み取りとして扱うのは `side_read_only` の `read` 組み込みだけです | 633行・671-681行 |
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 公式 `chat/`（Page updated 2026-11-06）の Side Chat の節は、v0.12.2 時点でも Kiro CLI のバックエンドだけを記述しています。`side.md` は上記の6件を記述し、CHANGELOG（v0.10.0・v0.11.0）は Claude Code・goose・KAS・DeepSeek を挙げています。
+
+また、`chat.side_closed` イベント（`{kind, slot, origin_client?, dropped?}`）が加わりました。Side Chat を閉じると、閉じる操作で捨てられたキューの項目（キュー id で指定。requeue された steer の id を含む）が `dropped` に入って全タブへ通知されます（`side.md` 193行・358行）。ソケットの再接続後は、側の状態を読み込み直します。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/side.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://kiro.dev/docs/crew/chat/>（Page updated 2026-11-06）
+
+### 呼称: Mate から Bot へ（v0.12.0）
+
+CHANGELOG.md v0.12.0節 198行（`b659923`）は、Mates が Bots に改称され、画面・プロンプト・言語のすべてで Bots と呼ばれると記載しています。Bots 行は常に表示され、プレビューのスイッチはありません。本ページでは v0.12.0 以降の説明を **Bot**（v0.12.0 で Mate から改称）と書きます。設定キー・識別子・API パスは元の綴りのままです。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（呼称）
+> - **CHANGELOG v0.12.0**: Bots が新しい名前です（194行・198行）
+> - **公式 `capabilities/agents/`**（Page updated 2026-11-11）: 本文は crewmate の語を使い、導入の手順は「In Kiro Crew 0.11, enable **Settings → Developer → Feature Previews → Mates**」（86行）です。公式 `bots/` は Bots と書く一方、導入の手順は **Crewmates** のプレビュー（46行）に言及しています
+> - **仕様書**（`b659923`）: `history.md` 3252行の設定キー `dashboard.crewmate_threads` のように、mate／crewmate の語を識別子に残しています
+
+Dynamic Dashboard は引き続き **Settings → Developer → Feature Previews → Dynamic Dashboard**（公式 `capabilities/agents/` 128-130行）です。上の「Dashboard」節の食い違い（公式ページと CHANGELOG v0.10.0 の「専用カードに移った」）は継続しています。
+
+### コンポーザとメッセージ
+
+- **Tail-only Fork**: 公式 `chat/message-controls/`（Page updated 2026-11-12）の「Fork」は、**Settings → Chat → Tail-only Fork** をオンにすると、返信の **More** メニューに **Fork with later messages only** と **Fork with earlier messages** が出ると記述しています。設定キーは `dashboard.tail_fork_enabled` です（`history.md` 1382行）。既定値は v0.12.2 の一次情報に記述がなく、未確認です
+- **Pin Summary in Side Panel**: 設定キーは `dashboard.side_panel_pin_summary` です（`session-summary.md` 390行）。オンのとき Summary が先頭に固定されます。既定値は未確認です
+- **Auto-compact threshold の Custom**: **Settings → Chat → Advanced → Auto-compact threshold** に、5〜90 の任意のパーセントを選ぶ **Custom** が加わりました（CHANGELOG.md v0.12.0節 233行）。`session.autocompact_pct` のクランプ 5.0〜90.0（[02_sessions.md](02_sessions.md)）と整合します
+- **redact された秘密情報の表示**: 返信から認証情報が redact で除かれたとき、所有者は返信上で **Show**・**Copy**・**Hide** できます。表示のたびに監査されます（同 281行）
+- **コピー・読み取り・添付**: コードブロックの **Wrap lines**、引用の **Copy quote**、画像の右クリックの **Copy image**、Settings → Chat → Transcript の **Copy on select**（オプトイン）、iPhone の HEIC 写真の添付（JPEG に変換）、ファイルビューアで画像の上に描いた枠へのコメント、**Jump to the bottom when you send**（オフにできる）が加わりました（同 239-241行）
+- **キー・スラッシュ・読みやすさ**: Tab で最初の follow-up の選択肢をメッセージボックスへ入れる、`/workflow ` で保存済みワークフローのメニューを開く、Up キーで transcript に届かなかったプロンプトを呼び戻す、ドックのターミナルで検索と全画面表示ができます。返信の段落・リスト・節の間隔が広がり、表のヘッダーの灰色の塗りがなくなりました（同 244-245行）
+- **`@` ピッカー**: プロジェクトの specs と steering のフォルダのファイルも `@` ピッカーで探せます（CHANGELOG.md v0.12.1節 181-182行）。チャットを切り替えたあとに、前のプロジェクトのファイルが出なくなる修正も v0.12.0 に記載があります（同 v0.12.0節 326行）
+- **サイドパネルの Browser タブ**: 公式 `chat/` は、サイドパネルの **Browser** タブで、エージェントのライブのブラウザを見たり引き継いだりできると記述しています（詳細は [13_computer-and-browser.md](13_computer-and-browser.md)）
+
+出典: CHANGELOG.md v0.12.0節 198行・233行・239-245行・281行・326行、v0.12.1節 181-182行（`b659923`）。
+**出典**: <https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-12）、<https://kiro.dev/docs/crew/chat/>（Page updated 2026-11-06）
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/history.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session-summary.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
 ## v0.11.1での変更
 
 v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認できた、チャット体験の追加・変更です。内容が v0.10.0 または v0.11.0 に由来するものは、その版を明記します。v0.11.1 の CHANGELOG（5-54行）でチャットに関わる項目は次のとおりです。
@@ -109,7 +162,7 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 ### コンポーザとメッセージ（v0.11.0）
 
 - **Escape で停止・ターン中のモデル切替**: コンポーザで **Escape** を押すと、実行中のターンが止まります。返信の最中に選んだモデルは、失敗せずターンの境界で有効になります。**Optimize prompt** はターンの実行中も動き、取り消せます（CHANGELOG.md v0.11.0節 92-94行）
-- **フォーク**: Tail-only Fork が on のとき、メッセージのメニューに **Fork with later messages only** と **Fork with earlier messages** が出ます（同 95-96行）。Tail-only Fork はサーバー側で `dashboard.tail_fork_enabled` により制御され、ゲートがオフのとき通常のエントリは履歴つきでフォークします（`history.md` 1308-1320行）。設定画面での場所と既定値は、一次情報で確認できません
+- **フォーク**: Tail-only Fork が on のとき、メッセージのメニューに **Fork with later messages only** と **Fork with earlier messages** が出ます（同 95-96行）。Tail-only Fork はサーバー側で `dashboard.tail_fork_enabled` により制御され、ゲートがオフのとき通常のエントリは履歴つきでフォークします（`history.md` 1308-1320行）。設定画面の場所は v0.12.2 の公式 `chat/message-controls/` が記述しています（「[v0.12.0 以降の変更](#v0120-以降の変更)」）。既定値は一次情報で確認できません
 - **小さな改善**: メッセージの右クリックメニューに **Open link in new tab** が加わりました。コンポーザでは Tab／Shift+Tab がリストの行をインデント／アウトデントします（同 97-98行）
 - v0.9.0 で加わった Cmd+Up／Ctrl+Up による直前のメッセージの編集は、このページの「[v0.9.0での変更](#v090での変更)」にあります
 
@@ -118,12 +171,14 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - **v0.10.0**（CHANGELOG.md v0.10.0節 273-282行）: 返信の右クリックメニューの **Copy as rich text**（Outlook や Word に見出し・リスト・表を保ったまま貼れます）。Alt+↑／Alt+↓ で、開いているチャットのプロンプトの間を移動します。エージェントが挙げたファイルは、返信の下に **Open file** チップで出ます。実行中のターンは直近5件の作業行だけを表示します。**Settings → Chat → Transcript → Tool calls start expanded** はツールの行を開いた状態にします。セッションメニューの **Export as readable Markdown** は、人が読めるトランスクリプトを保存します
 - **v0.10.0**: エージェントの質問カードは、利用者の回答を待ってエージェントに返します。利用者名義のメッセージとしては送られません（同 268-269行）
 - **v0.11.0**（同 99-102行）: エージェントが lesson を保存したときの行が出て、**Review lessons** にリンクします。画像の読み取りは、見た内容のサムネイルを表示します。同じファイルへの連続した編集は1行にまとまります。会話の途中のセッションリセットはすべて印が付きます。圧縮で途切れた返信は続きを出します
-- **v0.11.0**（同 103-109行）: **Settings → Chat → Side panel** に **Keep Side Panel Open** と **Pin Summary in Side Panel** が加わりました。サイドパネルの Git タブは、チャットが作業しているすべてのリポジトリを一覧します。ファイルツリーが切り捨てたフォルダは、専用のフォルダタブで開きます。artifact のコードブロックは、行に固定したコメントを受け付けます。**Pin Summary in Side Panel** の既定と設定キーは、一次情報で確認できません
+- **v0.11.0**（同 103-109行）: **Settings → Chat → Side panel** に **Keep Side Panel Open** と **Pin Summary in Side Panel** が加わりました。サイドパネルの Git タブは、チャットが作業しているすべてのリポジトリを一覧します。ファイルツリーが切り捨てたフォルダは、専用のフォルダタブで開きます。artifact のコードブロックは、行に固定したコメントを受け付けます。**Pin Summary in Side Panel** の設定キーは v0.12.2 の仕様書が記述しています（「[v0.12.0 以降の変更](#v0120-以降の変更)」）。既定値は一次情報で確認できません
 
 ### Side Chat
 
+> v0.12.2 では `ACP_BACKENDS_SIDE_READONLY` が strands を加えた6件です（「[v0.12.0 以降の変更](#v0120-以降の変更)」）。以下は v0.11.1 の記述です。
+
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
-> - **公式 Chat ページ**（Page updated 2026-10-20）: 親セッションが Kiro CLI のバックエンドを使うとき、Side Chat はファイルの読み取り・検索・fetch・読み取り専用のシェルコマンドを承認なしで実行できると記載しています（79行）
+> - **公式 Chat ページ**（v0.11.1 の固定時点では Page updated 2026-10-20）: 親セッションが Kiro CLI のバックエンドを使うとき、Side Chat はファイルの読み取り・検索・fetch・読み取り専用のシェルコマンドを承認なしで実行できると記載しています（79行）
 > - **CHANGELOG と仕様書**（`fe6f5be`）: v0.10.0 は Claude Code・goose・KAS で Side Chat が読み取り専用ツールを実行できると記載し（CHANGELOG.md v0.10.0節 302行）、v0.11.0 は DeepSeek ハーネスでの読み取り専用ツールと、Kiro の side chat が認証情報のパスを拒否することを記載しています（同 v0.11.0節 163-165行）。仕様書 `side.md` は、読み取り専用ツールを許可するバックエンドの集合 `ACP_BACKENDS_SIDE_READONLY` を kiro-cli・KAS・claude・goose・deepseek と記述しています（530-537行）。v0.7.2 の `side.md` 322-324行にあった「kiro-cli only」の記述は、v0.11.1 の `side.md` に存在しません
 
 バックエンドごとの囲い方は、仕様書の記述では次のとおりです。
@@ -146,6 +201,8 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 
 ### Dashboard（v0.10.0 で Preview から外れた）
 
+> 公式 `capabilities/agents/`（Page updated 2026-11-11）は、v0.12.2 時点でも導入の手順を **Settings → Developer → Feature Previews → Dynamic Dashboard**、出荷されるページを12種類（128-130行）と記述しています。`config.md` 159行・3102行の `dashboard.dynamic_dashboard_cards`（既定 false）の記述も同じです。以下の食い違いは継続しています。
+
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 > - **公式 Agents ページ**（Page updated 2026-10-20）: **Settings → Developer → Feature Previews → Dynamic Dashboard** を有効にすると Mate（公式ページでは crewmate）の Dashboard タブにページが入ると記載し、出荷されるページは12種類で、Mate は出荷済みのページからだけ選べ、自分でページを書くことはできないと記載しています（128-138行）
 > - **CHANGELOG v0.10.0**（`fe6f5be`）: Dashboard タブは Feature Preview を必要としなくなり、メインセッションのサイドパネルにも専用の dashboard が出ます。**Automatic cards for all sessions** は Settings → Developer の専用カードに移り、既定はオフのままです（249-252行）。Mate は `dashboard` スキルで自分のページを作り、利用者は Dashboard タブで採用か破棄を選びます（253-255行）。v0.11.0 は、Mate が自分の Dashboard ページを作って装飾し、適用すると公開され、元に戻す呼び出しが1つあると記載しています（79-82行）
@@ -153,14 +210,16 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 
 - 公式ページの「12種類」が v0.11.1 でも成り立つかは、一次情報から確認できません（v0.10.0 の CHANGELOG 256-259行は、利用者が `~/.kiro/crew/panel-templates/` に置いたページが出荷済みのページと並ぶこと、組み込みページが UI の言語に従うことを記載しています）
 - **feature-map のみ**: `docs/feature-map/README.md` 336行は、Dashboard ビューが root セッションにも出ること、+ メニューの項目・永続化された Dashboard タブ・All Dashboards のメニュー項目がすべての利用者に出ることを記述しています。CHANGELOG・Release 本文に説明がなく、一次情報の順位表にない資料です
-- 呼称は、v0.11.0 から UI と CHANGELOG が **Mate** です（次の「Mate の呼称」）
+- 呼称は、v0.11.0 から UI と CHANGELOG が **Mate** でした（次の「Mate の呼称」。v0.12.0 で Bot に改称）
 
 **出典**（CHANGELOG）: CHANGELOG.md v0.10.0節 249-259行・v0.11.0節 79-82行（`fe6f5be`）
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20）
 
-### Mate の呼称
+### Mate の呼称（v0.11.0。v0.12.0 で Bot に改称）
+
+> v0.12.0 で Mate は Bot に改称されました（CHANGELOG.md v0.12.0節 198行。「[v0.12.0 以降の変更](#v0120-以降の変更)」）。以下は v0.11.1 時点の記述で、当時の呼称に合わせて Mate と書いています。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 > - **CHANGELOG v0.11.0**（59行・74-75行、`fe6f5be`）: 「crewmate」は見える場所すべてで「Mate」と表示されます。Mates ページ・roster・ダイアログ・設定の行・チャットのヘッダーが Mate と表示します
@@ -199,7 +258,7 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - `@` メンションの最小文字数と既定件数は、v0.11.1 の `file-search.md` 26行・30行・55行も数値を記載していません
 - Response Verbosity の既定 `answer_only`（`ultra` は廃止）: `config.md` 3120行。`subagent:` セッションは [RESPONSE PREFERENCES] を受け取りません: 4046行。`dashboard.default_memory_mode` の既定 `persistent`: 3119行。`stt.transcribe_vocabulary`: 3078行
 - Decisions (Jev) の Auto の扱い（食い違い）: `decisions.md` 232行・238行と公式 Configuration ページの記述は v0.9.0 から変わっていません。`orchestrator.max_plan_duration_seconds` は公式 Configuration ページ 101行にあり、`config.md` に記述はありません
-- 公式 Chat・Message controls・Voice・Configuration の各ページ（いずれも Page updated 2026-10-20）は v0.9.0 時点から変化なし
+- 公式 Chat・Message controls・Voice・Configuration の各ページ（v0.11.1 の固定時点ではいずれも Page updated 2026-10-20）は v0.9.0 時点から変化なしでした。v0.12.2 時点では、Voice は Page updated 2026-10-20 のまま変化がなく、Chat（2026-11-06）・Message controls（2026-11-12）・Configuration（2026-11-11）は更新されています。現行本文は、Autopilot・Side Chat・コンポーザ・メッセージ操作・Response Verbosity・Compaction Time Limit・Decisions の既定の記述と一致しています
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/side.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/file-search.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/decisions.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
@@ -360,16 +419,15 @@ v0.8.0 の CHANGELOG と、v0.9.0 時点の公式ページで確認できた、�
 
 ## 未確認事項
 
-- `@` メンションの最小文字数と `GET /api/file-search` の既定件数（v0.9.0・v0.11.1 の `file-search.md` 26行・30行・55行も数値を記載していないため。上記「`@` メンションによるファイル添付」節を参照）
-- プラン承認型の Autopilot が v0.9.0・v0.11.1 に存在するか、公式の「Autopilot トグル」と旧仕様書のモードが同じ機能を指すか（上記「Autopilot」節の食い違い）。`orchestrator.max_plan_duration_seconds` が v0.9.0・v0.11.1 で有効なキーかどうか
+- `@` メンションの最小文字数と `GET /api/file-search` の既定件数（v0.9.0・v0.11.1 の `file-search.md` 26行・30行・55行、v0.12.2 の 44行・87行も数値を記載していないため。上記「`@` メンションによるファイル添付」節を参照）
+- プラン承認型の Autopilot が v0.9.0・v0.11.1・v0.12.2 に存在するか、公式の「Autopilot トグル」と旧仕様書のモードが同じ機能を指すか（上記「Autopilot」節の食い違い）。`orchestrator.max_plan_duration_seconds` が v0.9.0・v0.11.1・v0.12.2 で有効なキーかどうか
 - `session.compact_wait_secs` のデータクラス既定値（公式 Configuration ページの記述のみ。v0.11.1 の `config.md` にも定義行がありません。上記「v0.9.0での変更」を参照）
-- `decisions.history_budget_chars` のデータクラス既定値（公式 Configuration ページは `0`、仕様書 `config.md` の既定値変更表は 0 → 2000。「[v0.11.1での変更](#v0111での変更)」の食い違い）
-- Dynamic Dashboard が出荷するページの数（公式 Agents ページは12種類。v0.10.0 以降の変更で増減したかは一次情報から確認できません）。プロフィールカード（Permission・Model・Reasoning effort・Schedules・Sessions）の内容が v0.11.1 でも同じかどうか
-- v0.11.0 のコンポーザ・サイドパネルの設定のうち、Tail-only Fork の既定値と、**Pin Summary in Side Panel** の既定値・設定キー（CHANGELOG・仕様書・公式ページのいずれにも見つかりません）
-- Settings → Developer → Feature Previews のカード名が v0.11.0 以降に「Mates」へ変わったかどうか（v0.10.0 の CHANGELOG 236行は「Crewmates」。v0.11.0 の CHANGELOG はカード名に触れていません）
-- 「自分自身に応答する会話は1時間に90ターンで一時停止する」（v0.8.0 の CHANGELOG 604-605行。v0.11.1 のファイルでは 1005-1006行）の設定キー・既定値・対象チャネル。v0.11.1 の仕様書に記述が見つかりません
+- `decisions.history_budget_chars` のデータクラス既定値（公式 Configuration ページ（Page updated 2026-11-11）は `0`、仕様書 `config.md` の既定値変更表は 0 → 2000（v0.12.2 では 743行）。「[v0.11.1での変更](#v0111での変更)」の食い違い）
+- Dynamic Dashboard が出荷するページの数（公式 Agents ページは v0.12.2 時点でも12種類。仕様書側で件数を数えられる記述は見つからず、`src/` を解析していないため確認していません）。プロフィールカード（Permission・Model・Reasoning effort・Schedules・Sessions）の内容が v0.12.2 でも同じかどうか（公式ページの旧本文がなく、判定できません）
+- Tail-only Fork（`dashboard.tail_fork_enabled`）と **Pin Summary in Side Panel**（`dashboard.side_panel_pin_summary`）の既定値（v0.12.2 の仕様書・公式ページ・feature-map のいずれにも既定値の記述が見つかりません。設定画面の場所とキーは判明しました）
+- 「自分自身に応答する会話は1時間に90ターンで一時停止する」（v0.8.0 の CHANGELOG 604-605行。v0.11.1 のファイルでは 1005-1006行）の設定キー・既定値・対象チャネル。v0.12.2 の仕様書にも記述が見つかりません（CHANGELOG.md v0.8.0節 1346-1347行〈v0.12.2 のファイルの行番号〉にだけ記述があります）
 
-> **解消済み（Decisions (Jev) と Developer Mode）**: 以前は「Decisions (Jev) の有効化に Developer Mode が必要か」を未確認としていました。公式 Configuration ページと CHANGELOG v0.8.0 節は Feature Previews の手順だけを記載し、v0.9.0 の `learn-cron-dashboard.md` 4265行（`99e6253`。v0.11.1 では 5025行、`fe6f5be`）が Feature Previews の節は Developer Mode の背後にないと記述しています。
+> **解消済み（Decisions (Jev) と Developer Mode）**: 以前は「Decisions (Jev) の有効化に Developer Mode が必要か」を未確認としていました。公式 Configuration ページと CHANGELOG v0.8.0 節は Feature Previews の手順だけを記載し、v0.9.0 の `learn-cron-dashboard.md` 4265行（`99e6253`。v0.11.1 では 5025行、`fe6f5be`）が Feature Previews の節は Developer Mode の背後にないと記述していました。v0.12.0 で Developer Mode 自体が廃止され、Settings → Developer は Feature Previews などを常に表示し、Feature Previews のスイッチはゲートウェイに保存されます（CHANGELOG.md v0.12.0節 232行、`b659923`）。
 
 ## 関連リンク
 

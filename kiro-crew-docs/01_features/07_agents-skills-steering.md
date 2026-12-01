@@ -3,15 +3,18 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: <https://kiro.dev/docs/crew/capabilities/>（agents/agent-templates/skills/steering/hooks/prompts配下）
-- agents: Page updated 2026-10-20
+- agents: Page updated 2026-11-11
 - agent-templates: Page updated 2026-10-12
 - steering: Page updated 2026-10-12
-- hooks: Page updated 2026-10-12
+- hooks: Page updated 2026-11-11
 - skills: Page updated 2026-09-25
 - prompts: Page updated 2026-09-12
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（同上）: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/agent-host-contract.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.7.0での変更）: <https://kiro.dev/docs/crew/capabilities/skills/>（Page updated 2026-09-25）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/capabilities/agent-templates/>（Page updated 2026-10-12）
@@ -27,6 +30,7 @@
 - [`skill://` によるIDE/CLIとの往復](#skill-によるidecliとの往復)
 - [Hooks](#hooks)
 - [Steering](#steering)
+- [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -37,24 +41,25 @@
 
 ## 画面名: Customize（旧 Agent Capabilities）
 
-v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載しています（CHANGELOG v0.9.0節 150-152行）。公式 agents ページ（Page updated 2026-10-20）は導線を「Customize → Agents」と記載しています。一方、公式 agent-templates・skills・steering・hooks の各ページ（Page updated 2026-09-25〜2026-10-12）は「Agent Capabilities →」のままです。
+v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載しています（CHANGELOG v0.9.0節 150-152行）。公式 agents ページ（Page updated 2026-11-11）は導線を「Customize → Agents」と記載しています。公式 Knowledge ページ（Page updated 2026-11-09）も「Customize -> Knowledge」です。一方、公式 agent-templates・skills・steering・prompts の各ページ（Page updated 2026-09-12〜2026-10-12）と公式 hooks ページ（Page updated 2026-11-11）は「Agent Capabilities →」のままです。v0.12.0 の CHANGELOG は Bedrock Knowledge Base の導線を「Capabilities > Knowledge > Sources」と書いています（CHANGELOG v0.12.0節 228行）。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - CHANGELOG v0.9.0節と公式 agents ページ（Page updated 2026-10-20）: 画面名は **Customize**
-> - 公式 agent-templates（2026-10-12）・steering（2026-10-12）・hooks（2026-10-12）・skills（2026-09-25）ページ: 画面名は **Agent Capabilities**
+> - CHANGELOG v0.9.0節、公式 agents ページ（Page updated 2026-11-11）、公式 Knowledge ページ（Page updated 2026-11-09）: 画面名は **Customize**
+> - 公式 agent-templates（2026-10-12）・steering（2026-10-12）・hooks（2026-11-11）・skills（2026-09-25）・prompts（2026-09-12）ページ: 画面名は **Agent Capabilities**
+> - CHANGELOG v0.12.0節 228行: **Capabilities**（「Capabilities > Knowledge > Sources」）
 >
 > v0.9.0 の仕様書 `steering-viewer.md` 3行は「The Steering tab under Customize」と記載しています。
 
 本ページでは、導線を「Customize（旧 Agent Capabilities）→ …」の形で示します。
 
 **出典**: CHANGELOG.md v0.9.0節 150-152行（`99e6253`）
-**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-10-12）
-（仕様書: `steering-viewer.md` 3行。参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+（仕様書: `steering-viewer.md` 3行。v0.12.2 の 3行も「The Steering tab under Customize」。参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
 ## エージェント設定
 
-エージェント設定は `~/.kiro/agents/` に置かれるファイル（`*.json`。v0.7.0 からは YAML frontmatter 付きの Markdown ファイル単体も可。「[v0.7.0での変更](#v070での変更)」参照）で、kiro-cliに「どう振る舞うか」（システムプロンプト・有効なツール・MCPサーバ）を指示します。詳細は [01_architecture.md](01_architecture.md) を参照してください。v0.11.0 以降の Mate（v0.10.0 以前・公式ページでは crewmate）は、`~/.kiro/mates/agents/` に自分のエージェントファイルを持ちます（「[v0.11.1での変更](#v0111での変更)」参照）。
+エージェント設定は `~/.kiro/agents/` に置かれるファイル（`*.json`。v0.7.0 からは YAML frontmatter 付きの Markdown ファイル単体も可。「[v0.7.0での変更](#v070での変更)」参照）で、kiro-cliに「どう振る舞うか」（システムプロンプト・有効なツール・MCPサーバ）を指示します。詳細は [01_architecture.md](01_architecture.md) を参照してください。v0.11.0 以降の Mate（v0.12.0 で Bot に改称。v0.10.0 以前・公式 agents ページでは crewmate）は、`~/.kiro/mates/agents/` に自分のエージェントファイルを持ちます（「[v0.11.1での変更](#v0111での変更)」「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照）。
 
 ## エージェントの切り替え
 
@@ -98,13 +103,13 @@ v0.6.0 の仕様書では、`skills.lazy_load` は「OFFなら全件をランク
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - `config.md` 4267-4275行（v0.9.0 では 3813-3821行）: 既定（`lazy_load=true`）のエントリは使用頻度順のインデックスで、最大8件の名前を並べる短いエントリは `lazy_load=false` のとき。`memory-skills-hooks.md` 4261-4265行（v0.9.0 では 3912-3916行）も、既定を「the usage-ranked index with a family hint」、false を「a shorter search pointer」と記載
-> - `memory-skills-hooks.md` 6611-6614行（v0.9.0 では 6197-6200行）: 「The default discovery entry lists up to eight names and short purposes」と記載し、既定のエントリが最大8件の名前を並べるとしている
+> - `config.md` 4728-4734行（v0.11.1 では 4267-4275行、v0.9.0 では 3813-3821行）: 既定（`lazy_load=true`）のエントリは使用頻度順のインデックスで、最大8件の名前を並べる短いエントリは `lazy_load=false` のとき。`memory-skills-hooks.md` 4685-4689行（v0.11.1 では 4261-4265行、v0.9.0 では 3912-3916行）も、既定を「the usage-ranked index with a family hint」、false を「a shorter search pointer」と記載
+> - `memory-skills-hooks.md` 7226-7229行（v0.11.1 では 6611-6614行、v0.9.0 では 6197-6200行）: 「The default discovery entry lists up to eight names and short purposes」と記載し、既定のエントリが最大8件の名前を並べるとしている
 >
-> この食い違いは v0.7.2 の仕様書にも同じ形でありました（v0.7.2 では `memory-skills-hooks.md` 4637-4638行）。v0.9.0・v0.11.1 でも継続しています。
+> この食い違いは v0.7.2 の仕様書にも同じ形でありました（v0.7.2 では `memory-skills-hooks.md` 4637-4638行）。v0.9.0・v0.11.1・v0.12.2 でも継続しています（文言は v0.11.1 と同じです）。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
-> （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+> （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ### 用途の区別
 
@@ -116,29 +121,29 @@ v0.6.0 の仕様書では、`skills.lazy_load` は「OFFなら全件をランク
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> エージェントが独自の `skill://` マッピングを持つときのスキル本文の扱いについて、v0.11.1 の仕様書2ファイルの記述が異なります。
+> エージェントが独自の `skill://` マッピングを持つときのスキル本文の扱いについて、v0.12.2 の仕様書2ファイルの記述が異なります。
 >
-> - `memory-skills-hooks.md` 4276-4277行（v0.9.0 では 3927-3928行）: 「A `skill://` mapping restricts availability, not eager body delivery」（マッピングは利用できる範囲を絞るもので、本文を先に配るものではない）
-> - `config.md` 4274-4275行（v0.9.0 では 3820-3821行）: 「An agent with its own `skill://` mapping gets neither -- those skills arrive as complete instructions」（どちらのエントリも受け取らず、スキルは完全な指示として届く）
+> - `memory-skills-hooks.md` 4700-4701行（v0.11.1 では 4276-4277行、v0.9.0 では 3927-3928行）: 「A `skill://` mapping restricts availability, not eager body delivery」（マッピングは利用できる範囲を絞るもので、本文を先に配るものではない）
+> - `config.md` 4735-4736行（v0.11.1 では 4274-4275行、v0.9.0 では 3820-3821行）: 「An agent with its own `skill://` mapping gets neither -- those skills arrive as complete instructions」（どちらのエントリも受け取らず、スキルは完全な指示として届く）
 >
-> この食い違いは v0.7.2 の仕様書にも同じ形でありました（v0.7.2 では `memory-skills-hooks.md` 3189-3190行、`config.md` 2730-2731行）。v0.9.0・v0.11.1 でも継続しています。
+> この食い違いは v0.7.2 の仕様書にも同じ形でありました（v0.7.2 では `memory-skills-hooks.md` 3189-3190行、`config.md` 2730-2731行）。v0.9.0・v0.11.1・v0.12.2 でも継続しています（文言は v0.11.1 と同じです）。KAS の `skill://` の範囲に関する v0.12.0 以降の記述（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照）は、この食い違いを解消も追加もしません。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
-> （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+> （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ## Hooks
 
 Kiro Crew には、本ページの出典上、2種類のフック設定が登場します。両者の関係（どちらが他方を置き換えるか等）は一次情報で確認できません。
 
-- **`config.json` の `hooks` 節**: `hooks.py` がconfig駆動のフック機構を提供します（`auto_approve_tools`・`auto_deny_tools`・`confirm_tools`・`auto_replies`・`transforms`・`context_rules`。PreToolUseゲート等）。deny が approve に優先します（`memory-skills-hooks.md` 5790-5797行。v0.9.0 では 5400-5406行）。`confirm_tools` は v0.11.1 の仕様書にあり、v0.9.0 の仕様書にはありません（「[v0.11.1での変更](#v0111での変更)」参照）。詳細はセキュリティ節（[09_security.md](09_security.md)）で扱います
-- **Hooks ページで管理するフック**（下記）: 公式 hooks ページ（Page updated 2026-10-12）が記載する、トリガー・マッチャー・アクションを持つフックです
+- **`config.json` の `hooks` 節**: `hooks.py` がconfig駆動のフック機構を提供します（`auto_approve_tools`・`auto_deny_tools`・`confirm_tools`・`auto_replies`・`transforms`・`context_rules`。PreToolUseゲート等）。deny が approve に優先します（`memory-skills-hooks.md` 6304-6311行。v0.11.1 では 5790-5797行、v0.9.0 では 5400-5406行）。v0.12.0 以降は `hooks.batch_write_guard` も加わりました（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照）。`confirm_tools` は v0.11.1 の仕様書にあり、v0.9.0 の仕様書にはありません（「[v0.11.1での変更](#v0111での変更)」参照）。詳細はセキュリティ節（[09_security.md](09_security.md)）で扱います
+- **Hooks ページで管理するフック**（下記）: 公式 hooks ページ（Page updated 2026-11-11）が記載する、トリガー・マッチャー・アクションを持つフックです
 
-公式 hooks ページは Page updated 2026-10-12 で全面的に書き換えられています（v0.7.2 時点の公式ページは `~/.kiro/crew/hooks/`（または `.kiro/hooks/`）の JSON ファイルと `SessionStart`・`PostFileSave` などのイベント名を記載していました。v0.9.0 の取得時点のページと v0.9.0 の仕様書は、保存先を `~/.kiro/crew/hooks.json` と記載しており、一致しています）。
+公式 hooks ページは Page updated 2026-10-12 の版で全面的に書き換えられ、Page updated 2026-11-11 の版は Kiro Crew 0.12.0 以降の2つの節（KAS のターンでの `~/.kiro/hooks` のスクリプト、メッセージングチャネルのターン）を記載しています。Page updated 2026-10-12 の版の本文は取得済みの一次情報になく、差分は確認していません（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照。v0.7.2 時点の公式ページは `~/.kiro/crew/hooks/`（または `.kiro/hooks/`）の JSON ファイルと `SessionStart`・`PostFileSave` などのイベント名を記載していました。v0.9.0 の取得時点のページと v0.9.0 の仕様書は、保存先を `~/.kiro/crew/hooks.json` と記載しており、一致しています）。
 
 ### 管理と構造
 
 - **ダッシュボード**: Customize（旧 Agent Capabilities）→ Hooks で、フックの表示・作成・編集・削除ができます。各フックはトリガー・アクション・任意のマッチャーを示します
-- **保存先**: `~/.kiro/crew/hooks.json`。プロバイダ所有のフックはダッシュボードで読み取り専用で、プロバイダの設定に残ります（公式 hooks ページ。仕様書 `memory-skills-hooks.md` 5551行も `hooks.json` と記載）
+- **保存先**: `~/.kiro/crew/hooks.json`。プロバイダ所有のフックはダッシュボードで読み取り専用で、プロバイダの設定に残ります（公式 hooks ページ。仕様書 `memory-skills-hooks.md` 6467行も `hooks.json` と記載。v0.11.1 では 5551行）
 - **構造**: **トリガー**（いつ実行するか）、**マッチャー**（任意。どのイベントで実行するかを絞る）、**アクション**（シェルコマンド1つ、または選んだ Skills をコンテキストに読み込む）の3つです
 
 ### 自動で発火する5つのイベント
@@ -166,13 +171,13 @@ Hooks の編集画面は、Kiro Agent（KAS バックエンド）由来の6つ�
 | `FileDeleted` | Kiro Agent がファイルを削除した後 | `never fires` |
 | `UserTriggered` | フックを手動で実行したとき | `never fires` |
 
-仕様書も、`ALLOWED_HOOK_EVENTS` は11件（自動で発火する5件と、`hooks.HOOK_EVENTS_KAS_ONLY` の6件）で、後者の6件は「registrable but fired by nothing」（登録できるがどこからも発火されない）と記載しています（`memory-skills-hooks.md` 5643-5645行。この記述は別イベント `SessionLaneChanged` の節の中にあり、その節自体は未実装の仕様を扱うと断っていますが、3つのイベント集合の現状は同じ箇所に書かれています）。CHANGELOG v0.8.0節 411-413行は、イベントピッカーが11個の Kiro Agent トリガーのフックを書けるようにし、Test でいつでも実行できると記載しています（公式 hooks ページの「自動5件＋テスト専用6件」と合わせると11件です）。公式ページの「None fires automatically in Crew 0.8」は版が「0.8」のまま、Page updated 2026-10-12 のページに残っています。v0.9.0 の仕様書にも矛盾する記述はありません。
+仕様書も、`ALLOWED_HOOK_EVENTS` は11件（自動で発火する5件と、`hooks.HOOK_EVENTS_KAS_ONLY` の6件）で、後者の6件は「registrable but fired by nothing」（登録できるがどこからも発火されない）と記載しています（`memory-skills-hooks.md` 6643-6644行。v0.11.1 では 5643-5645行。この記述は別イベント `SessionLaneChanged` の節の中にあり、その節自体は未実装の仕様を扱うと断っていますが、3つのイベント集合の現状は同じ箇所に書かれています）。CHANGELOG v0.8.0節 411-413行は、イベントピッカーが11個の Kiro Agent トリガーのフックを書けるようにし、Test でいつでも実行できると記載しています（公式 hooks ページの「自動5件＋テスト専用6件」と合わせると11件です）。公式ページの「None fires automatically in Crew 0.8」は版が「0.8」のまま、Page updated 2026-11-11 のページにも残っています（`capabilities__hooks.md` 58行）。v0.9.0・v0.12.2 の仕様書にも矛盾する記述は見つかりません。
 
 ### アクション
 
-**コマンドアクション**: シェルコマンドを1つ実行します。環境変数 `KIROCREW_HOOK_EVENT` と `KIROCREW_HOOK_CONTEXT` が渡され、標準入力にイベントの JSON が入ります。シェルは POSIX では `/bin/sh`、Windows では `%ComSpec%` で、フックはプラットフォーム間で移植できないため、必要ならプラットフォームごとにコマンドを書きます（`memory-skills-hooks.md` 5548-5560行）。
+**コマンドアクション**: シェルコマンドを1つ実行します。環境変数 `KIROCREW_HOOK_EVENT` と `KIROCREW_HOOK_CONTEXT` が渡され、標準入力にイベントの JSON が入ります。シェルは POSIX では `/bin/sh`、Windows では `%ComSpec%` で、フックはプラットフォーム間で移植できないため、必要ならプラットフォームごとにコマンドを書きます（`memory-skills-hooks.md` 6467-6475行。v0.9.0 では 5548-5560行）。
 
-フックには Gateway の環境がそのまま渡りません。渡るのは `PATH`・ホームと一時ディレクトリ・ロケール・TLS の信頼設定・`KIROCREW_HOME` だけです。`AWS_PROFILE` や `VIRTUAL_ENV` のような値は、コマンドの中で設定するか、絶対パスを使います（公式 hooks ページ。仕様書 `memory-skills-hooks.md` 5585-5593行は、許可リスト `_HOOK_BASE_ENV_KEYS` に含まれない環境変数を持ち込めない旨を記載しています）。
+フックには Gateway の環境がそのまま渡りません。渡るのは `PATH`・ホームと一時ディレクトリ・ロケール・TLS の信頼設定・`KIROCREW_HOME` だけです。`AWS_PROFILE` や `VIRTUAL_ENV` のような値は、コマンドの中で設定するか、絶対パスを使います（公式 hooks ページ。仕様書 `memory-skills-hooks.md` 6552-6560行は、許可リスト `_HOOK_BASE_ENV_KEYS` に含まれない環境変数を持ち込めない旨を記載しています。v0.11.1 では 5585-5593行）。
 
 終了コードの意味は次のとおりです。
 
@@ -200,9 +205,9 @@ Hooks の編集画面は、Kiro Agent（KAS バックエンド）由来の6つ�
 
 ### Preview・Developer Mode の扱い
 
-CHANGELOG v0.8.0節 405行の見出しは「More backends, and hooks you can author (Preview)」です。同節で「with Developer Mode on」という条件が付くのは DeepSeek Harness の項目（406-409行）だけで、フックの項目（410-413行）に条件の記載はありません。公式 hooks ページにも Preview・Developer Mode の語はありません。**フックの編集画面が Preview 扱いかどうかは、一次情報で確認できません。**
+CHANGELOG v0.8.0節 405行の見出しは「More backends, and hooks you can author (Preview)」です。同節で「with Developer Mode on」という条件が付くのは DeepSeek Harness の項目（406-409行）だけで、フックの項目（410-413行）に条件の記載はありません。公式 hooks ページ（Page updated 2026-11-11）にも Preview・Developer Mode の語はありません。v0.12.0〜v0.12.2 の CHANGELOG の Hooks の項目（v0.12.0節 280-282行）にも Preview の記述はありません。**フックの編集画面が Preview 扱いかどうかは、一次情報で確認できません。**
 
-**出典**: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-10-12）
+**出典**: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 出典: CHANGELOG.md v0.8.0節 405-413行（`99e6253`）。
@@ -238,13 +243,50 @@ CHANGELOG v0.8.0節 405行の見出しは「More backends, and hooks you can aut
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 出典: CHANGELOG.md v0.8.0節 249-253行（`99e6253`）。
 
+## v0.12.0〜v0.12.2での変更
+
+v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書、公式ページで確認できる、本ページの範囲に関わる変更です。経由版の v0.11.2（2026-11-03 / 2026-11-04）の CHANGELOG 版節は v0.12.x のタグにありません。3つの版（v0.12.0〜v0.12.2）の CHANGELOG に「Before you upgrade」節はありません。項目ごとに由来する版を示します。
+
+### 呼称: Bot（v0.12.0）
+
+v0.12.0 の CHANGELOG は、Mates が画面・プロンプト・言語のすべてで Bots と呼ばれるようになり、Bots の行・`/members` ページ・コマンドバーの Bot の行が常に表示される（Preview のスイッチなし）と記載しています（CHANGELOG v0.12.0節 196-198行）。本ページは、説明用語を **Bot（v0.12.0 で Mate から改称。v0.11.2 までは Mate、v0.10.0 以前は crewmate）** と表記します。
+
+- 公式 agents ページ（Page updated 2026-11-11）は「Mates (Preview)」の見出しと「crewmate」を使い、「In Kiro Crew 0.11, enable Settings → Developer → Feature Previews → Mates」と記載しています（`capabilities__agents.md` 84-86行）
+- 公式 bots ページ（Page updated 2026-11-11）は「Kiro bots」と呼び、「with Settings → Developer → Feature Previews → Crewmates on」という Preview の導線も記載しています（`bots.md` 46行）
+- 仕様書の識別子・パスは変わっていません。Mate（Bot）のエージェントファイルは v0.12.2 の仕様書でも `~/.kiro/mates/agents/` です（`crew-mode.md` 4125行・4300行）
+- Bot の `.kirobot` エクスポートは、古い `.crewjam` と `.crewmate` のファイルも取り込みます（CHANGELOG v0.12.0節 200行）
+
+Preview かどうかについて、CHANGELOG v0.12.0節 198行（Preview スイッチなし）と、公式 agents・bots ページ（Preview の導線を記載）の記述は一致していません。本サイトは裁定しません。下の節（v0.11.1 以前）は、当時の記述のとおり Mate・crewmate と書いています。
+
+### Hooks（v0.12.0）
+
+- **KAS のターンで、自分の `~/.kiro/hooks` のフックスクリプトが走ります**: 公式 hooks ページは、Kiro Crew 0.12.0 以降、自分の `~/.kiro/hooks` フォルダの実行可能なフックスクリプトが Kiro Agent（KAS）のターンでも、Kiro CLI のハーネスと同様に走ると記載しています。Hooks ページでオフにしたスクリプトはオフのままです（公式 hooks ページ `.md` 21行）。CHANGELOG は、pre-tool のフックが終了コード 2 で終わるとツールをブロックすると記載しています（CHANGELOG v0.12.0節 280行）
+- **メッセージングチャネルのターンでも、Hooks ページのフックが走ります**: 0.12.0 以降、Hooks ページに保存した `UserPromptSubmit` と `Stop` のフックが、メッセージングチャネルのターンでも走ります。`AgentSpawn`・`PreToolUse`・`PostToolUse` のフックはそこでは走りません。終了コード 0 のフックの標準出力と、終了コード 2 のフックの `BLOCKED:` の行は、フックのコンテキストとしてプロンプトに入ります。チャネルの `Stop` のフックは、次のターンを要求できません。エージェント自身の `hooks` は、それを実行するハーネスに残ります（公式 hooks ページ 25-27行）。CHANGELOG は、1:1 の Slack DM でも走ると記載しています（CHANGELOG v0.12.0節 280行）。仕様書は、フックの `prompt` が、ダッシュボードのターンとチャネルのターンのどちらでも、モデル向けに組み立てたプロンプトではなく、ターンのメッセージであると記載しています（`memory-skills-hooks.md` 6478-6490行）
+- **`hooks.batch_write_guard`**（既定オフ）: 有効にすると、同じ並列バッチの中で読み取りと一緒に送られた書き込みを、引数が推測になるため拒否します（CHANGELOG v0.12.0節 282行）。関連する設定 `hooks.batch_write_guard_commands`（リスト、既定は空）とともに、`config.md` 3546行が `config.json` の `hooks` 節の設定として記載しています（`config.md` に記載があるのは v0.12.1 の版からです）。上の「[Hooks](#hooks)」の `hooks.confirm_tools` と並ぶ、`config.json` 側の設定です
+
+### スキル
+
+- **KAS のスキルの範囲**（v0.12.0 の仕様書で確認。CHANGELOG v0.12.1節 63-70行の「KAS reads a kiro-cli agent spec the way kiro-cli does」が一般的な記述として対応）: KAS は `cli.json` を読まないため、継承の切り替えが効きません。Crew は、kiro-cli の経路と同じ範囲になるよう、エージェント仕様の `skill://` のマッピングから、範囲外のスキルを拒否する `permissions` の規則を1つ追加します。範囲が空のエージェント（継承できないエージェント、または継承を切ったワークスペース）は、すべてのスキルを拒否します。規則を追加した射影は、セキュリティイベント `kas_skill_scope_denied` を1件記録します。失敗したときは規則を足さず、警告を出して、KAS の既定のツリーでセッションを始めます。名前なしの `kirocrew`・`kirocrew-worker` と、範囲が KAS の既定のツリーとちょうど同じ場合は、規則を足しません（`memory-skills-hooks.md` 4784-4830行）。KAS が黙って読み込まない SKILL.md（front matter なし、`name` または `description` なし、YAML が解析できない、既定のツリーでは名前が `[a-z0-9-]` の範囲外または説明が 1024 UTF-16 単位を超える）の扱いも同じ箇所にあります
+- **`inclusion: always` はスキルを常時オンにしません**（v0.12.1 の仕様書で確認。仕様書だけで確認）: 上の「[読み込み方式](#読み込み方式)」の Always-on にするのは `always: true` だけです。`inclusion: always` を書いて `always: true` がないスキルは、保存したファイルごとに警告が出て、オンデマンドのままです（`memory-skills-hooks.md` 4680行）
+- **Add Skill ダイアログ**: v0.12.0 の CHANGELOG は、Add Skill と Add Server のダイアログが、検索語を打つ前に Popular（人気）のリストで開くと記載しています（CHANGELOG v0.12.0節 224行）。仕様書は、スキルを探す・取り込む画面を「the dashboard's Add Skill dialog」と呼びます（`memory-skills-hooks.md` 5194行。v0.11.1 では「Skills → Discover panel」）。公式 skills ページ（Page updated 2026-09-25）は「Settings → Skills → Discover」のままです。本サイトは裁定しません
+
+### Steering
+
+- **Bot（member）のセッションの Steering の読み込み**（仕様書だけで確認。CHANGELOG に対応する説明なし）: 64件の上限（`_MAX_DOCUMENTS`）を超えた Steering は、ターンを拒否せずに読み飛ばします。Steering は `inclusion` が分かってから並べ順に採用し、読み込まれない条件付きのファイルはスロットを取りません。UTF-8 でないバイト列（Windows PowerShell 5.1 の既定の UTF-16 など）の Steering は読み飛ばし、注記にファイル名を出します。`inclusion` が `always`・`fileMatch`・`manual`・`auto` 以外の値は `always` として読み、警告を出します。絶対パスで宣言したリソースのうち、root の外へ出るシンボリックリンク（クラウドデスクトップの `~/workplace` など）は、読まずに注記します（`memory-skills-hooks.md` 2092-2154行。`_MAX_DOCUMENTS` の記述は v0.12.1 の仕様書で確認）
+- **Claude バックエンドと KAS**: Claude バックエンドのセッションは、ワークスペースの Steering とプロジェクトの `AGENTS.md` を読み込み、compaction の後にも戻します（CHANGELOG v0.12.1節 74-78行）。v0.12.2 の CHANGELOG は、KAS に、自動で含まれうる Steering ファイルを、ツリー全体ではなくパスで送ると記載しています（CHANGELOG v0.12.2節 17行）
+
+**出典**: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。導入版の確認は v0.12.0 = `f315771`、v0.12.1 = `8591f3d` のタグ）
+出典: CHANGELOG.md v0.12.0節 196-200行・224行・280-282行、v0.12.1節 63-78行、v0.12.2節 17行（`b659923`）。
+
 ## v0.11.1での変更
 
 v0.10.0（CHANGELOG 日付 2026-10-15）・v0.11.0（2026-10-24）・v0.11.1（2026-10-31）の CHANGELOG と、v0.11.1 タグの仕様書で確認できる、本ページの範囲に関わる変更です。項目ごとに由来する版を示します。3つの版の CHANGELOG に「Before you upgrade」節はありません。
 
 ### 呼称: Mate と、Mate のエージェントファイル（v0.11.0）
 
-- **呼称**: v0.11.0 の CHANGELOG は、Mates ページ・ロスター・ダイアログ・設定の行・チャットのヘッダが、crewmate と表示していた箇所で Mate と表示すると記載しています（CHANGELOG v0.11.0節 74-75行）。本ページは、説明用語を **Mate（v0.10.0 以前・公式ページでは crewmate）** と表記します。公式 agents ページ（Page updated 2026-10-20）は「crewmate」のままです。コード識別子・設定キー・API パスは crewmate のままです。この違いについて、本サイトは裁定しません。下の v0.9.0 以前の節は、当時の記述のとおり crewmate と書いています
+- **呼称**: v0.11.0 の CHANGELOG は、Mates ページ・ロスター・ダイアログ・設定の行・チャットのヘッダが、crewmate と表示していた箇所で Mate と表示すると記載しています（CHANGELOG v0.11.0節 74-75行）。本ページは、説明用語を **Mate（v0.10.0 以前・公式ページでは crewmate）** と表記します。公式 agents ページ（Page updated 2026-10-20）は「crewmate」のままです。コード識別子・設定キー・API パスは crewmate のままです。この違いについて、本サイトは裁定しません。v0.12.0 で呼称が Bot に変わりました（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照）。下の v0.9.0 以前の節は、当時の記述のとおり crewmate と書いています
 - **エージェントファイル**: v0.11.0 の CHANGELOG は、すべての Mate が `~/.kiro/mates/agents/` の下に自分のエージェントファイルを持ち、既存の Mate は起動時に1回だけ移行されると記載しています（CHANGELOG v0.11.0節 67-70行）。仕様書も、Mate が所有するエージェントファイルを `~/.kiro/mates/agents/` に置き、`~/.kiro/agents/` には置かないと記載しています（`crew-mode.md` 3569-3572行）。「[エージェント設定](#エージェント設定)」の `~/.kiro/agents/` は、Mate 以外のエージェントの置き場所です。Mates ページと Crew mode の詳細は本ページでは扱いません
 - **Mate のスキル**: CHANGELOG は、Mate が自分の worker セッションにスキルを渡すと記載しています（CHANGELOG v0.11.0節 67-70行）
 
@@ -348,14 +390,14 @@ v0.7.0 の CHANGELOG と、公式 skills／agents／agent-templates ページ（
 - 本ページの記述は公式 `capabilities/` 配下と `memory-skills-hooks.md`・`config.md` で確認済み。ただし v0.11.1 の仕様書2ファイルの間で、次の2点の記述が食い違っており、本サイトは裁定していません（どちらも v0.7.2 から継続）
   - `skills.lazy_load` の既定（true）のときに提示されるエントリの形（「[読み込み方式](#読み込み方式)」参照）
   - 独自の `skill://` マッピングを持つエージェントでのスキル本文の扱い（「[`skill://` によるIDE/CLIとの往復](#skill-によるidecliとの往復)」参照）
-- 画面名は、CHANGELOG v0.9.0節・公式 agents ページ（Customize）と、公式の他の capabilities ページ（Agent Capabilities）で表記が異なります（「[画面名: Customize（旧 Agent Capabilities）](#画面名-customize旧-agent-capabilities)」参照）。CHANGELOG の v0.10.0・v0.11.0・v0.11.1 節に画面名の再改称はなく、v0.11.1 の仕様書 `steering-viewer.md` 3行は Customize のままです。本サイトは裁定していません
-- Hooks の編集画面が Preview 扱いかどうかは、一次情報で確認できません（「[Preview・Developer Mode の扱い](#previewdeveloper-mode-の扱い)」参照）。v0.9.0〜v0.11.1 の CHANGELOG に追加の記述はありません
-- 公式 hooks ページの「None fires automatically in Crew 0.8」は版が「0.8」のままの記述です。v0.11.1 の仕様書（`memory-skills-hooks.md` 6044-6045行）にも矛盾する記述はありませんが、Page updated 2026-10-12 より後の公式ページ側の更新は確認できません
-- `config.json` の `hooks` 節と `hooks.json` のフックの関係は、一次情報で確認できません。v0.11.1 で `hooks.confirm_tools` が `config.json` 側に加わりましたが、両者の関係の説明はありません。agent spec のフックと `hooks.json` のフックの終了コードの規則が同じかどうかも、確認できません
+- 画面名は、CHANGELOG v0.9.0節・公式 agents ページ・公式 Knowledge ページ（Customize）と、公式の他の capabilities ページ（Agent Capabilities）、CHANGELOG v0.12.0節 228行（Capabilities）で表記が異なります（「[画面名: Customize（旧 Agent Capabilities）](#画面名-customize旧-agent-capabilities)」参照）。CHANGELOG の v0.10.0〜v0.12.2 節に画面名の再改称の記述は見つからず、v0.12.2 の仕様書 `steering-viewer.md` 3行は Customize のままです。本サイトは裁定していません
+- Hooks の編集画面が Preview 扱いかどうかは、一次情報で確認できません（「[Preview・Developer Mode の扱い](#previewdeveloper-mode-の扱い)」参照）。v0.9.0〜v0.12.2 の CHANGELOG に追加の記述は見つかりません
+- 公式 hooks ページの「None fires automatically in Crew 0.8」は版が「0.8」のままの記述です。v0.12.2 の仕様書（`memory-skills-hooks.md` 6643-6644行。v0.11.1 では 6044-6045行）にも矛盾する記述は見つかりません。公式 hooks ページは Page updated 2026-11-11 に更新されましたが、この記述（`.md` 58行）は更新後も版が「0.8」のままです
+- `config.json` の `hooks` 節と `hooks.json` のフックの関係は、一次情報で確認できません。v0.11.1 で `hooks.confirm_tools` が `config.json` 側に加わりましたが、両者の関係の説明はありません。agent spec のフックと `hooks.json` のフックの終了コードの規則が同じかどうかも、確認できません。v0.12.0 で `hooks.batch_write_guard` も `config.json` 側に加わりましたが、関係の説明はありません。公式 hooks ページ（Page updated 2026-11-11）は、エージェント自身の `hooks` はそれを実行するハーネスに残ると記載しています（`.md` 25行）が、`config.json` の `hooks` 節との関係は述べていません
 - 仕様書だけに記載があり、公式ドキュメントと CHANGELOG に記載がない項目: `skills.lazy_load` の書き換え、トリガーしたスキルの本文の重複排除、`skill_search` の1回の読み取りの上限、フォルダの Additional steering の詳細（4096文字・403/400 のコード）、`hooks.confirm_tools`、トリガー語の `=` 前置、`skills.extra_paths` の入力、フォルダの Additional steering のエージェント提案カード
-- Mate のエージェントファイルが `~/.kiro/mates/agents/` にあることを「[エージェント設定](#エージェント設定)」の `~/.kiro/agents/` の説明とどう並べるかは、人の判断を待っています。本ページは両方の事実を示すに留めています
-- Mate（crewmate）が Feature Preview のままかどうかは判定できません。v0.10.0 の CHANGELOG（236行）は Settings → Developer → Feature Previews → Crewmates を前提にし、公式 agents ページ（Page updated 2026-10-20）は「Crewmates (Preview)」の見出しです。v0.11.0 の CHANGELOG は、Mates 全体の Preview 状態を述べていません。本ページの「Preview の機能です」は公式 agents ページの記述に基づきます
-- v0.11.1 の CHANGELOG にある KAS エンジンの変更（許可されたシェルコマンドの扱い、許可パス外の書き込みの拒否、MCP サーバへ渡す env とシークレット、再開した KAS セッションの履歴の再生。CHANGELOG v0.11.1節 20-27行）は、本ページの範囲との関係を確認しておらず、仕様書での裏付けも確認していません。本ページでは扱いません
+- Mate（v0.12.0 で Bot に改称）のエージェントファイルが `~/.kiro/mates/agents/` にあること（v0.12.2 の仕様書 `crew-mode.md` 4125行・4300行でも同じパスです。Bot への改称後のパスの記述は、仕様書・公式ページに見つかりません）を「[エージェント設定](#エージェント設定)」の `~/.kiro/agents/` の説明とどう並べるかは、人の判断を待っています。本ページは両方の事実を示すに留めています
+- Bot（v0.12.0 で Mate から改称。公式 agents ページは「Mates (Preview)」「crewmate」）が Feature Preview かどうかは、出典間で記述が一致しません。CHANGELOG v0.12.0節 198行は Preview のスイッチなしで常に表示されると記載し、公式 agents ページ（Page updated 2026-11-11）は「In Kiro Crew 0.11, enable Settings → Developer → Feature Previews → Mates」、公式 bots ページ（Page updated 2026-11-11）46行は「Feature Previews → Crewmates」の導線を記載しています。本ページの v0.9.0・v0.8.0 の節にある「Preview の機能です」は、当時の公式 agents ページの記述に基づきます。本サイトは裁定していません
+- v0.11.1 の CHANGELOG にある KAS エンジンの変更（許可されたシェルコマンドの扱い、許可パス外の書き込みの拒否、MCP サーバへ渡す env とシークレット、再開した KAS セッションの履歴の再生。CHANGELOG v0.11.1節 20-27行）と、v0.12.1・v0.12.2 の CHANGELOG の KAS エンジンの項目（v0.12.1節 63-70行、v0.12.2節 17行）のうち、スキルの範囲と Steering の送り方以外は、本ページの範囲との関係を確認しておらず、仕様書での裏付けも確認していません。本ページでは扱いません
 - Memory V2・`src/` 由来の値（builtin App 数など）は `src/` の解析が必要なため、本ページでは扱いません
 
 ## 関連リンク

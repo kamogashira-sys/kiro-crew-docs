@@ -4,11 +4,11 @@
 
 **出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）（確認した記述の行は各節に記載。確認していない記述は版 v0.11.1・commit `fe6f5be` のまま）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/resource-protection.md>
 （参照: 2026-08-22 / commit `21584ea` / 版 v0.3.0）
 **出典**（egress既知ギャップの根拠）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -18,6 +18,7 @@
 - [バックエンド不在時の挙動](#バックエンド不在時の挙動)
 - [macOSでの相互排他](#macosでの相互排他)
 - [ガバナンスファイルの配置](#ガバナンスファイルの配置)
+- [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -37,7 +38,7 @@
 kirocrew config set agent.sandbox <mode>
 ```
 
-または Settings → Security、Developer ページの Config タブ。設定可能な値は `auto`（既定）／`strict`（v0.8.0 で追加）／`off`（[01_features/09_security.md](../01_features/09_security.md)の表を参照）。変更は、変更後に開始したセッションに適用されます（`config.md` 2969行）。
+または Settings → Security、Developer ページの Config タブ。設定可能な値は `auto`（既定）／`strict`（v0.8.0 で追加）／`off`（[01_features/09_security.md](../01_features/09_security.md)の表を参照）。変更は、変更後に開始したセッションに適用されます（`config.md` 3340行。v0.11.1 の 2969行と同一）。
 
 **推奨（公式のBest practices）**: `agent.sandbox` は `auto` または `strict` に保つ。特別な理由がない限り `off` で運用しない。
 
@@ -45,23 +46,25 @@ kirocrew config set agent.sandbox <mode>
 
 **出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>（178-218行）
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ## バックエンド不在時の挙動
 
 サンドボックスのバックエンドが存在しないホストでは**fail-closed**（無防備に起動せず拒否）します。
 
-> ⚠️ **Windows では出典間で記述が食い違っています（裁定しません）。** `docs/guides/windows-install.md`（316-325行・327-333行）と `modules/security.md`（955行・961行）は、Windows では委譲先のない経路が**既定で非サンドボックス実行**され、拒否するには `agent.sandbox_allow_unsandboxed_exec` を `false` と明示宣言する、と記述しています。公式 `security/` ページ（Page updated 2026-10-12）と公式 `configuration/` ページ（Page updated 2026-10-20。`agent.sandbox_allow_unsandboxed_exec` の既定を `false` と記載）は、サンドボックスを適用できないときの fail-closed を記述しています。v0.7.2 以前は `README.md` も fail-closed の当事者として引用していましたが、この文は v0.9.0 の `README.md` に存在しないため、当事者から外しました。詳細は [02_windows.md](02_windows.md#osレベルサンドボックス層の不在) を参照してください。
+> ⚠️ **Windows では出典間で記述が食い違っています（裁定しません）。** `docs/guides/windows-install.md`（321-330行・332-338行）と `modules/security.md`（1334行・1340行）は、Windows では委譲先のない経路が**既定で非サンドボックス実行**され、拒否するには `agent.sandbox_allow_unsandboxed_exec` を `false` と明示宣言する、と記述しています。公式 `security/` ページ（Page updated 2026-10-12）と公式 `configuration/` ページ（Page updated 2026-11-11。`agent.sandbox_allow_unsandboxed_exec` の既定を `false` と記載）は、サンドボックスを適用できないときの fail-closed を記述しています。v0.7.2 以前は `README.md` も fail-closed の当事者として引用していましたが、この文は v0.9.0 の `README.md` に存在しないため、当事者から外しました。詳細は [02_windows.md](02_windows.md#osレベルサンドボックス層の不在) を参照してください。
 >
-> `security.md`（968-971行）は、バックエンドのないホストで `kirocrew setup` が非サンドボックス実行の可否を尋ねる（Windows 以外では opt-in、Windows では opt-out の形）こと、非サンドボックス実行がすべて SEL に `unconfined` として記録されること、`kirocrew doctor` が実効状態（拒否／宣言による unconfined／プラットフォームの既定による unconfined）を表示することを記述しています。
+> `security.md`（1347-1350行）は、バックエンドのないホストで `kirocrew setup` が非サンドボックス実行の可否を尋ねる（Windows 以外では opt-in、Windows では opt-out の形）こと、非サンドボックス実行がすべて SEL に `unconfined` として記録されること、`kirocrew doctor` が実効状態（拒否／宣言による unconfined／プラットフォームの既定による unconfined）を表示することを記述しています。
 >
-> **v0.11.0 以降の新規インストールの既定ハーネス KAS（Windows）**: `windows-install.md`（307-314行・373行）は、既定のチャットハーネス KAS が Windows で**非サンドボックス（UNCONFINED）**で動くと記述しています。KAS には Windows 上の OS サンドボックスがなく、Kiro CLI のスポーンでもないため、他のハーネスと同じ「後ろ盾なし」経路に入るためです。ホームディレクトリ（`.aws`・`.ssh` を含む）を読めます。公式 security ページの Windows の記述（Kiro CLI の内部サンドボックスがオフの場合に該当）は、この記述と食い違ったままです。本サイトは裁定しません。KAS のチャットをサンドボックス内にとどめる手順は [v0.11.1での変更](#v0111での変更)の「Windows で KAS のチャットを制限する」を参照してください。
+> **v0.11.0 以降の新規インストールの既定ハーネス KAS（Windows）**: `windows-install.md`（312-319行・378行）は、既定のチャットハーネス KAS が Windows で**非サンドボックス（UNCONFINED）**で動くと記述しています。KAS には Windows 上の OS サンドボックスがなく、Kiro CLI のスポーンでもないため、他のハーネスと同じ「後ろ盾なし」経路に入るためです。ホームディレクトリ（`.aws`・`.ssh` を含む）を読めます。公式 security ページの Windows の記述（Kiro CLI の内部サンドボックスがオフの場合に該当）は、この記述と食い違ったままです。本サイトは裁定しません。KAS のチャットをサンドボックス内にとどめる手順は [v0.11.1での変更](#v0111での変更)の「Windows で KAS のチャットを制限する」を参照してください。
 >
-> Windows の既定を許可にした変更を説明する CHANGELOG の記述は、v0.10.0〜v0.11.1 の節を含めて見当たらず、変更した版は未確認です。
+> Windows の既定を許可にした変更を説明する CHANGELOG の記述は、v0.10.0〜v0.12.2 の節と v0.11.2 の Release 本文を含めて見当たらず、変更した版は未確認です（`config.md` 730行は決定日 2026-11-03 と課題 #9758 を記録していますが、導入した版は書いていません）。
 >
-> **出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-10-20）
+> **保存済みの `false` は 1 回だけ取り除かれます（v0.12.2 の仕様書）**: 下の「[v0.12.2での変更](#v0122での変更)」を参照してください。
+>
+> **出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
-> （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+> （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 明示的にopt-inするには:
 
@@ -94,6 +97,48 @@ kirocrew policy explain     # ツール呼び出しがどう評価されるか�
 
 > **v0.3.0での`policy show`の詳細**: `show`は拒否コマンドカタログを**カテゴリ別のグループ件数として要約**し、`--ids`を付けると各カテゴリのrule idを列挙します。**エンタープライズポリシーが有効かどうかに関わらず、全インストールで利用可能**です（`docs/system-specs/modules/cli.md` 135行・`21584ea`。v0.11.1 では 598行・`fe6f5be`）。CHANGELOG（176行）は「拒否されている内容をソースを見ずに読めるようになった」と述べています。拒否ルールの件数は、v0.11.1 の公式ページ・仕様書にも記載がなく未確認です（経緯は [01_features/09_security.md](../01_features/09_security.md#8つの保護機構公式の順序) を参照してください）。
 
+## v0.12.2での変更
+
+CHANGELOG v0.12.0節・v0.12.1節・v0.12.2節のうち導入・運用の設定に関わるものと、v0.11.1 から v0.12.2 までの仕様書の差分で確認できたものです。v0.12.0・v0.12.1・v0.12.2 の CHANGELOG に「Before you upgrade」節はありません。v0.11.2 は CHANGELOG に版節がなく、Release 本文が出典です。仕様書の行番号は v0.12.2 の行です。
+
+### Windows: 保存済みの `agent.sandbox_allow_unsandboxed_exec: false` は 1 回だけ取り除かれます
+
+v0.12.2 の `config.md`（730行）と `security.md`（1340行）は、Windows（pod を除く）で `config.json` にすでに保存されている `agent.sandbox_allow_unsandboxed_exec: false` を、読み込み時に 1 回だけ設定から取り除く（採用する）と記述しています。決定日は 2026-11-03 です。仕様書は、KAS が既定のとき保存済みの `false` はどのエージェントセッションも起動できなくすること、kiro-cli は Windows で KAS のプロセスを閉じ込めない（課題 #25154）ことを挙げています。
+
+- `kirocrew setup`・`config set`・Settings の保存が書いた `false` は確認済みとして扱われ、取り除かれません
+- 1 回限りの採用の後に書かれた `false`（手編集を含む）も取り除かれません
+- 取り除く前に、setup の許可と同じ critical な SEL イベントを書き、その書き込みに失敗した場合は `false` を残します（`config/windows_exec_adoption.py`）
+- Linux・macOS・pod は対象外で、`false` が引き続き既定の fail-closed です
+
+仕様書（`config.md` 730行・`security.md` 1340行）は、このビルドを初めて読み込む時点で保存されている `false` を 1 回だけ取り除き、`kirocrew setup`・`config set`・Settings の保存が書いた `false` は確認済みとして残すと記述しています。`windows-install.md`（332-338行）の宣言手順で保存した `false` がどちらに当たるかは、仕様書に書かれていません（`src/` を解析していないため未確認）。実機での挙動は確認していません。
+
+Kiro CLI を選んだ Windows のチャットが閉じ込められるかどうかは、出典によって異なります。本サイトは裁定しません。`windows-install.md`（316-319行）は Kiro CLI のサンドボックス内にとどまると記述し、`harness-parity.md`（90行）は Kiro CLI の選択が、kiro-cli が v3 エンジンを提供すると確認できたとき KAS 経路で動くと記述し、`config.md`（730行）は kiro-cli が Windows で KAS のプロセスを閉じ込めないと記述しています。関係は `src/` の解析なしには確認できません。
+
+### 無人起動のゲートウェイとサインインリンク（v0.12.1）
+
+サービスマネージャーなど端末なしで起動したゲートウェイは、ダッシュボードのサインイン用リンクをログに書きません。取得するには `kirocrew token` を実行します。デスクトップアプリのライブログと、App のプロキシ要求にもトークンを残しません（CHANGELOG v0.12.1節 110-121行）。[03_running-24-7.md](03_running-24-7.md) の運用では、ログからリンクを探さず、このコマンドを使います。
+
+### `max_memory_mb` と `max_address_space_mb`（v0.12.1）
+
+`max_memory_mb` は、Node・GraalVM のツールがスケジュール実行で起動できなくなる問題への対応として、仮想アドレス空間（`RLIMIT_AS`）を設定しなくなりました。仮想アドレス空間の上限は、新しい opt-in の `max_address_space_mb`（`0` は継承のまま）で設定します（CHANGELOG v0.12.1節 122-128行、`config.md` 4002行）。既定値と範囲は [04_reference/05_limits.md](../04_reference/05_limits.md) を参照してください。
+
+### ポリシー関連の CLI とガバナンスの新しい scope
+
+- **`kirocrew security deny-list`** が有効な deny パターンを表示し、`kirocrew policy source` がポリシーを中央のソースから取得しているかを表示します（`cli.md` 385行・684行。v0.11.1 の `cli.md` に見当たらない行で、CHANGELOG に説明はありません）
+- セキュリティポリシーファイルの誤りは、トレースバックではなく 1 行のメッセージと `kirocrew doctor` のヒントになります（CHANGELOG v0.12.0節 336行）
+- v0.12.2 の `governance.md` は、`bind_address`・`dashboard_origins`（3505行〜）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（3683行〜）の scope を記述しています。`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`。162行）とあり、各 scope が公開ビルドでどう動くかは `src/` の解析が必要なため未確認です
+
+### SSH agent の転送の通知
+
+同意なしに `SSH_AUTH_SOCK` を落としたスポーンでは、ゲートウェイが backend ごとに 1 プロセスあたり 1 回の WARNING をログに出し、`kirocrew doctor` が Sandbox の下に同じ文面を表示します。文面は同意ファイルの名前と付与方法を含みます（`security.md` 1299行）。同意の付与手順は `security-deep-dive.md`（220-237行）にも、Crew の外の端末から `<config_dir>/ssh_auth_sock_consent.json` に `{"enabled": true}` を書く形で記述されています。詳細は下の「[SSH agent forwarding を同意ファイルで有効にする](#ssh-agent-forwarding-を同意ファイルで有効にする)」を参照してください。
+
+### Kerberos のチケットキャッシュ
+
+`KEYRING:persistent:`・`KEYRING:user:` 形式のチケットキャッシュはサンドボックスに渡りません。ファイル形式のキャッシュ（`/tmp/krb5cc_<uid>`）があれば子プロセスをそちらに向け、なければ警告を 1 回出し、`kirocrew doctor` が Credentials の行で対処を表示します（`security-deep-dive.md` 227-237行）。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/governance.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）／CHANGELOG.md v0.12.0節 336行、v0.12.1節 110-128行（`b659923`）
+
 ## v0.11.1での変更
 
 CHANGELOG v0.10.0節・v0.11.0節・v0.11.1節のうち導入・運用の設定に関わるものと、v0.9.0 から v0.11.1 までの仕様書の差分で確認できたものです。v0.10.0・v0.11.0・v0.11.1 の CHANGELOG に「Before you upgrade」節はありません。v0.10.0・v0.11.0 由来の項目は版を明記します。仕様書の行番号は v0.11.1 の行です（CHANGELOG の v0.9.0 以前の節は 401 行下がりました）。
@@ -106,21 +151,21 @@ CHANGELOG v0.10.0節・v0.11.0節・v0.11.1節のうち導入・運用の設定�
 - `agent.sandbox_allow_unsandboxed_exec: false` を宣言すると、KAS のチャットは `sandbox_allow_unsandboxed_exec` を名指しするメッセージで拒否されます。この状態でチャットするには Kiro CLI を選びます（`windows-install.md` 303-314行・373行）
 - macOS では、KAS の relay route（`kiro-cli acp --agent-engine v3`）は kiro-cli のスポーンなので、内蔵サンドボックスのスイッチがオンなら kiro-cli の内蔵サンドボックスに委譲されます。KAS の bundle route（Node を kiro-cli なしで実行）は Crew の seatbelt を使います（`security.md` 987行）
 
-> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** 既定ハーネスについて、リポジトリの `harness-parity.md`（89行）と CHANGELOG v0.11.0節（151-153行）は KAS を既定と記述しています。公式 agent-backends ページ（Page updated 2026-10-12）は Kiro CLI を「Default backend」と記述しています。Windows のサンドボックスについても、公式 security ページ（Page updated 2026-10-12）の記述（Kiro CLI の内部サンドボックスがオフの場合に fail-closed）と `windows-install.md` の記述が食い違ったままです（「[バックエンド不在時の挙動](#バックエンド不在時の挙動)」を参照）。
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** 既定ハーネスについて、リポジトリの `harness-parity.md`（89行）と CHANGELOG v0.11.0節（151-153行）は KAS を既定と記述しています。公式 agent-backends ページ（Page updated 2026-11-11。記述は 23行で v0.11.1 のときから変わっていません）は Kiro CLI を「Default backend」と記述しています。v0.12.2 の `harness-parity.md`（90行）も KAS を既定と記述しています。Windows のサンドボックスについても、公式 security ページ（Page updated 2026-10-12）の記述（Kiro CLI の内部サンドボックスがオフの場合に fail-closed）と `windows-install.md` の記述が食い違ったままです（「[バックエンド不在時の挙動](#バックエンド不在時の挙動)」を参照）。
 
-**出典**: <https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-10-12）
+**出典**: <https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/harness-parity.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）／CHANGELOG.md v0.11.0節 151-153行（`fe6f5be`）
 
 ### SSH agent の転送の既定
 
-仕様書（`security.md` 930行）は、有効なティアが `off`・`standard`（`auto`）・`cc` で、そのスポーンの認証情報マスクが `~/.ssh` を覆わない場合、同意ファイルなしで `SSH_AUTH_SOCK` を保持すると記述しています。`strict` と、`~/.ssh` を隠す強制ハーネスでは、従来どおり同意ファイルが必要です。公式 security ページは既定オフと記述しており、食い違いを含む詳細は「[SSH agent forwarding を同意ファイルで有効にする](#ssh-agent-forwarding-を同意ファイルで有効にする)」に書きました。CHANGELOG に説明はなく、導入した版は**未確認**です。
+仕様書（`security.md` v0.12.2 の 1299行。v0.11.1 の 930行）は、有効なティアが `off`・`standard`（`auto`）・`cc` で、そのスポーンの認証情報マスクが `~/.ssh` を覆わない場合、同意ファイルなしで `SSH_AUTH_SOCK` を保持すると記述しています。`strict` と、`~/.ssh` を隠す強制ハーネスでは、従来どおり同意ファイルが必要です。公式 security ページは既定オフと記述しており、食い違いを含む詳細は「[SSH agent forwarding を同意ファイルで有効にする](#ssh-agent-forwarding-を同意ファイルで有効にする)」に書きました。CHANGELOG（v0.10.0〜v0.12.2 の節と v0.11.2 の Release 本文）に説明はなく、導入した版は**未確認**です。
 
 ### agent.env でエージェントの環境変数を設定する（v0.10.0）
 
 `agent.env` は、`HTTPS_PROXY`・`NODE_EXTRA_CA_CERTS` などの変数を、すべてのエージェントプロセスに設定します（CHANGELOG v0.10.0節 318-319行、`config.md` 2990行）。
 
-- 値は、エージェントの子プロセスが継承する環境の上に重ねられ、ドライバー自身の変数より前、拒否名のスクラブより前に適用されます。拒否名のスクラブは `agent.env` で設定した値にも効きます（`security.md` 943行）
+- 値は、エージェントの子プロセスが継承する環境の上に重ねられ、ドライバー自身の変数より前、拒否名のスクラブより前に適用されます。拒否名のスクラブは `agent.env` で設定した値にも効きます（`security.md` v0.11.1 の 943行。v0.12.2 では 1312行）
 - 保存時に、次の名前は理由つきで書き込みが拒否されます（手編集で入れた場合は、読み込み時にキー名だけを警告して捨てます）。Crew やサンドボックスが持つ名前、ローダー・シェル・言語ランタイムなどがコードを読み込む原因になる名前（`LD_*`・`BASH*`・`NODE_OPTIONS`・`GIT_*` など）、`KEY`・`TOKEN`・`SECRET`・`PASSWORD`・`PASSWD`・`CREDENTIAL` を名前の区切り語に持つ資格情報らしい名前です。資格情報は vault に置きます
 - 仕様書は、これが拒否リストであってフェンスではなく、`config.json` を誰が書けるかが境界のままだと記述しています
 
@@ -193,7 +238,7 @@ OAuth クライアントシークレットは vault が正で、エージェン�
 
 CHANGELOG は、信頼できないチェックアウトのエージェント spec の hooks がターンループに届かなくなったこと、設定で定義された git hooks がホスト側の git で無効になったことを記述しています（v0.9.0節 174-178行、v0.11.1 のファイルでは 575-579行）。仕様書で確認できた範囲は次のとおりです。
 
-- エージェント spec の `hooks` は、goose・opencode の各 backend で、チェックアウト側の spec にその `mcpServers` の起動を許可する判定の下でのみ採用されます。拒否された場合はユーザーレベルの同名 spec を読み、無ければそのターンに spec hooks を持ちません。**KAS はユーザーレベルの spec だけを読み**、kiro-cli は spec の hooks を自分で実行し、claude と codex では spec の hooks がどこでも実行されません（`agent-host-contract.md` 635行）。**訂正**: v0.9.0 以前の本ページは、判定の対象に KAS を含めて記載していましたが、誤りでした。v0.9.0 タグの仕様書（591行）にも同じ区別が書かれていました
+- エージェント spec の `hooks` は、goose・opencode の各 backend で、チェックアウト側の spec にその `mcpServers` の起動を許可する判定の下でのみ採用されます。拒否された場合はユーザーレベルの同名 spec を読み、無ければそのターンに spec hooks を持ちません。**KAS はユーザーレベルの spec だけを読み**、kiro-cli は spec の hooks を自分で実行し、claude と codex では spec の hooks がどこでも実行されません（v0.11.1 の `agent-host-contract.md` 635行。**v0.12.2 の 820行は、strands でも Crew が発火し、claude では観測系の hooks だけを発火し、codex では実行されないと記述しています。** 詳細は [01_features/09_security.md](../01_features/09_security.md#v0122での変更)の「エージェント spec の hooks」）。**訂正**: v0.9.0 以前の本ページは、判定の対象に KAS を含めて記載していましたが、誤りでした。v0.9.0 タグの仕様書（591行）にも同じ区別が書かれていました
 - auto-improvement App のホスト側 git は、全コマンドに `core.hooksPath` を空デバイスに向ける設定と `core.fsmonitor=false` を付けます（v0.9.0 タグの `auto-improvement.md` 955-972行。v0.11.1 では 956-973行）。設定で定義された git hooks の無効化と他の経路は、[v0.11.1での変更](#v0111での変更)の「ホスト側 git の hooks」を参照してください
 
 上記以外の backend・App・経路への適用範囲は**未確認**です。
@@ -226,13 +271,17 @@ Settings → Security の **Redact credentials in files the dashboard opens for 
 
 Fargate のタスクは user namespace を提供できないため、サンドボックスを維持する Crew コンテナは起動時に終了します。`cloud.json` の Fargate レーンで `internal_only` を `true` にすると、モデルの subprocess を**サンドボックスなし**で起動します。自分の Crew を自分のアカウントで動かし、Crew が読み込む内容のリスクを自分が負うという宣言で、起動時に警告が出ます。プロダクトはこのキーを書きません。マルチテナントや外部から到達可能な Crew では設定しないよう、ガイドが記述しています（`remote-crew-on-fargate.md` 46行・72-88行。CHANGELOG v0.8.0節 440-446行）。
 
-**出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-10-20）
+**出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-10-12）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-crew-on-fargate.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）／CHANGELOG.md v0.8.0節 616-620行（`99e6253`）
 
 ## v0.7.0での変更
 
 ### フラグ付きファイル配信を承認する（ホスト上での手順）
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 公式 security ページ（Page updated 2026-10-12、198-203行）は、下記の `kirocrew file-delivery approve` の手順を記述しています。v0.12.2 の `security.md`・`cli.md`・`messaging.md` と `docs/feature-map/README.md` には `file-delivery` の記述がありません（v0.11.1 の 4 ファイルすべてにあり、v0.11.2 の `security.md`・`cli.md` にもありました）。v0.12.2 の `security.md`（4585-4594行）は、オーナー自身の配信面（`file_send` のアウトボックスへのコピーなど）は内容をスキャンしないと記述しています。CHANGELOG に説明はありません。CLI コマンドが削除されたかどうかは、`src/` を解析していないため判断できません。詳細は [01_features/09_security.md](../01_features/09_security.md#フラグ付きファイル配信の承認) を参照してください。
+
+以下は、公式ページと v0.11.1 までの一次情報に基づく手順です。
 
 `file_send` が認証情報のような内容を検出して配信を拒否した場合、次の手順で一回限りの配信を承認します。
 
@@ -292,7 +341,7 @@ kirocrew file-delivery approve
 
 ## シークレットと環境変数
 
-`.env` は認証情報ロード時とセットアップウィザードで `chmod 600` が強制されます（`security.md` 2675行。v0.9.0 タグでは 2194-2196行）。チャネルトークンは `.env` に `secret://` 参照として保存でき、環境変数の設定には `agent.env` が使えます（[v0.11.1での変更](#v0111での変更)を参照）。データホーム配下の他のファイルも `0600`、ディレクトリは `0700` で作成されます（v0.9.0。[v0.9.0での変更](#v090での変更)を参照）。機密パスとして以下がブロックされます: `~/.aws`・`~/.ssh`・`~/.gnupg`・`~/.gpg`・`~/.config/gcloud`・`~/.azure`・`~/.docker/config.json`・`~/.kube/config`・`~/.npmrc`・`~/.pypirc`・`~/.netrc`・`~/.git-credentials`・Crew自身のトラストルート（`.env`・`sel_hmac.key`・`trust`・`security_events.jsonl`等）。
+`.env` は認証情報ロード時とセットアップウィザードで `chmod 600` が強制されます（`security.md` 3292行。v0.11.1 の 2675行と同一。v0.9.0 タグでは 2194-2196行）。チャネルトークンは `.env` に `secret://` 参照として保存でき、環境変数の設定には `agent.env` が使えます（[v0.11.1での変更](#v0111での変更)を参照）。データホーム配下の他のファイルも `0600`、ディレクトリは `0700` で作成されます（v0.9.0。[v0.9.0での変更](#v090での変更)を参照）。機密パスとして以下がブロックされます: `~/.aws`・`~/.ssh`・`~/.gnupg`・`~/.gpg`・`~/.config/gcloud`・`~/.azure`・`~/.docker/config.json`・`~/.kube/config`・`~/.npmrc`・`~/.pypirc`・`~/.netrc`・`~/.git-credentials`・Crew自身のトラストルート（`.env`・`sel_hmac.key`・`trust`・`security_events.jsonl`等）。
 
 ## ネットワークegressについて
 
@@ -300,11 +349,13 @@ kirocrew file-delivery approve
 
 ## 未確認事項
 
-- エージェント spec の hooks と、ホスト側 git の hooks 無効化の適用範囲。spec の hooks は、KAS・goose・opencode・kiro-cli・claude・codex 以外の backend での扱いが判定不能です（「v0.9.0での変更」に記載した範囲以外）。ホスト側 git の hooks 無効化は、「v0.11.1での変更」の「ホスト側 git の hooks」に記載した経路以外は判定不能です
+- エージェント spec の hooks と、ホスト側 git の hooks 無効化の適用範囲。spec の hooks は、KAS・goose・opencode・strands・kiro-cli・claude・codex 以外の backend での扱いが判定不能です（「v0.12.2での変更」に記載した範囲以外）。ホスト側 git の hooks 無効化は、「v0.11.1での変更」の「ホスト側 git の hooks」に記載した経路以外は判定不能です
 - `mcp.honour_auto_approve` の導入前（v0.7.2）の、オーナー作成の `autoApprove` 一覧の扱い
-- Windows で `agent.sandbox_allow_unsandboxed_exec` が未宣言のときの既定（許可）を、どの版で導入したか（Windows の記述の食い違いは継続しており、裁定していません）
-- `SSH_AUTH_SOCK` を同意なしで保持する仕様書の記述に対応する挙動を、どの版で導入したか（仕様書では v0.10.0 タグで確認でき、v0.9.0 タグでは default OFF。CHANGELOG に説明なし。公式 security ページとの食い違いは裁定していません）
-- 拒否ルールの現行件数（v0.11.1 の公式ページ・仕様書にも記載がありません）
+- Windows で `agent.sandbox_allow_unsandboxed_exec` が未宣言のときの既定（許可）を、どの版で導入したか（Windows の記述の食い違いは継続しており、裁定していません。`config.md` 730行は決定日 2026-11-03 と課題 #9758 を記録していますが、版は書いていません）
+- Kiro CLI を選んだ Windows のチャットが閉じ込められるかどうか（`windows-install.md`・`harness-parity.md`・`config.md` の記述の関係。`src/` の解析が必要）
+- `kirocrew file-delivery approve` が v0.12.x で CLI から削除されたか、仕様書の記述だけが消えたか（`src/` の解析が必要）
+- `SSH_AUTH_SOCK` を同意なしで保持する仕様書の記述に対応する挙動を、どの版で導入したか（仕様書では v0.10.0 タグで確認でき、v0.9.0 タグでは default OFF。CHANGELOG の v0.10.0〜v0.12.2 の節と v0.11.2 の Release 本文に説明なし。公式 security ページとの食い違いは裁定していません）
+- 拒否ルールの現行件数（v0.12.2 の公式ページ・仕様書にも記載がありません）
 - 本ページの上記以外の記述は、公式 security ページ、`modules/security.md`、`architecture/security-deep-dive.md` で確認済みです。`architecture/resource-protection.md` を出典にした記述は v0.3.0（`21584ea`）で確認したものです
 - 既定ハーネスについて、公式 agent-backends ページ（Kiro CLI が既定）と `harness-parity.md`・CHANGELOG（KAS が既定）の食い違いは、裁定していません
 

@@ -21,6 +21,11 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.10.0〜v0.11.1での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**（v0.12.0 以降の変更・`ctx` のポート・`effort`・conductor の既定パトロール・Ultra Mode）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{workflows,monitor-architecture,babysit-pr-watch,crew-mode,taskrunner,subagent}.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）。<https://kiro.dev/docs/crew/features/workflows/>は Page updated 2026-10-12 のまま変更なし
 
 ---
 
@@ -34,6 +39,7 @@
 - [グローバルワークフローライブラリ](#グローバルワークフローライブラリ)
 - [エージェントが制御する監視ループ](#エージェントが制御する監視ループ)
 - [Workflows アプリ](#workflows-アプリ)
+- [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -93,13 +99,15 @@ conductor エージェントは**単一セッションでは大きすぎる目�
 
 呼び出し方は「並列の作業ストリームに自然に分かれる目標を記述する」ことです（専用コマンドではありません）。
 
+**Ultra Mode（v0.12.0・Preview）**: CHANGELOG v0.12.0節 314-322行は、Settings > Developer > Feature Previews で有効にする Preview として、新しいチャットまたは進行中の通常チャットの「Ultra Mode」チップが、各タスクを専用の worker チャットに渡す conductor でそのチャットを動かすと記述します。サイドパネルの Board タブは、対応が必要なもの・停滞・実行中でクルーを表示します。**Remote dispatch**（Preview）は、Ultra Mode のチャットで Settings → Remote Crew に接続したマシン上でタスクを実行します（公式 Configuration ページ（Page updated 2026-11-11）168行は `work_ledger.remote_dispatch`、既定 `false`、接続したマシンがなければ何も送られないと記述）。`modules/crew-mode.md` 6-30行は、Crew Mode を composer のスイッチで、`agent.crew_mode_agent`（既定 `kirocrew-conductor`）の conductor でダッシュボードのチャットを動かす UI と記述します。Ultra Mode と Crew Mode が同じものかは、`crew-mode.md` 37行・5391行が Ultra Mode を Crew Mode の Preview の表記として扱う範囲でしか確認できていません。公式 Sessions ページ（Page updated 2026-11-11）に Ultra Mode の説明は見つかっておらず、公式 Configuration ページ 170行の「described under Sessions」との関係は未確認です。
+
 ## グローバルワークフローライブラリ
 
 セッションのワークフロー定義を**グローバルライブラリへ昇格**させ、セッションをまたいで再利用できます。
 
 | 操作 | 場所 |
 |---|---|
-| バージョンと系譜（lineage）の管理 | **Agent Capabilities → Workflows**（公式ページの表記。画面名の食い違いは下記参照） |
+| バージョンと系譜（lineage）の管理 | **Agent Capabilities → Workflows**（公式 Workflows ページの表記。v0.9.0 以降の画面は Customize。画面名の食い違いは下記参照） |
 | 保存済み定義の呼び出し | 任意のセッションで `/workflow <name>` |
 | Task Runner の plan との共有 | 同じライブラリを共有するため、以前使った plan が名前付きワークフローとして利用できる |
 
@@ -111,7 +119,10 @@ conductor エージェントは**単一セッションでは大きすぎる目�
 > |---|---|
 > | 公式 Workflows ページ（Page updated 2026-10-12） | **Agent Capabilities → Workflows** |
 > | CHANGELOG v0.9.0節 150-151行（`99e6253`） | Agent Capabilities の名称が **Customize** になった |
-> | `modules/workflows.md` 912行・932行（v0.9.0、`99e6253`） | **Customize > Workflows**（**Workflow library** と **Runs** の2つのビューを持つ） |
+> | `modules/workflows.md` 912行・932行（v0.9.0、`99e6253`）。v0.12.2 では 1174行・1194行・1771行（`b659923`） | **Customize > Workflows**（**Workflow library** と **Runs** の2つのビューを持つ） |
+> | 公式 Configuration ページ（Page updated 2026-11-11）33行 | エージェントと crewmate の設定は Settings の外のサイドバー **Customize** にある（0.9 より前は **Agent Capabilities**） |
+
+公式ページ同士でも呼称が異なります（Workflows ページは Agent Capabilities、Configuration ページは Customize）。
 
 リポジトリの仕様書（`modules/workflows.md` 857-882行・1243行、v0.9.0）は、ライブラリを次のように記述しています。
 
@@ -161,7 +172,7 @@ conductor エージェントは**単一セッションでは大きすぎる目�
 
 同梱の **Workflows** アプリは、ワークフローの作成・検証・実行監視を行うダッシュボード面を提供します。
 
-**このアプリは無効かつメインのアプリカタログから隠された状態で出荷されます**（公式ページ「It ships disabled and hidden from the main app catalog by default」）。v0.11.1 の builtin App 実測では、`workflows` は既定で無効（`defaultEnabled` が偽）であることを確認しました（`src/kiro_crew/apps/builtins/*/app.json`、`fe6f5be`）。「メインのアプリカタログから隠されている」点は、実測した項目に含まれず確認できていません。CLI から有効化します。
+**このアプリは無効かつメインのアプリカタログから隠された状態で出荷されます**（公式ページ「It ships disabled and hidden from the main app catalog by default」）。v0.11.1 の builtin App 実測では、`workflows` は既定で無効（`defaultEnabled` が偽）であることを確認しました（`src/kiro_crew/apps/builtins/*/app.json`、`fe6f5be`）。v0.12.2 では `src/` を解析していないため、既定の有効無効は未測定です。「メインのアプリカタログから隠されている」点は、実測した項目に含まれず確認できていません。CLI から有効化します。
 
 ```bash
 kirocrew app enable workflows
@@ -175,12 +186,45 @@ kirocrew app enable workflows
 
 ### ワークフロースクリプトの `ctx`（仕様書の概要）
 
-`modules/workflows.md` 91-175行（v0.9.0、`99e6253`）が定義するスクリプトの入口 `ctx` について、本サイトが確認できた範囲です。
+`modules/workflows.md` 91-190行付近（v0.12.2、`b659923`。v0.9.0 では 91-175行）が定義するスクリプトの入口 `ctx` について、本サイトが確認できた範囲です。
 
 - **入力**: `args`（run の引数）・`now`（呼び出し側が渡す、run 全体で固定された開始時刻の文字列）・`owner_dm`・`budget`（トークンの計上）。スクリプトからは `time`・`random`・`uuid`・`datetime` に到達できず、`ctx.now` が唯一の時計です
 - **`ctx.agent(prompt, *, label, phase, schema, model, agent, effort, cwd, session, nudge)`**: 既定では呼び出しごとに新しい独立したセッション（Subagent）を使います。`session=<key>` を渡すと名前付きの共有セッションで動きます。`schema=` を渡すと検証済みの値か、再試行のあとの `None` になります。`agent()` が送出する例外は `BudgetExceeded` だけで、ほかの失敗は呼び出しごとに `None` になり、理由が記録されます（`modules/workflows.md` 154-163行）
-- 仕様書自身が「Open question」として、`effort` と呼び出しごとの `nudge` は凍結されたシグネチャに含まれるが、同梱の実行関数がどちらも読まないため現状では効果がないと記述しています（同 170-173行）
-- ほかに、同仕様書は `ctx` の節として Scheduling combinators・Concurrency・Progress・Budget・ports native to Kiro Crew を持ちます。これらの中身は本サイトでは確認できていません
+- **`effort`（v0.12.2 の仕様書）**: 同梱の2つのアダプタ（`agent_exec.build_agent_fn`・`agent_pool.build_pooled_agent_fn`）は `effort` を `reasoning_effort_override` として `get_or_create` に渡します。`spawn_run` と同じ上書きで、crew の pin と設定の既定より優先されます。`kiro_crew.effort.EFFORT_LEVELS` 以外の値は、セッションを確保する前にステップを `WorkflowEffortInvalid` で失敗させます。空（`None`・`""`）は何も渡しません。run 全体の `effort` の既定はありません。effort をセッションの設定オプションとして取るハーネス（KAS・Codex）には、warm 再利用のあとに `provider.change_effort` で再送します（`modules/workflows.md` 169-186行）
+- **`nudge`（v0.12.2 の仕様書）**: 仕様書は「Open question」として、呼び出しごとの `nudge` は凍結されたシグネチャに含まれるが、同梱の実行関数のどちらも読まないため現状では効果がないと記述しています（同 187-189行。v0.11.1 の仕様書は `effort` と `nudge` の両方を同じ状態と記述していました）
+- **注入されるポート関数（v0.12.2 の仕様書）**: `nudge`・`approve`・`send_slack`・`send_message`・`open_session`・`send_to_session`・`set_session_mode` の7つで、v0.11.1 の仕様書は4つを記述していました。出荷されているゲートウェイで配線されているのは `nudge` と、`session_port` が注入されたときの `open_session`・`send_to_session`・`set_session_mode` です。`ctx.cron`・`ctx.memory`・`ctx.learn`・`ctx.knowledge`・`ctx.approve`・`ctx.send_slack`・`ctx.send_message` を参照するスクリプトは、実行前の surface check で拒否されます（`modules/workflows.md` 340-362行）。**CHANGELOG v0.12.0〜v0.12.2 にこの変更の説明は見つかっていません（仕様書の差分のみ）**
+- **セッション動詞（同 365-400行）**: 起動元のセッションとして動きます。起動元のセッションが必要で、空・`cron:` キー・無人スロット（`cron-`・`workflow-`）は `no_launching_session` で拒否されます。`open_session`・`send_to_session` は、run のメモリモードが `persistent` のときだけ使え、それ以外は `restricted_memory_mode` です。`send_to_session` は起動元が作ったセッションにだけ届き（`not_creator`）、`set_session_mode` は `normal`・`trust_reads`・`trust` の順位を上げず、下げるだけです
+- ほかに、同仕様書は `ctx` の節として Scheduling combinators・Concurrency・Progress・Budget を持ちます。これらの中身は本サイトでは確認できていません
+
+## v0.12.0 以降の変更
+
+本節は v0.11.2・v0.12.0・v0.12.1・v0.12.2 の範囲の変更を扱います。CHANGELOG の日付は v0.12.0=2026-11-05、v0.12.1=2026-11-09、v0.12.2=2026-11-11 です（v0.11.2 に CHANGELOG の版節はありません）。公式 Workflows ページ（Page updated 2026-10-12）に変更はありません。**仕様書の差分にだけあり、CHANGELOG・Release 本文に説明がない項目には、その旨を注記します。**
+
+### 呼称（Mate から Bot へ）
+
+v0.12.0 で、画面・プロンプト・言語の Mate の呼称が **Bot** に変わりました（CHANGELOG v0.12.0節 194行）。コード識別子・設定キー・API パスは crewmate のままです。公式 Workflows ページ・Configuration ページは「crewmate」を使います。
+
+### conductor の既定パトロールと member（Bot）のスロット
+
+`modules/monitor-architecture.md` 147-153行（v0.12.2）は、既定パトロールの bind について次のように記述します。**CHANGELOG v0.12.0〜v0.12.2 に説明は見つかっていません（仕様書の差分のみ）。**
+
+- crew の conductor は、引き続き拒否されます
+- member（crewmate）のスロットは、証明された呼び出し元自身のスレッドで、固定パトロールとしてだけ受け付けます（`autonudge_authz.admits_member_default_patrol`）。トラストの記録は「default-patrol grant」で自己 arm ではなく、発火時の guard は、保存済みの行が固定パトロール（`conductor_patrol.is_fixed_patrol_payload`）のままのときだけ wake を許します
+- 同 174-180行: member の呼び出し元が作業台帳を持つときは固定パトロールだけが得られます。cron・app・sub-agent のターンも、そのスレッドで同じ固定パトロールを arm できますが、それ以外は arm できません。仕様書は、リポジトリの所有者がこの残余を承認したと記述します。crew の呼び出し元は引き続き拒否されます
+- 既定パトロールの値（gated・600 秒・300 サイクル・86400 秒）と、監視ループの静かな間隔の床（10 と、`work-ledger` の 40）は変わっていません
+
+### `/workflow` と Task Runner の無効化
+
+- **`/workflow ` のメニュー（v0.12.0）**: `/workflow ` と入力すると、保存済みのワークフローの一覧メニューが開きます（CHANGELOG v0.12.0節 245行）
+- **キャンセルされたステップと保存済み task plan（v0.12.2）**: キャンセルされたステップは、ワークフローと Task Runner の並列グループで失敗として扱われます。Task Runner を無効にしている間は、保存済みの task plan 形式のワークフローが拒否されます（CHANGELOG v0.12.2節 37行）。仕様書（`modules/taskrunner.md` 827-838行）は、`POST /api/workflows/definitions/{ref}/run` が 409 `app_disabled`、`/workflow <name>` が同じ文面で拒否し、`workflow_run` MCP ツールが拒否を中継し、保存済みの Python ワークフローはこのスイッチを読まないと記述します
+
+### PR watch（v0.12.1・v0.12.2）
+
+- **判定にかかわらず起こす条件（仕様書）**: 判定（judge）が QUIET と答えた tick でも、最後に配送したターンの基礎に無い失敗チェックや新しい競合があれば、判定にかかわらず起こします（`modules/babysit-pr-watch.md` 158-172行「Delivered-blocker basis」）。仕様書の差分のみで、CHANGELOG に説明は見つかっていません
+- **レビュー待ちだけの状態（仕様書）**: `gh-pr` の watch は、draft でなく・`MERGEABLE`・全チェックが完了して失敗がなく・`REVIEW_REQUIRED` の状態で、40 tick の静かな床を使います（`modules/monitor-architecture.md` 209-212行）
+- **CHANGELOG v0.12.2節 37行**: 100 件を超えるチェックがすべて通った PR を review ready とします。rate limit は再試行可能のままです。GitLab の merge request は、他のブロッカーの後ろで conflicting と報告されます。Azure DevOps は最新のステータスだけを数えます
+
+出典: CHANGELOG.md v0.12.0節 194行・245行、v0.12.2節 37行、`modules/monitor-architecture.md` 147-153行・174-180行・209-212行、`modules/babysit-pr-watch.md` 158-172行、`modules/taskrunner.md` 827-838行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ## v0.11.1での変更
 
@@ -195,7 +239,7 @@ kirocrew app enable workflows
 - **人が止めた**無効な記録は残し、理由 `user-stopped` で arm を拒否します。拒否は WARNING としてログに残り、bind 自体は成功します
 - bind の応答は `patrol: armed | existing | refused | unsupported` に加えて、`patrol_reason` を返します。値は `no-loop`・`replaced-system-stopped`・`active-work-ledger`・`active-other-watch`・`user-stopped`・`outside-arm-refused`・`session-cannot-host-loop`・`arm-failed`・`autonudge-disabled`・`no-ledger` です。`patrol_note` は、bind の後に `work-ledger` の watch が有効でない場合、conductor 自身が同じターンで `monitor_start` を張るよう伝えます
 - `session_create`（`POST /api/session-control/create`。dry run でないもの）も dispatch として同じ `ensure_patrol` を呼び出し元に実行し、応答に同じ項目が付きます。作業台帳を持たない呼び出し元には何も張らず（`no-ledger`）、そのことが応答に書かれます
-- crew／member の conductor は、引き続き拒否されます
+- crew の conductor は拒否されます。member（crewmate。v0.12.0 以降の画面の呼称は Bot）のスロットについては、v0.12.2 の仕様書が別の記述を持ちます（[v0.12.0 以降の変更](#v0120-以降の変更)）
 - 値は変わっていません（gated・600秒・300サイクル・86400秒）。既定パトロールの印 `default_patrol: true` も同じで、conductor 自身の `monitor_start`・`monitor_watch`、人のダッシュボードからの作成、チャネルからの arm が有効な既定パトロールを置き換える点も同じです
 
 出典: `modules/monitor-architecture.md` 136-165行（v0.9.0 では 129-146行）。
@@ -295,20 +339,20 @@ CHANGELOG v0.8.0節 526-536行（`99e6253`）は、次を記述します。
 ### 永続化されたワークフロー呼び出し（durable workflow calls）
 
 - 受け付けたワークフローのエージェント呼び出しは、Subagent・Task Runner のステップと**同じ永続タスクキュー**を使います。キューにある呼び出しは Gateway の再起動を生き残り、起動後にスケジューリングを再開します。ワークフローの run の状態と完了したエージェントの結果は Workflows の画面から引き続き参照できます（公式ページ「Durable workflow calls」／CHANGELOG 309-313行）
-- 仕様書は、各 `ctx.agent()` 呼び出しが共有の runner lane を通じて `workflow_agent` 行として受け付けられ、その lane の上限が**適応的並行（adaptive concurrency）**の実効上限に従う（`agent.adaptive_concurrency_mode=fixed` で固定）と記述します（`workflows.md` 217-224行、`c67c506`。v0.9.0 では 227-234行）。また、ワークフローのエージェント並行数は設定できず、4 に固定されていると記述されています（`modules/workflows.md` 1444行、`modules/subagent.md` 175行、`99e6253`）
+- 仕様書は、各 `ctx.agent()` 呼び出しが共有の runner lane を通じて `workflow_agent` 行として受け付けられ、その lane の上限が**適応的並行（adaptive concurrency）**の実効上限に従う（`agent.adaptive_concurrency_mode=fixed` で固定）と記述します（`workflows.md` 217-224行、`c67c506`。v0.9.0 では 227-234行）。また、ワークフローのエージェント並行数は設定できず、4 に固定されていると記述されています（`modules/workflows.md` 1444行、`modules/subagent.md` 175行、`99e6253`。v0.12.2 では `modules/workflows.md` 1815行、`modules/subagent.md` 275行で、値は変わっていません）
 - キュー・適応的並行の設定キーと挙動は [06_autonomy.md](06_autonomy.md#v070での変更subagent永続タスクキュー適応的並行) を参照してください
 
 出典: <https://kiro.dev/docs/crew/features/workflows/>（Page updated 2026-09-25）、CHANGELOG.md v0.7.0節（`c67c506`）。
 
 ## 未確認事項
 
-- ワークフロースクリプトが使える API のうち、`ctx.agent()` と入力以外の詳細（`modules/workflows.md` の Scheduling combinators・Concurrency・Progress・Budget・ports の各節。上記「ワークフロースクリプトの `ctx`」参照）
-- conductor エージェントの名称と、Agent Capabilities（v0.9.0 では Customize）上での扱い（builtin agent か組み込み機能か）。公式ページは名称を挙げていない。`modules/pipeline-conductor.md` は `kirocrew-pipeline-conductor`（1つのリポジトリの issue／PR パイプラインを、ワーカーのセッション群として監督するエージェント）を記述するが、公式ページの conductor との関係は確認できていない
+- ワークフロースクリプトが使える API のうち、`ctx.agent()`・入力・ポート関数以外の詳細（`modules/workflows.md` の Scheduling combinators・Concurrency・Progress・Budget の各節。上記「ワークフロースクリプトの `ctx`」参照。`effort` は v0.12.2 の仕様書で記述が確認でき、効果がないと仕様書が記述するのは `nudge` だけです）
+- conductor エージェントの名称と、Agent Capabilities（v0.9.0 では Customize）上での扱い（builtin agent か組み込み機能か）。公式ページは名称を挙げていない。`modules/crew-mode.md` 6-30行（v0.12.2）は `agent.crew_mode_agent` の既定を `kirocrew-conductor` と記述するが、公式ページの conductor との同一性は確認できていない。`modules/pipeline-conductor.md` は `kirocrew-pipeline-conductor`（1つのリポジトリの issue／PR パイプラインを、ワーカーのセッション群として監督するエージェント）を記述するが、公式ページの conductor との関係は確認できていない
 - ライブラリのリビジョン数の上限（保存先は確認済み: [グローバルワークフローライブラリ](#グローバルワークフローライブラリ)参照）
-- `docs/system-specs/modules/workflows.md`（v0.9.0 で 1751行、v0.11.1 で 1815行。v0.11.1 では前回版との差分のうち[v0.11.1での変更](#v0111での変更)に書いた箇所だけを確認）の全体と `pipeline-conductor.md` の本文（本サイトでは `ctx` の入口・ライブラリ・ceilings・起動のアクセス制御・Configuration のみ確認。公式ページを主な出典としている）
+- `docs/system-specs/modules/workflows.md`（v0.9.0 で 1751行、v0.11.1 で 1815行。v0.12.2 では前回版との差分のうち[v0.12.0 以降の変更](#v0120-以降の変更)と `ctx` の節に書いた箇所だけを確認）の全体と `pipeline-conductor.md` の本文（本サイトでは `ctx` の入口・ライブラリ・ceilings・起動のアクセス制御・Configuration のみ確認。公式ページを主な出典としている）
 - goal chip に表示される予算（budget）の既定値と設定可否（v0.6.0 時点の公式ページの例 `23/24` の `24` を含め、既定値は確認できていない。v0.9.0 の仕様書 `modules/monitor-architecture.md` 126-160行は、conductor の既定パトロールの予算を 300 サイクル・86400 秒と記述するが、goal chip の表示値との対応は記述が見つかっていない）
-- 監視ループが KAS バックエンドで動くかどうかの現行の記述（v0.6.0 時点の公式ページにあった「Monitor loops also work on KAS」は v0.7.2 時点の公式ページから削除されている。公式 Agent Backends ページ（Page updated 2026-10-12）は Monitor controls がすべてのバックエンドで動くと記述する。[15_agent-backends.md](15_agent-backends.md#バックエンドをまたいで同じもの)参照）
-- interrupt controller の対象（公式ページの「eligible polling cron」と、仕様書の `irq.poll` のみとの関係。[エージェントが制御する監視ループ](#エージェントが制御する監視ループ)の表を参照）
+- 監視ループが KAS バックエンドで動くかどうかの現行の記述（v0.6.0 時点の公式ページにあった「Monitor loops also work on KAS」は v0.7.2 時点の公式ページから削除されている。公式 Agent Backends ページ（Page updated 2026-11-11）は Monitor controls がすべてのバックエンドで動くと記述する。[15_agent-backends.md](15_agent-backends.md#バックエンドをまたいで同じもの)参照）
+- interrupt controller の対象（公式ページ（Page updated 2026-10-12、変更なし）の「eligible polling cron」と、仕様書の `irq.poll` のみとの関係。[エージェントが制御する監視ループ](#エージェントが制御する監視ループ)の表を参照）
 
 > **解消済み**: 「ワークフロー呼び出しのキュー行の扱い」は、`modules/taskq.md` 31-40行・1355-1363行（`99e6253`）が、`workflow_agent` の行は共有の `RunnerAdmission` が書き、再起動後は reconciler が付ける `awaiting_adapter` を `WorkflowService.attach_task_admission` の採用処理が settle すると記述している（ワークフローの run は個々の呼び出しの行から再開せず、自身のレジストリから再開する）ため、未確認事項から除きました。`awaiting_adapter` は復旧の引き継ぎ用の印で、本来のディスパッチ経路ではないと記述されています（詳細は [06_autonomy.md](06_autonomy.md#未確認事項)）。ライブラリの保存先パスも、`modules/workflows.md` 862行で確認できたため除きました。
 

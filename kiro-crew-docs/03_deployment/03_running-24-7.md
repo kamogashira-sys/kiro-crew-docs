@@ -14,6 +14,9 @@
 **出典**（v0.11.1での再検証: macOS のサービス・`stop`/`restart`・MicroVM レーン・Usage タブ・リバースプロキシ・Tailscale・Docker）: CHANGELOG.md v0.10.0節・v0.11.0節・v0.11.1節、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-crew-on-microvm.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cloud.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.11.1）: <https://kiro.dev/docs/crew/system/>（Page updated 2026-10-20）・<https://kiro.dev/docs/crew/features/multi-instance/>（Page updated 2026-10-20）・<https://kiro.dev/docs/crew/running-24-7/>（Page updated 2026-08-04）
+**出典**（v0.12.2での再検証: `restart --when-idle`・`stop`/`restart`/`service install` の拒否・macOS の再起動・Docker の `BUNDLE_KAS`・Web Push・Shared Crew・ガバナンスによる bind の絞り込み・`resource_limits`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.12.2）: <https://kiro.dev/docs/crew/running-24-7/>（Page updated 2026-10-28。前回の固定時点（2026-08-04 の記録）から本文のどの節が変わったかは、前回の本文が手元に無く特定していません）・<https://kiro.dev/docs/crew/system/>（Page updated 2026-11-12）・<https://kiro.dev/docs/crew/features/multi-instance/>（Page updated 2026-11-11）
 
 ---
 
@@ -40,7 +43,7 @@ Crewは、SlackボットやCronジョブ、Task Runnerがデスクから離れ�
 kirocrew service install    # ユニットを登録して起動
 kirocrew service status     # 稼働状態を確認
 kirocrew logs -f            # ライブログを追跡
-kirocrew restart            # atomicな再起動（systemd）または launchctl kickstart -k（launchd。unload+load は使わない）
+kirocrew restart            # atomicな再起動（systemd）。macOS（launchd）は `modules/cli.md` が launchctl kickstart -k、公式ページが unload+load と記述（下記の食い違い注記）
 kirocrew service uninstall  # 削除
 ```
 
@@ -56,16 +59,23 @@ Linuxではインストール時にsudoを1回要求してユニットファイ�
 - **自動ログインをオフにした Mac（SSH や Tailscale だけで使う Mac mini など）では、再起動後にログインするまで Gateway が上がりません。** ログインすれば自動で上がります。毎回の再起動後に Gateway を上げたい場合は、そのユーザーの自動ログインをオンにするか、再起動のたびに 1 回ログインします
 - SSH から確かめるには、`launchctl print "gui/$(id -u)/dev.kirocrew.gateway"` と `lsof -nP -iTCP:5476 -sTCP:LISTEN` を使います（別のポートなら `dashboard.url` や `KIROCREW_PORT` の値に替えます）。ログイン前は前者が `gui` ドメインが見つからないと答え、後者は何も出しません。SSH で `service install` を実行したときに誰もログインしていなければ、ジョブは `user/<uid>` に入ります
 - 前回のブートから残った `~/.kiro/crew/gateway.lock` は安全です。ロックは実行中のプロセスが保持し、再起動で解放されるので、削除しません。起動がロックの保持で拒否されたときは、実際に何かのプロセスが保持しています（`lsof ~/.kiro/crew/gateway.lock` で分かります）
-- `kirocrew restart` は macOS では `launchctl kickstart -k`（`gui/<uid>`、次に `user/<uid>`）を使います。`unload`+`load` は使いません。Gateway 自身から実行すると `unload` が呼び出し元に SIGTERM を送り、`load` が走らないためです
+- `kirocrew restart` は macOS では `launchctl kickstart -k`（`gui/<uid>`、次に `user/<uid>`）を使い、`unload`+`load` は使わないと、`modules/cli.md` 2462-2466行（v0.12.2）は記述します。Gateway 自身から実行すると `unload` が呼び出し元に SIGTERM を送り、`load` が走らないためと、同行が説明しています。**公式ページは異なる記述です**（下記の食い違い注記）
 
-> **以前の本サイトの記述の訂正**: 本節の冒頭は以前、macOS も「システムレベルのサービス」で「起動時は自動起動する」と書き、`restart` を「unload+load（launchd）」と書いていました。macOS の LaunchAgent はログイン時に起動し、`restart` は `kickstart -k` です。これは本サイトの誤りで、v0.9.0 の `cli.md` 241行も `service install` が LaunchAgent を書くと記述していました。ログイン時のみ起動する旨を明記した `install.md` の記述は、v0.11.0 タグから確認できます（v0.10.0 タグの `install.md` にはありません）。
+> **以前の本サイトの記述について**: 本節の冒頭は以前、macOS も「システムレベルのサービス」で「起動時は自動起動する」と書いていました。macOS の LaunchAgent はログイン時に起動します（v0.9.0 の `cli.md` 241行も `service install` が LaunchAgent を書くと記述していました）。ログイン時のみ起動する旨を明記した `install.md` の記述は、v0.11.0 タグから確認できます（v0.10.0 タグの `install.md` にはありません）。`restart` の方式については、本サイトは以前 `unload+load` と書き、v0.11.1 で `kickstart -k` に直しました。**v0.12.2 の公式ページは `unload+load` と記述しているため、「本サイトの誤り」とは断定せず、下の食い違いとして両方を示します。**
+
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（macOS の `kirocrew restart` の方式）
+> - リポジトリ `docs/system-specs/modules/cli.md` 2462-2466行（`b659923`。v0.11.1 では 1942-1950行）: `launchctl kickstart -k <domain>/<label>`（`gui/<uid>`、次に `user/<uid>`）を使い、`launchctl unload` + `load` は使わない
+> - 公式 `running-24-7/` ページ（`docs_md/running-24-7.md` 20行。Page updated 2026-10-28）: 「atomic restart (systemd) or unload+load (launchd)」
+> - 公式 `interfaces/cli-reference/` ページ（`docs_md/interfaces__cli-reference.md` 82行。Page updated 2026-11-06）: 「Atomic on systemd; unload + load on launchd」
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（macOS で起動時に自動起動するか）
-> - `docs/system-specs/modules/cli.md` 358行（`fe6f5be`）: `kirocrew service install` を「system-level systemd service (Linux) or launchd LaunchAgent (macOS)」とし、「Auto-restarts on crash, auto-starts on boot」と記述（プラットフォームの区別なし）
-> - `docs/guides/install.md` 805-808行・`docs/guides/macos-troubleshooting.md` 127-159行: macOS ではログイン時に起動し、ブート時には起動しない
+> - `docs/system-specs/modules/cli.md` 377行（`b659923`。v0.11.1 では 358行）: `kirocrew service install` を「system-level systemd service (Linux) or launchd LaunchAgent (macOS)」とし、「Auto-restarts on crash, auto-starts on boot」と記述（プラットフォームの区別なし）
+> - `docs/guides/install.md` 845-849行・`docs/guides/macos-troubleshooting.md` 179-222行（v0.11.1 では 805-808行・127-159行）: macOS ではログイン時に起動し、ブート時には起動しない
+>
+> v0.12.2 でも食い違いは継続しています。
 
-出典: `docs/guides/install.md` 805-808行、`docs/guides/macos-troubleshooting.md` 127-170行、`docs/system-specs/modules/cli.md` 358・1942-1950行
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+出典: `docs/guides/install.md` 845-849行、`docs/guides/macos-troubleshooting.md` 179-222行、`docs/system-specs/modules/cli.md` 377・2462-2466行
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。v0.11.1 の行番号は 805-808行・127-170行・358・1942-1950行）
 **これらは仕様書・ガイドの差分で確認したもので、CHANGELOG・Release 本文は説明していません。**
 
 ### `kirocrew stop` / `restart` はデスクトップアプリが管理する Gateway を拒否します（v0.11.1）
@@ -78,6 +88,21 @@ Linuxではインストール時にsudoを1回要求してユニットファイ�
 出典: `docs/system-specs/modules/cli.md` 356-357・1786-1792・1811-1820・1951-1956・1995-2004行
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 出典: CHANGELOG.md v0.11.1節 45-48行（`fe6f5be`）。`restart` の表示の詳細と `/api/shutdown` の送信方法は仕様書の差分で確認したもので、CHANGELOG は「another gateway still serves the port」としか説明していません
+
+### v0.12.2での変更（`restart`・`stop`・`service install`・更新）
+
+v0.11.2・v0.12.0・v0.12.1・v0.12.2 に「Before you upgrade」節はありません。以下のうち、CHANGELOG が説明する項目には出典の行を付けました。それ以外は **`modules/cli.md` の差分で確認したもので、CHANGELOG・Release 本文は説明していません**。
+
+- **更新は実行中の Gateway を再起動しません**（CHANGELOG.md v0.12.2節 11行）: 新しい版はバックグラウンドで取得され、ダッシュボードの Update ボタンは更新を次の起動に「armed」にするだけです。適用は次の起動時（`update_boot_apply`）で、無人の経路は実行中の Gateway を再起動しません。ダッシュボード・デスクトップアプリの Restart ボタン、`kirocrew restart`、Slack の `/kirocrew restart` は人が押す明示操作で、例外として残り、armed な更新は再起動後の起動で適用されます（`modules/cli.md` 2356-2359・3143-3160行。3143行以降は 2026-11-10 の保守者判断の記述）
+- **`kirocrew restart --when-idle [--max-wait SECONDS]`**（`modules/cli.md` 2339-2410行。CHANGELOG に説明なし）: 何も実行中でないときだけ再起動します。実行中なら件数を表示し、10 秒ごとに `--max-wait`（既定 600 秒、`0` は1回だけ確認）まで確認し続けます。期限まで busy のままなら exit 75、ゲートを持たない旧 Gateway には exit 69、アイドルを確認できなければ exit 78 です。`--max-wait` を `--when-idle` なしで使うと exit 2 です。Remote Crew の Update と Restart の操作は、リモート側で `restart --when-idle --max-wait 0` を実行します。**公式 `interfaces/cli-reference/` ページ（80-84行）には `--when-idle` の記載がありません**
+- **`kirocrew restart` の拒否**（CHANGELOG.md v0.12.1節 130-132行、`modules/cli.md` 376行）: インストール済みのサービス（自分のユニットまたは launchd エージェント）が止まっていて、Gateway も動いていないとき（`kirocrew stop` のあとなど）は、何も起動せず exit 1 です。ユニットファイルのパスとスコープ（`system`・`user`・`launchd`）を示す 1 行の案内が出ます。ポートが別のプロセスに使われているときは、保持者を名指しして `--port` を勧めます
+- **`kirocrew stop` の拒否**（CHANGELOG.md v0.12.2節 33行「a refused systemd stop is reported instead of success」、`modules/cli.md` 375行）: systemd がどのスコープでも停止を拒否した（sudo または polkit が拒否）ときは、成功とせず exit 1 で、ポート経由の停止へは落とさず、手で実行するコマンドを示します。`kirocrew.service` が、別のユニットの実行中の alias のときも拒否します。デスクトップアプリが管理する Gateway かの判定では、Windows は `gateway.lock` が保持者の pid を隠すため `run/gateway-<port>.pid` の記録を使います
+- **`kirocrew service install`**（`modules/cli.md` 377行。CHANGELOG に説明なし）: systemd が起動していない Linux ホスト（`/run/systemd/system` が無い。PID 1 が別のものであるコンテナや、systemd を有効にしていない WSL）では、`sudo` の実行も書き込みも行わず exit 1 で拒否し、`kirocrew gateway` を自前の supervisor で動かすよう案内します。ユニットの `User=` は `$SUDO_USER`（root 以外）→ `$USER` → `$LOGNAME` → uid の passwd エントリの順に決まり、root になるときは拒否されます
+- **`kirocrew update`**: ダッシュボードのビルドが失敗すると exit 1 で止まり、再起動の案内を出しません（ログは `<データホーム>/logs/frontend-build.log`）。各更新経路は、そのリリースがピン留めする KAS エンジンも入れます（CHANGELOG.md v0.12.0節 304行）。成功したときは、どのインストール形態でも再起動の案内で終わります（`modules/cli.md` 373・1796行以降・1900-1978行。詳細は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md)）
+
+出典: `docs/system-specs/modules/cli.md`（375-377・2339-2552・3143-3160行）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+出典: CHANGELOG.md v0.12.0節 304行・v0.12.1節 130-132行・v0.12.2節 11・33行（`b659923`）
 
 ### Linuxのサービス管理（systemd の system／user の2スコープ）
 
@@ -114,6 +139,20 @@ docker exec -it kirocrew kiro-cli login
 docker exec kirocrew kirocrew token --ttl 2h
 ```
 
+### v0.12.2での変更（Docker）
+
+- **KAS エンジンの焼き込み（`BUNDLE_KAS`）**（`docs/guides/docker.md` 442-479行。**CHANGELOG に説明なし**）: 既定のイメージは KAS エンジンを持ちません。`agent.kas_bundle`（既定オフ）を使うには、先に `docker exec <container> kirocrew kas install` が要り、約 55 MB がホームのボリュームにダウンロードされます。エンジンを入れたイメージは、`docker/Dockerfile` に `--build-arg BUNDLE_KAS=1` を渡してビルドすると作れます（約 370 MB 増）。エンジンは `/usr/local/share/kirocrew/kas`（root 所有。ホームのボリュームの外）に入り、イメージが `KIROCREW_BUNDLED_KAS_DIR` を ENV に設定し、`kirocrew kas status` は `(built into the app)` と表示します。ボリュームの `kirocrew kas install` で入れたエンジンが優先されます。`BUNDLE_KAS` の既定は `0` で、`docker.md` は理由を、経路がシャドウテスト中（`agent.kas_bundle` が既定 `false`）で、展開したエンジンが約 370 MB を足すためと記述しています。経路を使うには `docker exec <container> kirocrew config set agent.kas_bundle true` のあと、コンテナを再起動します
+- **起動時のログインリンク**（`docker.md` 66-69行）: Gateway は、標準出力が端末のときだけ起動時のリンクを出します。デタッチ実行（`docker run -d`）と compose では出ないため、`docker logs` には素のダッシュボード URL と `kirocrew token` を示す1行が出ます
+
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（Docker で Gateway が起動時にリンクを出すか）
+> - リポジトリ `docs/guides/docker.md` 66-69行（`b659923`）: 起動時のリンクは標準出力が端末のときだけ。デタッチ実行と compose では出ない
+> - 公式 `running-24-7/` ページ（`docs_md/running-24-7.md` 65行。Page updated 2026-10-28）: 「The gateway also prints one link at boot, but by the time you read `docker logs` it has usually expired」（`docker exec` での発行を確実な方法とする）
+>
+> どちらの記述でも、上の `docker exec kirocrew kirocrew token --ttl 2h` による発行が確実な手順である点は同じです。
+
+出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://kiro.dev/docs/crew/running-24-7/>（Page updated 2026-10-28）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
 ### v0.11.1での変更（Docker）
 
 以下は `docs/guides/docker.md` の差分で確認したもので、**CHANGELOG・Release 本文は説明していません**。
@@ -140,19 +179,29 @@ ssh -L 5476:localhost:5476 user@your-host.example.com
 `~/.ssh/config`に`LocalForward`を設定すれば、`ssh your-host.example.com`実行時に自動でトンネルが張られます（macOS・Linux・Windows対応。Windows 10+はOpenSSHが標準搭載）。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（RAMの下限）
-> - 公式 `running-24-7/` ページ（`docs_md/running-24-7.md` 115行。Page updated 2026-08-04）: 「~10 GB minimum」
-> - リポジトリ `docs/guides/remote-and-mobile.md` 29-35行（`99e6253`）: 「there is no single published floor」（メモリ消費は同時セッション・サブエージェント・MCPサーバの数で変わると説明）
+> - 公式 `running-24-7/` ページ（`docs_md/running-24-7.md` 134行。Page updated 2026-10-28。v0.9.0 の取得時は 115行）: 「~10 GB minimum」
+> - リポジトリ `docs/guides/remote-and-mobile.md` 29行付近（`b659923`。v0.9.0 の `99e6253` では 29-35行）: 「there is no single published floor」（メモリ消費は同時セッション・サブエージェント・MCPサーバの数で変わると説明）
 >
-> Node.js については、公式 `running-24-7/` ページ114行が `slack-mcp` 向けに「Node 20+」と記述し（Page updated 2026-08-04 から変更なし）、リポジトリの `remote-and-mobile.md` 27-28行はダッシュボードのバンドルのビルド向けに `>=22.12.0` と記述して、`kirocrew doctor` が 22.12.0 未満で失敗するとしています。
+> Node.js については、公式 `running-24-7/` ページ133行（v0.9.0 の取得時は 114行）が `slack-mcp` 向けに「Node 20+」と記述し、リポジトリの `remote-and-mobile.md` 27-28行はダッシュボードのバンドルのビルド向けに `>=22.12.0` と記述して、`kirocrew doctor` が 22.12.0 未満で失敗するとしています。
 
-既存の状態（メモリ・設定・スキル・cron）を新しいリモートホストへ同期する場合は、リポジトリの`scripts/sync-to-remote.sh`が使えます。公式ページは、WALファイル（`memory.db-wal`・`memory.db-shm`）も同期が必要で、`.env`・`.local_secret`・`sel_hmac.key`はホスト固有のためコピーしてはいけない（初回起動時に再生成される）と記述しています（155・157行）。
+既存の状態（メモリ・設定・スキル・cron）を新しいリモートホストへ同期する場合は、リポジトリの`scripts/sync-to-remote.sh`が使えます。公式ページは、WALファイル（`memory.db-wal`・`memory.db-shm`）も同期が必要で、`.env`・`.local_secret`・`sel_hmac.key`はホスト固有のためコピーしてはいけない（初回起動時に再生成される）と記述しています（174・176行。v0.9.0 の取得時は 155・157行）。
 
-スクリプト自体の仕様は、リポジトリの `remote-and-mobile.md` 149-200行（`99e6253`）が次のように記述しています。
+スクリプト自体の仕様は、リポジトリの `remote-and-mobile.md` 149-200行（`99e6253`。v0.12.2 でも「Move your state to the new host」節は 149行から始まります）が次のように記述しています。
 
 - 一方向（ローカルがリモートを上書き）です。ポートを省くとスクリプトの `DEFAULT_PORT`（現在 `7779`）を使うため、標準のGatewayポート `5476` を明示します
-- `sqlite3` があれば `memory.db` を原子的な `.backup` で取ります。無い場合は警告して DB と WAL／SHM をそのままコピーするため、ローカルのGatewayが書き込み中は安全性が下がります。公式ページ159行も「atomic SQLite backup」を扱うと記述しており、WAL ファイルの同期を求める155行の警告とは、スクリプトを使うか手で同期するかの違いがあります（両ページの関係は本サイトでは裁定しません）
+- `sqlite3` があれば `memory.db` を原子的な `.backup` で取ります。無い場合は警告して DB と WAL／SHM をそのままコピーするため、ローカルのGatewayが書き込み中は安全性が下がります。公式ページ178行（v0.9.0 の取得時は159行）も「atomic SQLite backup」を扱うと記述しており、WAL ファイルの同期を求める174行（同 155行）の警告とは、スクリプトを使うか手で同期するかの違いがあります（両ページの関係は本サイトでは裁定しません）
 - `~/.kiro/agents/` はコピーされないので、カスタム agent 仕様は別に作り直します。旧形式の `lessons.jsonl` もコピーされないため、別に転送します
 - 設定は上書きしたあとに `dashboard.url` を修正するため、コピー前に旧形式のインライン資格情報が無いか確認します
+
+**v0.12.2 の追記（リモートホスト）**:
+
+- **Remote Crew のペインが、転送したダッシュボード越しに開かない場合**（`remote-and-mobile.md` 302-314行。CHANGELOG.md v0.12.2節 31行にも「remote crews forward every pane port」の記述があります）: Gateway は各 Remote Crew に、Gateway ホストのローカルポートで接続し、ペインはブラウザで `http://localhost:<そのポート>/` を読みます。ブラウザが別のマシンにあり、ダッシュボードのポートだけを転送していると、crew は `connected` なのにペインがタイムアウトします。ペインのエラーはポートを名指しし、各 crew のペインのポートを同じ番号で転送する `ssh -L` の1行を示します（ダッシュボードの転送と併用するか、ダッシュボードを Gateway ホストで開きます）。デスクトップアプリは、SSH トンネルを保持しているときにペインのポートを自動で転送します
+- **ガバナンスによる絞り込み**（同 249-255行。CHANGELOG に説明なし）: ポリシーの `bind_address` のリストは、載っていない `KIROCREW_BIND` の値を拒否し（Gateway は `127.0.0.1` に bind します）、`dashboard_origins` のリストは載っていない追加 origin を落とします。エンタープライズビルドは、ポリシーが名指しするまでどちらも許可しません。Tailnet は `capabilities.tailnet_origin` だけに従い、ポリシーがオンにするまで `kirocrew tailnet up` とダッシュボードのカードは「Tailnet is off by policy」と答えます
+- **Service worker の再試行**（同 780-790行。低優先度）: 初回訪問・新しいブラウザプロファイル・「Clear cache and reload」の後の読み込みで起動モジュールの読み込みに失敗すると、最大 3 回自動でリロードし、それでも失敗なら「Kiro Crew did not load」と **Clear cache and reload** ボタンを出します
+- **`kirocrew doctor` のポート**（`remote-crew-on-ec2.md` 153-159行。低優先度）: `doctor` が表示するポートは、`doctor` を実行するシェルの `KIROCREW_PORT` → `dashboard.url` のポート → 5476 の順で決まります。サービスが `KIROCREW_PORT` を設定していてシェルには無い場合、表示と Gateway の実ポートがずれることがあります。既定のポート 5476 は変わりません
+
+出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-crew-on-ec2.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ## モバイルアクセス
 
@@ -164,18 +213,27 @@ ssh -L 5476:localhost:5476 user@your-host.example.com
 
 ダッシュボードトークンは既定1時間（最大20時間まで設定可）、presigned linkのクリック有効期限は5分です。
 
+### v0.12.2での変更（通知・Shared Crew）
+
+- **閉じたアプリへの通知は Web Push だけです**（`remote-and-mobile.md` 794-804行。CHANGELOG.md v0.12.0節 268行に「Push when closed」の記述があり、公式 `configuration/` ページ159行（Page updated 2026-11-11）にも記載があります）: 各端末で Settings → Notifications → Desktop alerts → **Notify me even when Kiro Crew is closed** をオンにします。ダッシュボードが Web Push の購読を登録し、ミュート・passive でない通知は、インストール済みのアプリが閉じている・バックグラウンドにあるときも届きます。Web Push にはダッシュボードを HTTPS で提供することが要り、iOS では iOS 18.4 以降と、ホーム画面に追加したアプリが要ります。オフのときは、通知にアプリを開いておく必要があります。**v0.11.1 の同ガイドは「Web Push の購読は無く、通知にはアプリを開いておく必要がある」と記述していました**
+- **Shared Crew（Preview・既定オフ）**（`remote-and-mobile.md` 928-1093行。CHANGELOG.md v0.12.0節 321行）: Feature Previews で Shared Crew をオンにして Gateway を再起動するか、Gateway の環境に `KIROCREW_SHARED_CREW_PREVIEW=1` を設定すると、Settings > People と直接リンクが現れます。直接リンクをオンにする（既定オフ）と、Gateway は Crew のマシンの Tailscale アドレスでも待ち受け、Settings > People にトークンの付かないリンクが出ます。**既定（`dashboard.shared_crew.local_authorization` が `false`）では、Tailscale のアクセスルールでこのマシンに到達でき、検証済みでタグの無い人なら、Crew の招待が無くても開けます。** 入れる人を決めるのは Tailscale で、Crew 側に待機リストや承認の手順はありません。そのマシン自身の Tailscale アカウントは、設定・API キー・招待を含む所有者の権限を持ちます。最初の招待の前に、チームメンバーがすべてのセッションと Crew のメモリを見られることを確認する警告が 1 回出ますが、この警告は直接リンクでのアクセスを止めません。運用の詳細はガイドの該当節と `docs/system-specs/modules/shared-crew.md` を参照してください。本サイトのセキュリティ解説は [01_features/09_security.md](../01_features/09_security.md) を参照してください
+
+出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+出典: CHANGELOG.md v0.12.0節 268・321行（`b659923`）
+
 ### v0.11.1での変更（リバースプロキシ・Tailscale）
 
 以下は `docs/guides/remote-and-mobile.md` の差分で確認したもので、**CHANGELOG・Release 本文は説明していません**（v0.9.0 のガイドには、これらの節がありません）。
 
-- **リバースプロキシの背後に置く**（556行〜の新節「Behind a reverse proxy」）: ダッシュボード全体（ページ・API・WebSocket）を 1 つのホスト名のルートパスで出し、`dashboard.url` をその公開 URL にして再起動します。ダッシュボードの CSP が許すのは `'self'` の `connect-src` だけなので、ソケットを別のホストに置く構成はブラウザに拒否されます。プロキシが渡すヘッダは次のとおりです
+- **リバースプロキシの背後に置く**（556行〜の新節「Behind a reverse proxy」。v0.12.2 では 579行）: ダッシュボード全体（ページ・API・WebSocket）を 1 つのホスト名のルートパスで出し、`dashboard.url` をその公開 URL にして再起動します。ダッシュボードの CSP が許すのは `'self'` の `connect-src` だけなので、ソケットを別のホストに置く構成はブラウザに拒否されます。プロキシが渡すヘッダは次のとおりです
   - `Host`（公開名か `localhost:<port>`。他の値は `Host` の防壁に拒否されます）
   - `X-Forwarded-Proto: https`（無いと認証 Cookie が `Secure` なしで設定され、モバイルブラウザが `wss://` のアップグレードで落とします）
   - `Upgrade` と `Connection`（WebSocket のアップグレード用）
 
   nginx と Caddy の設定例がガイドにあります
-- **サブパスの背後に置く**（868行〜の新節「Behind a reverse proxy at a sub-path」）: `https://gateway.example.com/proxy/kirocrew/` のようなプレフィックスで出す場合は、そのプレフィックス向けの専用フロントエンドビルドが要ります（`KIROCREW_BASE_PATH=/proxy/kirocrew npm run build`）。この変数はビルド時にだけ読まれ、Gateway は読みません。プロキシはプレフィックスを取り除いて転送し、Cookie を中継し、リダイレクトの `Location` を書き換えます
-- **Tailscale**（401行〜）: Tailscale の CLI は、標準のインストール先から、かつバイナリとその親ディレクトリの変更に管理者権限が要る場合にだけ実行されます。macOS の Homebrew 版は多くが利用者所有のため拒否され、カードが「Tailscale is installed but will not be run」と表示し、`kirocrew tailnet up` と `kirocrew tailnet status` が拒否したバイナリ名を示します。その場合は `tailscale serve` を自分で実行し、`dashboard.url` をブラウザで開くアドレスそのものに設定して再起動します
+- **サブパスの背後に置く**（868行〜の新節「Behind a reverse proxy at a sub-path」。v0.12.2 では 904行）: `https://gateway.example.com/proxy/kirocrew/` のようなプレフィックスで出す場合は、そのプレフィックス向けの専用フロントエンドビルドが要ります（`KIROCREW_BASE_PATH=/proxy/kirocrew npm run build`）。この変数はビルド時にだけ読まれ、Gateway は読みません。プロキシはプレフィックスを取り除いて転送し、Cookie を中継し、リダイレクトの `Location` を書き換えます
+- **Tailscale**（401行〜。v0.12.2 では 425行付近）: Tailscale の CLI は、標準のインストール先から、かつバイナリとその親ディレクトリの変更に管理者権限が要る場合にだけ実行されます。macOS の Homebrew 版は多くが利用者所有のため拒否され、カードが「Tailscale is installed but will not be run」と表示し、`kirocrew tailnet up` と `kirocrew tailnet status` が拒否したバイナリ名を示します。その場合は `tailscale serve` を自分で実行し、`dashboard.url` をブラウザで開くアドレスそのものに設定して再起動します
 
 出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
@@ -279,7 +337,7 @@ v0.10.0 から、`cloud.json` の **`microvm` ブロック**で、crew を AWS L
 
 ## System & storage（リソース監視とディスク回収）
 
-**v0.6.0 で公式ドキュメントに新設されたページの内容です（v0.7.2 で改訂、v0.8.0・v0.9.0 でも Crew log と Usage の節が変わっています。Page updated 2026-10-20）。** ダッシュボードの **System** 領域は、Crew がマシンに何をしているか・ホストがどれだけの作業を受け入れられるか・セッションがディスクをどれだけ消費しているかを示します。
+**v0.6.0 で公式ドキュメントに新設されたページの内容です（v0.7.2 で改訂、v0.8.0・v0.9.0 でも Crew log と Usage の節が変わっています。Page updated は v0.9.0 の取得時 2026-10-20、v0.12.2 の取得時 2026-11-12）。** ダッシュボードの **System** 領域は、Crew がマシンに何をしているか・ホストがどれだけの作業を受け入れられるか・セッションがディスクをどれだけ消費しているかを示します。
 
 ### Tasks: 実行中の作業
 
@@ -303,7 +361,9 @@ Crew は同時実行中のエージェント全体に**1つの集約上限**を�
 
 集約上限は `config.json` の `resource_limits.max_total_memory_mb` と `resource_limits.max_total_processes` で設定します。
 
-**Windows では、Job object が強制する `resource_limits` のキーは `max_processes` と `max_memory_mb` の2つだけです。** 集約上限の `max_total_memory_mb`・`max_total_processes` を含む残りのキー（`cpu_weight`・`max_cpu_percent`・`max_cpu_seconds`・`max_open_files`）は受理されますが Windows では働かず、設定しているものごとに Gateway が警告を1回ログします（`docs/guides/windows-install.md` 552-556行、`99e6253`。参照: 2026-10-25 / 版 v0.9.0。[02_windows.md](02_windows.md)参照）。
+**Windows では、Job object が強制する `resource_limits` のキーは `max_processes` と `max_memory_mb` の2つだけです。** 集約上限の `max_total_memory_mb`・`max_total_processes` を含む残りのキー（`cpu_weight`・`max_cpu_percent`・`max_cpu_seconds`・`max_open_files`。v0.12.2 ではこれに `max_address_space_mb`・`scope_memory_high_pct`・`slice_reclaim_trigger_pct` が加わります）は受理されますが Windows では働かず、設定しているものごとに Gateway が警告を1回ログします（`docs/guides/windows-install.md` 552-556行、`99e6253`。v0.12.2 では 666-668行。[02_windows.md](02_windows.md)参照）。
+
+**v0.12.2 の `config.md`（3989-4072行）の追記**: `max_total_processes` は未設定のとき、ホストの資源から算出した既定（`host_task_sizing.size_slice_tasks`）が slice の `TasksMax` になります。`scope_memory_high_pct` は未設定で 90（`0` は何も出力しない）、`slice_reclaim_trigger_pct` は未設定で 95（`0` はこの Gateway だけ無効、`50..99` が有効、pod 内では使わない）です。`max_memory_mb` は常駐メモリの上限で、Linux では `RLIMIT_AS` を設定しません。仮想メモリの上限は、新設のオプトイン `max_address_space_mb` が担います（CHANGELOG.md v0.12.1節 125-128行。前回版の `max_memory_mb` は `RLIMIT_AS` を設定していました。キーの詳細は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md)）。
 
 ### Crew log（既定オン）（v0.8.0〜）
 
@@ -317,7 +377,7 @@ Crew は同時実行中のエージェント全体に**1つの集約上限**を�
 
 v0.7.2 の公式 `system/` ページは「保存形式はまだ pre-release」と記述していました。この文は v0.9.0 の公式 `system/` ページと `crew-log-core.md` には見つからないため、本サイトは現状を書きません（未確認）。読み取り専用の **`kirocrew-crew-log` MCP サーバ**は、v0.9.0 のリポジトリの `docs/architecture/mcp.md` 1544行・`crew-log-projection.md` 518行に記載があります（v0.9.0 の公式 `system/` ページはこの名称を挙げず、「Crew log tools」と記述）。
 
-出典: 公式 `system/` ページ（Page updated 2026-10-20）27-33行、CHANGELOG.md v0.8.0節 330-336行（`99e6253`）、`docs/system-specs/modules/crew-log-emitter.md` 32-36行、`docs/system-specs/modules/crew-log-core.md` 160行、公式 `configuration/` ページ159行（`KIROCREW_CREW_LOG`「enabled when unset」）
+出典: 公式 `system/` ページ（Page updated 2026-10-20 の版の27-33行。固定時点の Page updated 2026-11-12 の版では Crew log は44-50行にあり、27-33行は `resource_limits` の表）、CHANGELOG.md v0.8.0節 330-336行（`99e6253`）、`docs/system-specs/modules/crew-log-emitter.md` 32-36行、`docs/system-specs/modules/crew-log-core.md` 160行、公式 `configuration/` ページ159行（v0.12.2 の取得では 182行。`KIROCREW_CREW_LOG`「enabled when unset」）
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 終了済みのledgerを掃除するCLI（`kirocrew ledger-sweep`）は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) を参照してください。
 
@@ -384,13 +444,14 @@ kirocrew restore snapshot.tar.gz      # replace/mergeを自動判定
 ## 未確認事項
 
 - マルチインスタンスの詳細な運用手順（公式ページの参照のみで、本サイトでは概要にとどめる）
-- Fargateの最大同時タスク数（10）を `cloud.json` で変更できるか（**v0.11.1 でも継続**。CHANGELOG v0.7.0節 1503行と、公式 `features/multi-instance/` ページ51行・`cloud.md` 259行で記述が異なる）
-- Fargate接続方式をダッシュボードから追加できるか（**v0.11.1 でも継続**。公式 `features/multi-instance/` ページ49・96-102行と、`cloud.md` 206行・`remote-crew-on-fargate.md` 95行で記述が異なる）
-- 常時稼働ホストのRAMの下限（公式 `running-24-7/` ページ115行は「~10 GB minimum」、リポジトリの `remote-and-mobile.md` 29行は「no single published floor」。**v0.11.1 でも継続**。v0.9.0 の再検証で見つかった食い違い）
-- `scripts/sync-to-remote.sh` の仕様と、公式ページが求めるWALファイルの同期との関係（上記「リモートホスト」節の注記。**v0.11.1 でも継続**。裁定しない）
-- Crew log の保存形式が pre-release のままかどうか（v0.7.2 の公式ページの記述。v0.11.1 の公式 `system/` ページ・`crew-log-core.md`・`crew-log-emitter.md` にも「pre-release」の語は見つからず、判定できない）
-- Usage タブの推定トークンの表示（CHANGELOG v0.11.0節 166-167行は表示しなくなったと記述、公式 `system/` ページは Estimated Tokens カードを記述。**v0.11.0 で生じた新規の食い違い**。上記「Usage」節参照。裁定しない）
-- macOS の `kirocrew service install` が起動時に自動起動するか（`cli.md` 358行は「auto-starts on boot」と書き、`install.md` 805-808行・`macos-troubleshooting.md` 127-159行はログイン時のみと記述。上記「macOS」節参照。裁定しない）
+- Fargateの最大同時タスク数（10）を `cloud.json` で変更できるか（**v0.12.2 でも継続**。CHANGELOG v0.7.0節（v0.12.2 のタグでは 1844行）と、公式 `features/multi-instance/` ページ51行・`cloud.md` 280行（v0.11.1 では 259行）で記述が異なる）
+- Fargate接続方式をダッシュボードから追加できるか（**v0.12.2 でも継続**。公式 `features/multi-instance/` ページ49・96-102行と、`cloud.md` 227行（v0.11.1 では 206行）・`remote-crew-on-fargate.md` 95行で記述が異なる）
+- 常時稼働ホストのRAMの下限（公式 `running-24-7/` ページ134行（Page updated 2026-10-28）は「~10 GB minimum」、リポジトリの `remote-and-mobile.md` 29行は「no single published floor」。**v0.12.2 でも継続**。v0.9.0 の再検証で見つかった食い違い）
+- `scripts/sync-to-remote.sh` の仕様と、公式ページが求めるWALファイルの同期との関係（上記「リモートホスト」節の注記。公式ページ174・176・178行。**v0.12.2 でも継続**。裁定しない）
+- Crew log の保存形式が pre-release のままかどうか（v0.7.2 の公式ページの記述。v0.12.2 の公式 `system/` ページ（Page updated 2026-11-12）・`crew-log-core.md`・`crew-log-emitter.md` にも「pre-release」の語は見つからず、判定できない。前回の公式ページ本文が手元に無く、記述が消えた時期は特定できない）
+- Usage タブの推定トークンの表示（CHANGELOG v0.11.0節 166-167行（v0.12.2 のタグでは 505行）は表示しなくなったと記述、公式 `system/` ページ（Page updated 2026-11-12）は Estimated Tokens カードを記述。**v0.12.2 でも継続**。**v0.11.0 で生じた新規の食い違い**。上記「Usage」節参照。裁定しない）
+- macOS の `kirocrew service install` が起動時に自動起動するか（`cli.md` 377行は「auto-starts on boot」と書き、`install.md` 845-849行・`macos-troubleshooting.md` 179-222行はログイン時のみと記述。**v0.12.2 でも継続**。上記「macOS」節参照。裁定しない）
+- macOS の `kirocrew restart` の方式（`cli.md` 2462-2466行は `launchctl kickstart -k`、公式 `running-24-7/` ページ20行と公式 `cli-reference/` ページ82行は unload+load。**v0.12.2 の公式ページで確認した新規の食い違い**。上記「macOS」節参照。裁定しない）
 
 > 以前ここに記載していた「Remote crews の現行UI表示名」は、v0.9.0 で公式ドキュメントと `instances.md` がともに「Remote Crew」に統一されたため**解消**として外しました（上記「Remote crews」節参照）。「`instances.enabled` が live か要再起動か」の同一ページ内の記述差も、v0.9.0 の公式ページが起動時に読まれる旨に揃ったため解消しています。
 

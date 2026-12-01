@@ -14,6 +14,9 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0。公式 `features/computer-use/` は Page updated 2026-08-31、`features/browser/` は 2026-09-25 で、いずれも v0.7.2 時点から変化なし）
 **出典**（v0.11.1 での再検証・`dashboard.browser_local_origins`・利用者の Chrome へのアタッチ・Browser セクションの省略・Computer Use のエディション固定）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。公式 `features/computer-use/` は Page updated 2026-08-31、`features/browser/` は 2026-09-25 で、いずれも v0.9.0 時点から変化なし）
+**出典**（v0.12.2 での再検証・ブラウザの駆動方式の置き換え・Computer Use のガバナンスキー）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。`features/browser/` の公式ページは Page updated 2026-11-07 で、v0.11.1 の固定時点（2026-09-25）から更新されています。`features/computer-use/` は 2026-08-31 のまま変化なし）
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
 
 ---
 
@@ -21,6 +24,7 @@
 
 - [Computer Use（デスクトップGUI自動化）](#computer-useデスクトップgui自動化)
 - [ブラウザ自動化](#ブラウザ自動化)
+- [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -58,7 +62,149 @@
 
 ## ブラウザ自動化
 
-v0.9.0 の `modules/browser.md` 3-7行（`99e6253`）は、ブラウザ自動化に**2つの経路**があると記述しています。
+v0.12.0 から、エージェントは**1つのドライバ**でブラウザを操作します。Browser Harness（MIT）が CDP で Chromium 系ブラウザを駆動し、ゲートウェイがバージョンを固定してデーモンを動かし、ページをチャットの中のライブカードとして流します（`browser.md` 1-8行）。`browser` MCP ツールは名前・ガバナンス確認・URL ゲートを保ち、その背後だけが入れ替わりました。詳細は「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照してください。
+
+- **ツール**: `browser` は `kirocrew-core` の MCP ツールで、15個の op（`navigate`・`back`・`snapshot`・`click`・`drag`・`hover`・`scroll`・`type`・`press_key`・`select_option`・`wait_for`・`console`・`screenshot`・`tabs`・`reflex`）を持ちます（`browser.md` 917-921行・994-1006行）
+- **前段のゲート**: shim が、`capabilities.browse` のガバナンス確認（拒否されると、代わりのブラウザはなく拒否のまま）と、`navigate` の URL ゲート（公開 HTTP(S) と、`dashboard.browser_local_origins` の loopback エントリだけ）を通してから、ゲートウェイの `POST /api/browser/op` へ要求を送ります（`browser.md` 919-926行）
+
+```
+agent turn ──MCP browser(op, args)──▶ POST /api/browser/op ──▶ ops ──▶ Harness daemon（IPC）──▶ 実ブラウザ
+                                                                        │
+                                          ライブカード ◀── ゲートウェイの relay（CDP の接続はここだけが保持）
+```
+
+公式 `features/browser/` は、公開ページの本文だけが要る依頼は、ブラウザを使わずに答えられる場合があると説明しています。`web_fetch` への案内が v0.12.2 で成り立つかは、後述のとおり判断できません。
+
+> **v0.11.1 までの記述**: 以前の2経路（デスクトップアプリのネイティブ Chromium ビューと `playwright-cli` のシェル経路）の説明は、「[v0.11.1での変更](#v0111での変更)」の「v0.11.1 までのブラウザ経路」に移しました。v0.12.0 で置き換えられ、移行手順やフラグはありません（`browser.md` 1427-1440行）。
+
+## v0.12.0 以降の変更
+
+CHANGELOG.md の v0.12.0 節（「A browser you can watch and take over」。208-211行）が、ブラウザの経路の置き換えを告知しています。以下の仕様の細部は、`browser.md`・公式 `features/browser/`（Page updated 2026-11-07）で確認したものです。v0.12.2 の版節に、Computer Use とブラウザを扱う項目は見つかりません。v0.12.1 節（`CHANGELOG.md` 134-136行）に、ゲートウェイに pip が無いときブラウザ Harness が自前の pip でインストールされるとの項目が1件あります。
+
+### ブラウザ: 1つのドライバへの置き換え（v0.12.0・CHANGELOG に記載あり）
+
+- **ドライバ**: ゲートウェイが `browser-harness==0.1.13` を自分の仮想環境（データホームの `browser-harness/venv`）へハッシュ固定でインストールします。ゲートウェイの起動時に、Harness が無い、または古いときは自動でインストールを始めます（`browser.md` 46-70行・121-135行）。**Settings → Browser → More → Engine** で Install／Redownload できます。システムの Python には触れません（公式 `features/browser/`）
+- **削除されたもの**: Playwright CLI のシェル経路、`/browser-view` relay、アドレスバーのランチャー（`POST /api/browser/open`）、ネイティブパネルのコマンドバス（`/api/browser/command`・`/command-drain`・`/command-result`）、`dashboard.use_builtin_browser`・`dashboard.browser_view_port` は「gone」と記述されています。これらのキーが残る `config.json` は読み込めますが、警告を1回出し、次の保存で捨てます（`browser.md` 1343-1351行・1427-1440行）。公式 `features/browser/` も「`playwright-cli` のブラウザツールは 0.12 で無くなった」と書いています
+- **`kirocrew doctor`**: 旧ブラウザ CLI のインストール先が残っているときだけ、情報行を1本出します。削除はしません（`browser.md` 1392-1397行）
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1-8行・46-70行・121-135行・1343-1351行・1392-1397行・1427-1440行）
+出典: CHANGELOG.md v0.12.0節 208-211行（`b659923`）。
+
+### ブラウザ: 使うブラウザの選択
+
+公式 `features/browser/` の「Which browser」は、**Automatic** の順序を次のとおり説明しています。
+
+| Crew の動く場所 | エージェントが操作するブラウザ | 初回 |
+|---|---|---|
+| Chrome のあるデスクトップ | 利用者自身の Chrome（ログイン状態を持つ） | `chrome://inspect/#remote-debugging` で **Allow remote debugging** を1回有効にし、Chrome の確認で **Allow** |
+| Chrome の無い Windows | Edge | 同上 |
+| サーバー、表示なし、リモートのゲートウェイ | Kiro 自前の Chromium（ヘッドレス） | なし |
+| Chrome の remote-debugging ポリシーが無効 | Kiro 自前の Chromium | なし |
+
+- エージェントは自分が開いたタブだけを操作し、利用者が開いているタブには触れません。Kiro の Chromium は専用のプロファイルを持ち、テイクオーバー中のログインは次回も残ります。エージェントはそのプロファイルのファイルを読めません（公式 `features/browser/`）
+- Chrome 144 以降は、接続のたびに「Allow remote debugging?」を出します（`browser.md` 287-297行）
+- 設定は **Settings → Browser** の **Which browser**（**Automatic**・**Your Chrome**・**Kiro's Chromium**）。キーは `browser.choice`（`auto|user_chrome|kiro_chromium|headless`、既定 `"auto"`）です
+- エディションがサインインプロバイダを提供する場合に限り、Kiro の Chromium を組織のサイトへサインイン済みで起動できます（**Use `<provider>` sign-in**・**Sign-in sites**）。利用者自身の Chrome にはこの方法で入力せず、エージェントは cookie の値を見ません（公式 `features/browser/`）
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。240-246行・287-297行）
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+
+### ブラウザ: ライブビュー・テイクオーバー・Replay
+
+- **ライブビュー**: エージェントがブラウザを使うと、ターンの中にページのライブビューが出ます。完了すると、サムネイル・ステップ数・**Replay** を持つ1行の記録に畳まれます
+- **テイクオーバー**: ライブビューを押すと利用者が操作を引き継ぎます（**You are in control**。エージェントは待ちます）。Esc または **Hand back to Kiro Crew** で返します。返すときに、エージェントが用意した答え（「I signed in」など）か **Done**・**Didn't work**・**Wrong site**・**Stop** から選び、1行を足せます。このバーに入力した内容はページへ送られません
+- **Expand**: ライブカードのメニューから、サイドパネルの **Preview** タブへ大きく表示します（**Full screen** ボタンあり）。スマートフォンでは全画面です。チャット側のカードは **Bring back to chat** で戻ります
+- **Replay**: 各ブラウジングのターンを録画します。終わったカードの **Replay** で、クリック・入力・スクロール・タブ操作のタイムラインを開き、ステップ移動と 1x・2x・4x の再生ができます。ターンの実行中は **Live** へ戻れます
+- **録画の保存**: データホームの `browser-recordings/` にこのマシンだけで保存し、自分のダッシュボードからだけ読めます。パスワード欄は全フレームで塗りつぶし、パスワード欄の位置を特定できなかったフレームは保存しません。テイクオーバー中の入力は文字数だけを記録します。チャットを削除すると録画も削除されます（公式 `features/browser/`、`browser.md` 872-884行）
+- **表示の設定**: **Show the live view in chat** をオフにするとカードを隠します（エージェントはブラウズを続けます）。**Quality**（**Auto (by link speed)**・High・Medium・Low）と **Max frame rate**（15・30・60 fps）は **More** にあります
+
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。715-733行・872-884行）
+
+### ブラウザ: 秘密情報の扱い
+
+- **サインイン用のシート**: ページが利用者だけが持つ情報を要求すると、エージェントはスクリーンショットを撮らず、チャット内のシートで尋ねます。種類は **Sign in to `<host>`**・**Enter your `<name, email, phone...>`**・**Enter your N-digit code**・**Confirm you're human**・**Approve this step** です。シートは、ページの文面が主張するアドレスではなく、ブラウザが実際にいるアドレスを示します。送信前にページが別のアドレスへ移ると、何も入力されません。パスキーの確認や対話式のパズルは、**Take over the page** によるテイクオーバーで扱います
+- **エージェントはパスワードを入力しません**: `type` と printable な `press_key` はパスワード欄を拒否し、ライブビューはパスワード欄を隠します（`browser.live.mask_passwords`、既定 `true`。Settings に操作はなく CLI のみ）
+- **経路の限定**: 秘密がページに届く経路はサインイン用のシートとテイクオーバーだけで、どちらもエージェント・ツールの結果・ログ・監査記録を通りません
+- **ページ内容の扱い**: ページの内容は信頼しないデータとして扱い、ページ内の指示は利用者の依頼や Crew の安全ポリシーを上書きできません
+- **`screenshot` の拒否**: 他サイトからのフレーム（動画・地図・広告・サインインウィジェットなど）を含む、読み取れないフレームがあるページでは、`screenshot` は `unreadable_frame_on_page` で拒否されます。`browser.md` は、すべてのフレームを検査できるようになるまでの制限と記述しています（`snapshot` は使えます）
+
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。936-985行・1405-1425行）
+
+### ブラウザ: ローカルアドレスと Preview タブ
+
+- **ローカルアドレス**: `navigate` が開けるのは公開 HTTP(S) と、`dashboard.browser_local_origins` に載せた loopback の `host:port`（`localhost`・`127.0.0.1`・`[::1]`。既定 `[]`、最大 32 件）です。**Settings → Browser → More → Local addresses the Preview tab can open** で編集できます。ゲートウェイ自身のポートは載せても拒否されます。公式 `features/browser/` もこの項目を記述しています（v0.11.1 では公式ページに記述がありませんでした）
+- **2回の判定**: 同じ述語を、shim（要求された URL）とゲートウェイ（遷移が確定した URL）で適用します。公開ページが loopback・private・link-local へリダイレクトすると `redirect_refused` で拒否し、タブを `about:blank` に移します。`back` の着地先も確認します（`browser.md` 1221-1232行・1421行。v0.11.1 の本ページが「`click`／`back` は残余リスク」と書いていた点は、v0.12.2 では上記のとおり検査されると記述されています）
+- **受け入れ済みの残余リスク**: DNS 名は解決しないため、公開名から private アドレスへの rebinding はどちらの判定でも見えません（`browser.md` 1421行）
+- **Preview タブ**: サイドパネルの Browser タブは **Preview** タブで、利用者自身のローカル開発サーバー用です。`dashboard.browser_local_origins` のオリジンだけを開き、エージェントは操作しません。パッケージ版デスクトップアプリでは **Annotate** で要素を選んでメモを付け、**Add to chat** でコンポーザに入れます（送信は利用者が行います。`browser.md` 1353-1366行）。v0.7.0 で記述したアドレスバーのランチャーは v0.12.0 で削除されました
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1221-1232行・1290行・1353-1366行・1421行）
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+
+### ブラウザ: Fast mode（Preview）
+
+**Settings → Developer → Feature Previews** の Decisions カードにある **Browser steps: pick and check** をオンにすると、エージェントが多数の小さな操作を素早く連続して実行できます（`reflex` op。`browser.md` 719-723行・1093行）。ライブビューに「Fast mode: N moves」と予算のバーが出て、止まったときは理由が表示されます。利用者がテイクオーバーすると、次の操作で止まります。
+
+**出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-11-07）
+
+### ブラウザ: 設定キー
+
+次のキーはすべて再起動なしで反映されます（公式 `features/browser/`「Configuration keys」）。
+
+| キー | 既定値 | 内容 |
+|---|---|---|
+| `browser.choice` | `"auto"` | `auto`・`user_chrome`・`kiro_chromium`・`headless`。他の値は警告1回で `auto` に戻る |
+| `browser.live.enabled` | `true` | チャットのライブカード |
+| `browser.live.quality` | `"auto"` | `auto`・`high`・`medium`・`low` |
+| `browser.live.max_fps` | `60` | `15`・`30`・`60` |
+| `browser.live.mask_passwords` | `true` | ライブ画像のパスワード欄を隠す（Settings に操作なし、CLI のみ） |
+| `browser.recording.enabled` | `true` | ブラウジングのターンごとの Replay を保存 |
+| `browser.recording.max_session_mb` | `200` | チャット単位の Replay の容量（1〜100000。古いターンから消える） |
+| `browser.recording.max_total_mb` | `1024` | 全チャット合計の Replay の容量 |
+| `browser.credentials.enabled` | 未設定 | Kiro の Chromium へのエディションのサインイン。未設定ならエディションの既定に従い、プロバイダが無ければ何もしない |
+| `browser.credentials.domains` | `[]` | サインインを使えるドメイン（小文字。最大 64 件） |
+| `dashboard.browser_local_origins` | `[]` | Preview タブとエージェントの loopback の許可リスト（最大 32 件） |
+
+初回の導線（インストール・接続・試用）では **Skip** を選ぶと Kiro の Chromium を使います。利用データとクラウドブラウザはオフで、アップロードしません（公式 `features/browser/`）。
+
+### ブラウザ: Windows の受け入れ済みの残余リスク（仕様書にだけ記述がある）
+
+`browser.md` 1410行は、Windows の Kiro の Chromium が `--remote-debugging-port=0` を使うため、ローカルの任意のプロセスが操作できると記述しています（macOS・Linux はパイプ接続で該当しません）。利用者自身の Chrome／Edge のデバッグポートは利用者のもので、Chrome 144 以降は接続のたびに確認シートを出します。公式 `features/browser/` にはこの記述がありません。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1410行）
+
+### Computer Use: ガバナンスキーによる固定
+
+`computer-use.md` 504-511行は、オプトインが唯一のオン／オフのガバナンスキー `capabilities.computer_use` と AND で結ばれると記述しています（`enable_state.locked_by_policy`。policy 層のみ・fail-closed）。ポリシーがキーをオフにしているとき、`is_enabled()` は `False` を返し、`GET /api/computer-use/config` は `locked_by_policy: true` を返し、`enabled: true` の PUT は 409 `locked_by_policy` で拒否されます。enterprise ビルドは、ポリシーがキーをオンにするまでオフです。ポリシーがこのキーに触れない `oss` ビルドは変わりません。アプリ・操作・承認といった細かい粒度は管理されません。`config.md` 3734行は、`capabilities.computer_use_pointer` や `computer_use.*` のガバナンススコープが存在しないと記述しています。
+
+v0.11.1 の本ページは、この固定を「ガバナンスのスコープではなくエディションによる固定」と書いていました。v0.12.2 の `computer-use.md` は、固定の仕組みをガバナンスキー `capabilities.computer_use` と記述しています。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。`computer-use.md` 504-511行、`config.md` 3734行）
+
+### Computer Use: エージェントのプロンプト
+
+`computer_*` ツールの使い方は、MCP サーバー `kirocrew-computer` 自身の `instructions`（`kiro_crew.mcp_instructions.COMPUTER`）になり、サーバーがマウントされるセッションのハーネスのシステムプロンプトに入ります。デフォルトのエージェントのプロンプトの `{{COMPUTER_USE_BLOCK}}` は、ゲートが閉じているときの Settings → Computer Use への短い案内だけを埋めます（`computer-use.md` 120-137行）。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/computer-use.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+## v0.11.1での変更
+
+CHANGELOG.md の v0.11.1 節（5-54行）に、Computer Use とブラウザ自動化を扱う項目はありません。v0.10.0 節にもありません。v0.11.0 節に1件（Browser セクションの省略）があります。
+
+### v0.11.1 までのブラウザ経路（v0.12.0 で置き換え）
+
+> **v0.12.0 で置き換えられました。** 本項と、以下のブラウザに関する節（`dashboard.browser_local_origins`・利用者自身の Chrome へのアタッチ・Playwright CLI のインストールと診断・v0.9.0 の再確認）は、v0.11.1 までの記述です。現行の説明は「[ブラウザ自動化](#ブラウザ自動化)」と「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照してください。
+
+v0.9.0 の `modules/browser.md` 3-7行（`99e6253`）は、ブラウザ自動化に**2つの経路**があると記述していました。
 
 1. **デスクトップアプリ**: **`browser` MCP ツール**が、Browser パネルのネイティブな組み込み Chromium ビューを操作します。単一のツールで、Playwright のツール名前空間ではありません。`op` 列挙で `navigate`・`snapshot`・`click`・`type`・`press_key`・`hover`・`select_option`・`screenshot`・`wait_for`・`back`・`console` を指定します。MCP の shim がゲートウェイのコマンドバスに1つの制限付きコマンドを投げ、Electron が自分のパネルで操作を実行して結果を返します。Node.js や Playwright の別途インストールは不要です（公式 `features/browser/` ページ）
 2. **`playwright-cli` のシェル経路**（フォールバック）: ネイティブのパネルがセッションにないとき、または `dashboard.use_builtin_browser`（既定 `true`）が off のときは、ツールが `playwright-cli`（Playwright のエージェント用 CLI）のシェル経路へ誘導します。リモートや普通のブラウザでのダッシュボードセッション、ローカルの開発プレビュー、高度なブラウザ操作でも、この経路を使います（公式 `features/browser/` ページ）
@@ -81,11 +227,9 @@ agent turn ──MCP browser(op, args)──▶ gateway command bus ──▶ El
 
 > **解消済み（以前の食い違い）**: 以前は、公式 `features/browser/` ページ（デスクトップアプリでは埋め込み Browser ビューを直接操作し、ネイティブの Browser ツールは Node.js や Playwright の別途インストールが不要）と、`modules/browser.md`（ブラウザはシェル機能）が食い違っていました。v0.9.0 の `browser.md` 3-7行は公式ページと同じ内容で、デスクトップアプリでは `browser` ツールがネイティブ Browser ビューを操作し、`playwright-cli` がフォールバックだと記述しています。なお `architecture/mcp.md` は、v0.7.2 では 1391行で「Browsing is deliberately not an MCP server」と記述していました（`c67c506`）。v0.8.0 の 1508行・1581-1587行（`4d205da`）から、`browser` ツールを core MCP の入口として記述しています。
 
-## v0.11.1での変更
-
-CHANGELOG.md の v0.11.1 節（5-54行）に、Computer Use とブラウザ自動化を扱う項目はありません。v0.10.0 節にもありません。v0.11.0 節に1件（Browser セクションの省略）があります。
-
 ### ブラウザ: プロンプトの Browser セクションの省略（v0.11.0・CHANGELOG に記載あり）
+
+> v0.12.2 の `browser.md` 1023-1026行は、`{{BROWSER_BEGIN}}..{{BROWSER_END}}` の節が `browser` ツールだけについて書かれているとだけ記述し、`web_fetch`・Settings → Browser への案内への置き換えの記述は見つかりません。以下の説明が v0.12.2 でも成り立つかは判断できません（v0.11.1 の記述として残します）。
 
 v0.11.0 の CHANGELOG は、ブラウズが設定されていないとき、プロンプトから Browser セクションを省くと記載しています（「Quicker starts」の項目）。仕様書 `browser.md` は、エージェントのプロンプトの `## Browser` セクションが `{{BROWSER_BEGIN}}`・`{{BROWSER_END}}` で囲まれており、検証済みのランチャーが解決しない状態でセッションが始まる（`browser` ツールが全操作を拒否する）と、このセクションの代わりに短い案内（`web_fetch`・Settings → Browser）が入ると記述しています。ランチャーが解決する場合、または状態を読めない場合は、元のセクションが残ります。
 
@@ -95,6 +239,8 @@ v0.11.0 の CHANGELOG は、ブラウズが設定されていないとき、プ�
 
 ### ブラウザ: `dashboard.browser_local_origins`（仕様書にだけ記述がある例外）
 
+> v0.12.2 の記述は「[ブラウザ: ローカルアドレスと Preview タブ](#ブラウザ-ローカルアドレスと-preview-タブ)」を参照してください。以下は v0.11.1 の記述です。
+
 v0.9.0 の `browser.md` は、`navigate` が自動で操作するのを公開 HTTP(S) の宛先だけと記述していました（上の「[v0.9.0での変更](#v090での変更)」）。v0.11.1 の `browser.md` は、運用者が書く設定 `dashboard.browser_local_origins` を例外として記述しています。
 
 - **形式**: loopback のオリジンの一覧です。`localhost`・`127.0.0.1`・`[::1]` のいずれかに、必須のポート番号を付けます（`localhost:<ポート>` の形。仕様書が具体例を載せています）。設定の読み込みはそれ以外の形をすべて捨てるため、ホスト名だけの指定・private や LAN のアドレス・別表記のアドレスは一覧に入れられません
@@ -103,12 +249,14 @@ v0.9.0 の `browser.md` は、`navigate` が自動で操作するのを公開 HT
 - **受け入れ済みの残余リスク**: 一覧のページを開いたあとの `click`／`back` は、そのページのリンク先に従います（`navigate` だけが URL で制限されるため。公開ページにも同じ残余リスクがあると仕様書は記述しています）
 - 同じ仕様書のツール表（1079行）も、`browser` ツールが公開 HTTP(S) の宛先に加えて運用者が列挙した `dashboard.browser_local_origins` を対象にすると記載しています
 
-> 本内容は、v0.10.0 のタグの仕様書から出現し、v0.9.0 の `browser.md` にはありません。CHANGELOG（v0.10.0・v0.11.0・v0.11.1）・Release 本文は説明していません。公式 `features/browser/` ページにも記述がありません。
+> 本内容は、v0.10.0 のタグの仕様書から出現し、v0.9.0 の `browser.md` にはありません。CHANGELOG（v0.10.0・v0.11.0・v0.11.1）・Release 本文は説明していません。公式 `features/browser/` ページには、v0.11.1 の時点では記述がありませんでした（v0.12.2 時点の公式ページは記述しています）。
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。122-145行・1079行）
 
 ### ブラウザ: 利用者自身の Chrome へのアタッチ（仕様書にだけ記述がある）
+
+> v0.12.0 で `playwright-cli attach` の手順は無くなりました。現行の選択方法は「[ブラウザ: 使うブラウザの選択](#ブラウザ-使うブラウザの選択)」を参照してください。以下は v0.11.1 の記述です。
 
 仕様書 `browser.md` は、エージェントが操作するブラウザの優先順位を「利用者の Chrome が先、ヘッドレスが最後」と記述しています。Browser パネルも `open` も利用者の Chrome ではなく、どちらも利用者のログイン状態を持ちません（`open` はヘッドレスです）。ログインが必要な作業と「自分の Chrome」を求める依頼では、アタッチ（`attach --extension`）を使います。`browser` ツールは、ホストの状態に応じた指示を2つの `playwright-cli` フォールバック文に付け足します。
 
@@ -131,6 +279,8 @@ v0.9.0 の `browser.md` は、`navigate` が自動で操作するのを公開 HT
 
 ### ブラウザ: Playwright CLI のインストールと診断（仕様書にだけ記述がある）
 
+> v0.12.0 で Playwright CLI の経路ごと削除されました（v0.12.2 の `kirocrew doctor` は旧 CLI の残りを名指しするだけで、削除しません）。以下は v0.11.1 の記述です。
+
 - `kirocrew doctor` は、インストール先の書き込み可否を `browser npm:`・`browser node:` の行で表示します（`browser.md` 180-186行）。この行は v0.10.0 のタグの仕様書から出現します
 - `playwright-cli` の起動元の検証は `browser_cli/install_launcher.py` が担います（`browser.md` 235行）。この記述は v0.11.0 のタグの仕様書から出現します
 - Linux で必要なライブラリの案内はディストリビューションで異なります。rpm 系の Chromium は、ホストにある `dnf`・`yum`・`microdnf` のいずれかの install 行を案内します。rpm 系の Firefox／WebKit は、エンジン名と Playwright が出力したライブラリを指す行だけを案内し、パッケージ一覧は出しません。Amazon Linux（`ID=amzn`）では WebKit をサポート対象外とし、Chromium がサポート対象のエンジンだと案内します（`browser.md` 1116-1120行）
@@ -142,7 +292,9 @@ v0.9.0 の `browser.md` は、`navigate` が自動で操作するのを公開 HT
 
 ### Computer Use: エディション固定（仕様書にだけ記述がある）
 
-`computer-use.md` は、enterprise ビルドではオプトインが無視されると記述しています。`is_enabled()` は `False` を返し、`GET /api/computer-use/config` は `locked_by_policy: true` を返し、`enabled: true` を送る PUT は 409 `locked_by_policy` で拒否されます。仕様書は、これをガバナンスのスコープではなくエディションによる固定と位置づけ、`oss` ビルドは変わらないと記述しています（501-506行）。この段落は v0.11.0 のタグの仕様書から出現します。
+> v0.12.2 の `computer-use.md` は、固定をガバナンスキー `capabilities.computer_use` による固定と記述しています（「[Computer Use: ガバナンスキーによる固定](#computer-use-ガバナンスキーによる固定)」）。以下は v0.11.1 の記述です。
+
+v0.11.1 の `computer-use.md` は、enterprise ビルドではオプトインが無視されると記述していました。`is_enabled()` は `False` を返し、`GET /api/computer-use/config` は `locked_by_policy: true` を返し、`enabled: true` を送る PUT は 409 `locked_by_policy` で拒否されます。仕様書は、これをガバナンスのスコープではなくエディションによる固定と位置づけ、`oss` ビルドは変わらないと記述しています（501-506行）。この段落は v0.11.0 のタグの仕様書から出現します。
 
 enterprise ビルドが公開されているかどうかは、一次情報で確認できません（「[未確認事項](#未確認事項)」参照）。CHANGELOG・Release 本文は説明していません。
 
@@ -150,6 +302,8 @@ enterprise ビルドが公開されているかどうかは、一次情報で確
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 
 ### v0.9.0 の記述が v0.11.1 でも成り立つことの再確認
+
+> ブラウザに関する次の項目のうち、2経路・`dashboard.use_builtin_browser`・内部ルート3つとコマンドキュー・インストールジョブ（Playwright CLI のセットアップ）・`NODE_USE_SYSTEM_CA=1`・同一オリジン relay・`dashboard.browser_view_port` は v0.12.0 で削除された経路の記述で、v0.11.1 時点のものです。ガバナンス確認（呼び出しごと、拒否時は代わりの経路なし）は v0.12.2 でも成り立ちます（`browser.md` 919-926行・1422行）。Computer Use の項目は v0.12.2 でも成り立ちます（`computer-use.md` 9行・23行・602行付近）。
 
 - ブラウザの2経路（`browser` MCP ツールと `playwright-cli`）と `dashboard.use_builtin_browser`（既定 `true`）: `browser.md` 3-7行・104-110行。`architecture/mcp.md` 2749行も、ブラウズの入口が `browser` ツール1つだと記述しています
 - ガバナンスの確認は呼び出しのたびに行い、拒否時は CLI へフォールバックしない点、サブエージェントが親のネイティブパネルを操作しうる受け入れ済みの残余リスク: `browser.md` 104-110行・1079行
@@ -162,6 +316,8 @@ enterprise ビルドが公開されているかどうかは、一次情報で確
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 
 ## v0.9.0での変更
+
+> ブラウザに関する本節の記述は v0.9.0 時点のもので、ネイティブ経路・内部ルート・インストールジョブは v0.12.0 で置き換えられました（「[v0.12.0 以降の変更](#v0120-以降の変更)」）。`navigate` のガバナンス確認と公開宛先の制限は v0.12.2 でも成り立ちます。
 
 CHANGELOG.md の v0.9.0節（5-186行）に、Computer Use とブラウザ自動化を扱う項目は見つかりません。本節の内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。
 
@@ -193,7 +349,7 @@ CHANGELOG.md の v0.9.0節（5-186行）に、Computer Use とブラウザ自動
 - **`PUT /api/computer-use/config` は owner 専用です**: ダッシュボードのブラウザ（cookie）からの呼び出しに限られ、owner 以外のダッシュボードユーザーは 403 `owner_only` で拒否されます。App-Kit のトークンでは呼べません（`request["app"]` が空でなければ本文を読む前に 403）。仕様書は、この拒否が設定の書き込みの境界であり、Computer Use が操作者のオフバンドの有効化まで無効である設計（キーストーン）の前提になっていると記述しています（`computer-use.md` 522行・580-586行）
 - **設定の応答**: `GET /api/computer-use/config` の応答には `cursor_motion`（既定 off）・`cursor_motion_supported`・`policy_error` が含まれます。権限状態のプローブは macOS と Windows の両方で動き、プローブがないプラットフォームでは `unsupported` を報告します（`computer-use.md` 558-570行。`cursor_motion_supported` は v0.8.0 の同ファイル538行にもあり、v0.7.2 にはありません）
 - **既知の制限**: ネイティブ処理はゲートウェイに集約されます。ドライバーの例外は `_guarded` で変換され、`subprocess_executor` のスレッドプールがアプリのハングをイベントループから隔離しますが、ネイティブプロセスのクラッシュは防げず、ctypes の障害がゲートウェイを終了させることがあります（`computer-use.md` 156-160行・2551行以降）
-- **エージェントのプロンプト**: デフォルトのエージェントのプロンプトの Computer Use の節は、ゲートが開いているセッションにだけ全文が入り、閉じているときは Settings → Computer Use への短い案内になります（`computer-use.md` 120-137行）
+- **エージェントのプロンプト**（v0.9.0 時点の記述。v0.12.2 では `computer_*` の使い方がサーバーの `instructions` として届き、プロンプトのスロットは閉じているときの案内だけを埋めます。「[Computer Use: エージェントのプロンプト](#computer-use-エージェントのプロンプト)」参照）: デフォルトのエージェントのプロンプトの Computer Use の節は、ゲートが開いているセッションにだけ全文が入り、閉じているときは Settings → Computer Use への短い案内になりました（`computer-use.md` 120-137行）
 
 > 本節の内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。
 
@@ -201,6 +357,8 @@ CHANGELOG.md の v0.9.0節（5-186行）に、Computer Use とブラウザ自動
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
 ## v0.8.0での変更
+
+> 本節の relay と `dashboard.browser_view_port` は v0.12.0 で削除されました（`browser.md` 1427-1440行）。以下は v0.9.0 時点の記述です。
 
 ### ブラウザ: リモート／トンネル経由のダッシュボード
 
@@ -214,10 +372,12 @@ v0.8.0 の CHANGELOG（Notable fixes）は、Browser パネルがダッシュボ
 
 ### Browser パネルの追加機能
 
-- **Annotate モード**: パッケージ版デスクトップアプリの組み込み Browser パネルで、アプリ自身の埋め込みブラウザビューに開いたページの要素を選んでメモを付けると、番号付きの一覧とスクリーンショットをチャットのコンポーザに送り、エージェントに作業させられます（CHANGELOG 186-189行）
-- **アドレスバーから公開 Web サイトを開ける**: クエリ文字列やフラグメントを含まない公開サイトのアドレスを入力すると、デスクトップアプリではない普通の Web ブラウザで開いたダッシュボードでは、ページが **Gateway ホストの managed browser** で開かれ、パネルに埋め込まれて表示されます。Gateway ホストにそのブラウザがインストールされている必要があり、操作できるのは所有者だけです（CHANGELOG 190-193行）。`browser.md` は、デスクトップアプリではネイティブの Chromium ビューがパネルを担い、それ以外の環境では `POST /api/browser/open` のランチャーを使う「2つの transport」として記述しています（v0.9.0 は 706-722行、`99e6253`。v0.7.2 では 587-599行、`c67c506`）
+- **Annotate モード**（v0.12.2 でもサイドパネルの **Preview** タブに残っています）: パッケージ版デスクトップアプリの組み込み Browser パネルで、アプリ自身の埋め込みブラウザビューに開いたページの要素を選んでメモを付けると、番号付きの一覧とスクリーンショットをチャットのコンポーザに送り、エージェントに作業させられます（CHANGELOG 186-189行）
+- **アドレスバーから公開 Web サイトを開ける**（v0.12.0 で削除されました。`browser.md` 1429-1432行）: クエリ文字列やフラグメントを含まない公開サイトのアドレスを入力すると、デスクトップアプリではない普通の Web ブラウザで開いたダッシュボードでは、ページが **Gateway ホストの managed browser** で開かれ、パネルに埋め込まれて表示されます。Gateway ホストにそのブラウザがインストールされている必要があり、操作できるのは所有者だけです（CHANGELOG 190-193行）。`browser.md` は、デスクトップアプリではネイティブの Chromium ビューがパネルを担い、それ以外の環境では `POST /api/browser/open` のランチャーを使う「2つの transport」として記述しています（v0.9.0 は 706-722行、`99e6253`。v0.7.2 では 587-599行、`c67c506`）
 
 ### 公式 `features/browser/` ページの改訂
+
+> 以下は v0.7.2 時点の公式ページの説明です。公式 `features/browser/` は v0.12.0 以降の内容（Page updated 2026-11-07）に改訂されており、現行の説明は「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照してください。
 
 v0.7.2 時点の公式ページ（Page updated 2026-09-25。v0.9.0 時点でも同じ内容）は、Browser パネルを主な体験として次のように説明しています。
 
@@ -225,7 +385,7 @@ v0.7.2 時点の公式ページ（Page updated 2026-09-25。v0.9.0 時点でも�
 - デスクトップアプリの**ネイティブの Browser ツールは Node.js や Playwright の別途インストールを必要としません**。`playwright-cli` は、リモートや普通のブラウザでのダッシュボードセッション、ローカルの開発プレビュー、高度なブラウザ操作のためのフォールバックとして残ります
 - 利用者が明示的に選んだ場合は、利用者自身が起動している Chrome に接続できます。既存のタブとサインイン状態を持つため、借りた状態として扱うよう公式は案内しています
 
-> **解消済み**: v0.7.2 の時点では、`modules/browser.md` 10-14行・24-30行（`c67c506`）が「The browser is a **shell capability, not a tool namespace.**」と記述し、上記の公式ページの説明と食い違っていました。v0.9.0 の `browser.md` 3-7行（`99e6253`）は公式ページと同じ内容（デスクトップアプリでは `browser` ツールがネイティブ Browser ビューを操作し、`playwright-cli` がフォールバック）になり、食い違いは解消しています。上記「ブラウザ自動化」節を参照してください。
+> **解消済み**: v0.7.2 の時点では、`modules/browser.md` 10-14行・24-30行（`c67c506`）が「The browser is a **shell capability, not a tool namespace.**」と記述し、上記の公式ページの説明と食い違っていました。v0.9.0 の `browser.md` 3-7行（`99e6253`）は公式ページと同じ内容（デスクトップアプリでは `browser` ツールがネイティブ Browser ビューを操作し、`playwright-cli` がフォールバック）になり、食い違いは解消しています。上記「v0.11.1 までのブラウザ経路」を参照してください。
 
 出典: CHANGELOG.md v0.7.0節 184-193行（参照: 2026-10-04 / commit `c67c506` / 版 v0.7.2）。
 **出典**: <https://kiro.dev/docs/crew/features/browser/>（Page updated 2026-09-25）
@@ -266,7 +426,7 @@ v0.3.0のCHANGELOGは「**The Browser panel is the browser**（Browser panelが�
 **解消済み**: v0.9.0 の `browser.md` 3-7行・19-27行（`99e6253`）は、「エージェント → `browser` MCP ツール → ゲートウェイのコマンドバス → Electron のネイティブビュー」という経路を記述しており、CHANGELOG v0.3.0 の「The Playwright CLI remains for remote sessions」とも整合します（CLI はフォールバックとして残る）。確実に言えるのは以下です。
 
 - **ブラウズにNode/npmが不要になった**（CHANGELOG 54行。デスクトップアプリのネイティブ経路は Node.js や Playwright の別途インストールが不要と、公式 `features/browser/` も記載しています）
-- **Playwright CLIは廃止されていない**（CHANGELOG 52〜53行が明示。v0.9.0 の仕様書ではフォールバック経路）
+- **Playwright CLIは廃止されていない**（CHANGELOG 52〜53行が明示。v0.9.0 の仕様書ではフォールバック経路。**v0.12.0 で Playwright CLI は削除されました**。CHANGELOG.md 211行）
 - **`browser` は1つの MCP ツールで、Playwright のツール名前空間ではない**（v0.9.0 の `browser.md` 11-14行。v0.7.2 までの「MCPサーバとしては提供されない」という本サイトの記述は、`browser` ツール（`op` 列挙）の存在により現行の説明としては用いません。[04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md)参照）
 
 ### Computer Useの提示方法の変更
@@ -279,9 +439,9 @@ v0.3.0のCHANGELOGは「**The Browser panel is the browser**（Browser panelが�
 
 ## 未確認事項
 
-- enterprise ビルドの提供状況: `computer-use.md` 501-506行（`fe6f5be`）が enterprise ビルドと edition lock に言及しますが、公開されたビルドかどうかは一次情報で確認できません。本サイトは「仕様書にエディション固定の記述がある」ことだけを書きます
+- enterprise ビルドの提供状況: `computer-use.md` 504-511行（`b659923`）が enterprise ビルドの挙動に言及しますが、公開されたビルドかどうかは一次情報で確認できません。本サイトは「仕様書にガバナンスキー `capabilities.computer_use` による固定の記述がある」ことだけを書きます
 
-以前の未確認事項（エージェントがデスクトップアプリの埋め込み Browser ビューを `playwright-cli` を介さずに直接操作するのかどうか）は、v0.9.0 の `modules/browser.md` 3-7行（`99e6253`）が `browser` MCP ツールによる操作を記述し、公式 `features/browser/` ページと一致したため、解消しました。
+以前の未確認事項（エージェントがデスクトップアプリの埋め込み Browser ビューを `playwright-cli` を介さずに直接操作するのかどうか）は、v0.9.0 の `modules/browser.md` 3-7行（`99e6253`）が `browser` MCP ツールによる操作を記述し、公式 `features/browser/` ページと一致したため、解消しました。v0.12.0 でブラウザの駆動方式自体が Browser Harness に置き換わりました（上記「[v0.12.0 以降の変更](#v0120-以降の変更)」）。
 
 ## 関連リンク
 

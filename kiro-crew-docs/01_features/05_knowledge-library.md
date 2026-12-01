@@ -2,9 +2,12 @@
 
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
-**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-09-25）
+**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.9.0・v0.8.0での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
@@ -22,6 +25,7 @@
 - [ハイブリッド検索](#ハイブリッド検索)
 - [埋め込みは共有in-process機構](#埋め込みは共有in-process機構)
 - [重複排除](#重複排除)
+- [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -33,16 +37,18 @@
 
 ## 概要
 
-Knowledge Library は Kiro Crew 独自のパーソナルナレッジグラフです。ローカルの SQLite バックエンドのコーパスで、ドキュメント（フォルダ・アップロード・artifact・取得したURL）を取り込み、有界のLLMワーカープールでチャンク分割・エンティティ抽出を行い、`local_knowledge_search` MCP tool 経由でハイブリッド検索（FTS5キーワード＋グラフ探索＋任意のベクトル）をLLMに提供します。
+Knowledge Library は Kiro Crew 独自のパーソナルナレッジグラフです。ローカルの SQLite バックエンドのコーパスで、ドキュメント（フォルダ・アップロード・artifact・Web Page。公式ページは Web Page と記載し、`knowledge.md` 5行は v0.12.2 でも「fetched URLs」と記載しています）を取り込み、有界のLLMワーカープールでチャンク分割・エンティティ抽出を行い、`local_knowledge_search` MCP tool 経由でハイブリッド検索（FTS5キーワード＋グラフ探索＋任意のベクトル）をLLMに提供します。
 
-**すべての取り込みと検索はホスト内で完結します。** 外部呼び出しは、抽出／URL取得ワーカーのACP LLMターンのみです（埋め込みはMemoryと共有するin-process機構で行われ、外部エンドポイントを呼び出しません。詳細は下記「埋め込みは共有in-process機構」参照）。
+**ローカルのソース（フォルダ・アップロード・artifact・Web Page）の取り込みと検索は、ホスト内で完結します。** 外部呼び出しは、抽出ワーカーのACP LLMターンと、許可リストにあるホストの Web Page を Gateway 自身が取得する通信（`url_fetch.py`）です（`knowledge.md` 5行。v0.11.1 までは「抽出／URL取得ワーカーのACP LLMターン」と記載していました）。埋め込みはMemoryと共有するin-process機構で行われ、外部エンドポイントを呼び出しません（詳細は下記「埋め込みは共有in-process機構」参照）。
+
+v0.12.0 で加わった **Bedrock Knowledge Base ソース**は例外です。ローカルにアイテムを持たず、検索のたびに自分の AWS アカウントの Amazon Bedrock Knowledge Base を問い合わせます（従量課金、owner のみ追加可、`bedrock` extra が必要）。詳細は「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」を参照してください。
 
 [04_memory-and-learning.md](04_memory-and-learning.md) の6層メモリとは**別の仕組み**です。公式ページも「automatic memory layers とは区別される、外部コンテンツのための厳選ドキュメントストア」と明記しています。ダッシュボードのサイドバーにある**組み込みサーフェス**であり、App Store の app ではありません。
 
 ## 取り込みパイプライン
 
 ```
-files / uploads / artifacts / URLs
+files / uploads / artifacts / Web Page（Gateway が取得）
    → FileReader（読み込み＋テキスト抽出）
    → HeadingAwareChunker（チャンク分割）
    → エンティティ抽出（LLMワーカープール）
@@ -54,13 +60,13 @@ files / uploads / artifacts / URLs
 | コンポーネント | 役割 |
 |--------------|------|
 | `knowledge/chunker.py` | `HeadingAwareChunker` — テキスト/Markdown/コード/スライドのチャンク分割 |
-| `knowledge/embedder.py` | `InProcessEmbedder` — vendored された llama-cpp ランタイムによるin-process埋め込み。**サーバもHTTPホップも介しません**（`knowledge.md` 124行。v0.9.0 では122行、v0.6.0 では106行） |
+| `knowledge/embedder.py` | `InProcessEmbedder` — vendored された llama-cpp ランタイムによるin-process埋め込み。**サーバもHTTPホップも介しません**（`knowledge.md` 123行。v0.11.1 では124行、v0.9.0 では122行、v0.6.0 では106行） |
 | `knowledge/store.py` | `KnowledgeStore` — SQLiteスキーマ、items/entities/graph、FTS5同期 |
 | `knowledge/retrieval.py` | `HybridRetriever` — FTS5＋グラフ＋ベクトル検索をRRFで融合 |
 | `knowledge/ingestion.py` | `IngestionPipeline` — 読み込み→チャンク分割→抽出→保存のオーケストレーション |
 | `knowledge/dedup.py` | ソース横断の重複排除 |
 
-**エージェントによる書き込み経路（既定オフ）**: エージェントは `knowledge_add_document` MCPツールでドキュメントを追加できます。この経路は**既定で無効**で、`knowledge.auto_add_documents` で有効化します。追加されたドキュメントは「Auto-added」という名前の `agent://` ソースに集約されます。`knowledge.md` は「Nothing registers a file or folder on its own」と記載し、フォルダはユーザーが追加して確認したときだけライブラリに入るとしています（`knowledge.md` 235-262行「§2b」。v0.7.2 では214-234行）。artifact の自動取り込みは別の opt-in 設定です（「[v0.3.0での変更](#v030での変更)」参照）。
+**エージェントによる書き込み経路（既定オフ）**: エージェントは `knowledge_add_document` MCPツールでドキュメントを追加できます。この経路は**既定で無効**で、`knowledge.auto_add_documents` で有効化します。追加されたドキュメントは「Auto-added」という名前の `agent://` ソースに集約されます。`knowledge.md` は「Nothing registers a file or folder on its own」と記載し、フォルダはユーザーが追加して確認したときだけライブラリに入るとしています（`knowledge.md` 314-318行「§2b」。v0.7.2 では214-234行）。artifact の自動取り込みは別の opt-in 設定です（「[v0.3.0での変更](#v030での変更)」参照）。
 
 ## ハイブリッド検索
 
@@ -87,6 +93,8 @@ FTS5（キーワード）＋グラフ探索＋任意のベクトル検索を **R
 >
 > **v0.11.1 での再確認**: v0.11.1 の `knowledge.md` でも `Ollama` の語は0件です。`InProcessEmbedder` は124行に、既定モデル `qwen3-embedding:0.6b` は216行に記載されています（再確認は 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）。
 >
+> **v0.12.2 での再確認**: v0.12.2 の `knowledge.md` でも `Ollama` の語は0件です。`InProcessEmbedder` は123行に、既定モデル `qwen3-embedding:0.6b` は220行に記載されています（再確認は 2026-11-17 / commit `b659923` / 版 v0.12.2）。
+>
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 > （参照: 2026-09-13 / commit `8575209` / 版 v0.6.0。v0.9.0 の再確認は 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
@@ -105,9 +113,72 @@ Knowledge Library の初回検索時には、共有embedderのバックグラウ
 
 「1つのドキュメント・複数の場所」の原則で管理されます。2つのソースが同じドキュメントを持つ場合、1つの保存済みコピーと `source_locations` 行で管理され、片方が消えても別のソースが保持していれば削除されません。完全一致（ハッシュ）の重複は取り込み時にゲートされ、あいまい一致（埋め込みベース）は事後の掃き掃除で処理されます。
 
+## v0.12.0〜v0.12.2での変更
+
+v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書、公式 Knowledge ページ（Page updated 2026-11-09）で確認できる変更です。3つの版の CHANGELOG に「Before you upgrade」節はありません。公式ページの前回の取得時点（Page updated 2026-09-25）の本文は台帳に保存されていないため、下の公式ページの項目が 2026-09-25 の版にもあったかどうかは判断できません（「[未確認事項](#未確認事項)」参照）。
+
+### Bedrock Knowledge Base ソース（v0.12.0）
+
+既存の Amazon Bedrock Knowledge Base を、自分の AWS アカウントのまま検索時に問い合わせるソースです（CHANGELOG v0.12.0節 228行）。CHANGELOG は、各検索が AWS に課金されること、Gateway の owner だけが追加できること、省略可能な `bedrock` extra が必要なことを記載しています。
+
+- **しくみ**: ソースはローカルにアイテムを持ちません。Knowledge Base が自分のインデックスと埋め込みを保持し、Crew は検索時に問い合わせて、ローカルの結果と順位で統合します。結果は、Knowledge Base が元の文書のリンクを記録していればそのリンクを示します（公式 Knowledge ページ 57-59行、`knowledge.md` 680-690行）
+- **必要なもの**: boto3（`pip install 'boto3>=1.34,<2'`）を Kiro Crew の環境に入れること、標準の資格情報チェーンで解決できる AWS の認証情報、ダッシュボードの owner であること。Crew は秘密情報を保存せず、ソースが持つのは Knowledge Base の ID・リージョン・プロファイル名だけです（公式ページ 61-65行）
+- **追加手順**: Sources → Add Source → Bedrock Knowledge Base で、Knowledge Base ID（10文字の ID または ARN。1ソースにつき最大10件）・AWS リージョン・AWS プロファイル（省略可）を入力します。最初のリクエストの前に、サービス・プロファイルが解決する AWS アカウント・リージョン・「検索1回につき Knowledge Base ごとに Bedrock Retrieve を1回呼び、課金される」という注意を示す「Confirm AWS usage before the first request」のカードが出て、**Confirm and enable** を押すまでリクエストは送られません。確認はプロファイルとリージョンに記録され、プロファイルが別のアカウントに解決されると取り消されます。追加時には Knowledge Base ごとに1回アクセスを確認し（課金対象）、存在しない Knowledge Base・誤ったリージョン・権限不足を追加時に拒否します（公式ページ 67-78行）
+- **制限**: 1つの Gateway の Bedrock ソースはすべて1組のプロファイルとリージョンを共有します（別の組を追加すると拒否されます）。Bedrock ソースは最大64件、1ソースにつき Knowledge Base は最大10件です。検索で遠隔の脚に与えられる時間は約5秒で、Bedrock が遅い・到達できないときは、ローカルの結果だけを返します。namespace に絞った検索はローカルのままで、ソースに絞った検索はそのソースだけを問い合わせます（公式ページ 80-85行）
+- **削除**: 登録を外すだけで、ローカルには何も保存されておらず、Knowledge Base 自体には触れません。Sources の一覧には **Live** のバッジが付きます（公式ページ 87行）
+- **v0.12.2 の修正**: Bedrock の Knowledge Base は、上限に対して ID ごとに1回だけ数えられます（CHANGELOG v0.12.2節 35行）
+
+### Web Page ソース（v0.12.0）と `knowledge.doc_ingest_hosts`
+
+- Web Page ソースは Gateway 自身が1回取得します。エージェントは介さず、ワーカーが取得することもありません。テキストを、リンクと取得時刻とともにソースの行に保存し、Sync を押すともう一度取得します（公式ページ 41-45行、`knowledge.md` 19-22行・564-606行）
+- 取得されるのは `knowledge.doc_ingest_hosts`（既定 `[]` = 何も取得しない）に完全一致のホスト名を入れたホストだけです（`example.com` は `docs.example.com` を含みません）。公式ページの設定例は `kirocrew config set knowledge.doc_ingest_hosts '["example.com"]'` です
+- `https://` の既定ポートのみ、ホストが公開アドレスに解決されること、別ホストへのリダイレクトは拒否されることが条件です。許可リストにないホストのソースは、追加時と同期時に拒否されます（公式ページ 45-51行、`knowledge.md` 564-606行）
+- `knowledge.auto_add_documents` でエージェントが追加する内容は、エージェント自身のツールが承認の下で取得するため、`doc_ingest_hosts` の対象ではありません（公式ページ 53-55行）
+- Web Page ソースは v0.12.0 の仕様書で確認しました。キー `knowledge.doc_ingest_hosts`（既定 `[]` = 何も取得しない）は v0.11.1 の仕様書（`knowledge.md` 435行、`platform-context.md` 1477行）にも記載があり、公式 Knowledge ページ（Page updated 2026-11-09）の設定表が載せています。v0.12.0〜v0.12.2 の CHANGELOG に Web Page ソースの説明は見つかりません
+
+### フォルダソースは常に明示的に追加する
+
+公式ページは、フォルダを追加し、見つかった対応ファイルの数を確認して **Start Scanning** で確定するまで、Crew は何もスキャンしないと記載しています。古い版が自動登録したフォルダは **Awaiting confirmation** のまま保留され、確認するまで再スキャンされません。確認したフォルダは再帰的にスキャンされ、約5分ごとの走査で新しいファイルが取り込まれます（公式ページ 33-39行）。この記述は、仕様書 `knowledge.md` 318行の「Nothing registers a file or folder on its own」と整合します。
+
+### 公式ページの設定表（Page updated 2026-11-09）
+
+| キー | 既定 | 内容 |
+|------|------|------|
+| `knowledge.doc_ingest_hosts` | `[]` | Web Page ソースが取得できる完全一致のホスト名。空なら何も取得しない |
+| `knowledge.max_ingest_file_mb` | `100.0` | 1ファイルのサイズ上限。`0` で無制限 |
+| `knowledge.folder_ingest_chunk_budget` | `300` | 手動で追加したフォルダが1回の走査で取り込めるチャンク数。ソースごとの `chunk_budget` が優先 |
+| `knowledge.sweep_chunk_budget` | `500` | 全ソースで1回の走査に取り込むチャンク数 |
+| `knowledge.embed_rate_limit` | `120` | 全ソース合計の、1分あたりの埋め込み生成数 |
+| `knowledge.dedup_every_n_sweeps` | `12` | N回の走査ごとに完全な重複排除を実行。`0` で無効 |
+| `knowledge.extraction_pool_size` | `3` | 抽出の LLM ワーカー数（1〜10）。即時に反映 |
+| `knowledge.extraction_effort` | `""` | 抽出プールの推論 effort（`low`〜`max`）。空は `high`。再起動が必要 |
+| `power.on_battery` | `"normal"` | `reduced` はバッテリー駆動中の1回の走査の予算を4分の1にし、`paused` は AC 電源に戻るまで待つ。Linux と Windows で読み取り |
+
+`knowledge.auto_ingest_artifacts`・`knowledge.auto_ingest_artifact_kinds`・`knowledge.auto_add_documents` も同じ表に載っています（既定は `false`・`["markdown", "text", "html", "json"]`・`false`）。`power.on_battery` は v0.12.0 の仕様書でも確認しました（`knowledge.md` 481行付近）。設定値の一覧は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) を参照してください。
+
+### Knowledge ページと検索の説明（公式ページ）
+
+- **Knowledge ページ**: Customize → Knowledge（Knowledge & instructions のグループ）にあり、Sources と Settings の2つのタブがあります。ソースの状態は Active・Paused・Up to date・Error・Awaiting confirmation です。Add Source はローカルのファイルまたはフォルダ・Web Page・Bedrock Knowledge Base の3種を提示します。インデックス作成は、各ソースの大きさに比例して Kiro のリクエストを使い、Sources タブには完了までに必要な見積もりリクエスト数が出ます（公式ページ 22-31行）
+- **検索の縮退順序**: Full（埋め込みあり）→ Keyword and graph（埋め込みなし）→ Keyword only（グラフの脚が一致するエンティティを見つけない）の順に、定義された順序で縮退します。埋め込みモデルが使えないときは、結果のヘッダに、キーワードの結果だけを使ったと表示されます。Bedrock Knowledge Base を登録すると、順位で統合される第4の遠隔の脚が加わります（公式ページ 89-99行）
+- **取り込みの扱い**: 拡張子のないファイルはプレーンテキストとして取り込まれますが、ファイルピッカーには出ないため、ドラッグ＆ドロップで追加します。`.pptx` は取り込まれません。無視されたファイル・予算を超えたファイル・読み込みに失敗したファイルは成功として数えず、Sources タブの **Show which files failed** で確認できます（公式ページ 29行・103-105行）
+- **終了コード**: `kirocrew knowledge stats` と `kirocrew knowledge dedup` は、失敗時に非ゼロで終了します（公式ページ 118-127行、CHANGELOG v0.12.0節 305行）
+
+### 仕様書で確認した変更
+
+- **URL 取得ワーカーはなくなりました**（v0.12.0 の仕様書で確認）: `knowledge.md` 19-22行は、取り込みが1つの長寿命のワーカープール（抽出用）を使い、ワーカーが URL を取得することはないと記載しています。48行は `knowledge.extraction_pool_size` が auto_research のプールの大きさを変えないと記載し、v0.11.1 の 49行にあった「fetch or」の語がなくなっています。121行は `knowledge/url_fetch.py` の `fetch_page()` を載せています
+- **ベクトル検索のキャッシュの無効化**: 「[v0.11.1での変更](#v0111での変更)」の「検索の速度とバックグラウンド処理」を参照してください（`knowledge.md` 654行。仕様書だけで確認）
+- **フォルダのスキャンで読めなかったファイル**（v0.12.2）: スキャンが一覧にも `stat` にもできなかったファイルは、削除済みとは扱われません。CHANGELOG v0.12.2節 35行「A knowledge folder keeps a file its scan could not see」が対応します（`knowledge.md` 296行）
+- **変更検知の include record**: AsciiDoc の include の変更検知の記述は、v0.12.2 の 295-297行に移っています。296行のアーカイブ判定の注記は上の項目のとおりです
+- **埋め込みの速度制限**: CHANGELOG v0.12.2節 35行は、埋め込みの速度制限がトークンごとに1つの待機者を通すと記載しています。仕様書での裏付けは確認していません
+
+**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。導入版の確認は v0.12.0 = `f315771` のタグ）
+出典: CHANGELOG.md v0.12.0節 228行・305行、v0.12.2節 35行（`b659923`）。
+
 ## v0.11.1での変更
 
-v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と、v0.11.1 タグの仕様書で確認できる変更です。項目ごとに由来する版を示します。公式 Knowledge ページ（Page updated 2026-09-25）は v0.9.0 時点から変わっていません。3つの版の CHANGELOG に「Before you upgrade」節はありません。
+v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と、v0.11.1 タグの仕様書で確認できる変更です。項目ごとに由来する版を示します。公式 Knowledge ページは、v0.11.1 の取得時点（Page updated 2026-09-25）では v0.9.0 時点から変わっていませんでした。Page updated 2026-11-09 の版は v0.12 の項目を載せています（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」参照）。3つの版の CHANGELOG に「Before you upgrade」節はありません。
 
 ### すべての `/api/knowledge` ルートで owner を確認する（v0.11.0）
 
@@ -137,7 +208,7 @@ Gateway は `KnowledgeStore.open_recovering` でストアを開きます。SQLit
 
 - **v0.10.0**: Knowledge 検索の応答が約5分の1の時間になりました（CHANGELOG v0.10.0節 374行）
 - **v0.11.0**: 初回（cold）の検索が1回のスコアリングを共有します（CHANGELOG v0.11.0節 190-193行）
-- **仕様書の記述**: ベクトルの脚は、float32 の行列とノルムのキャッシュ（`_cached_matrix`）でスコアします。キャッシュは、DB と `-wal` の更新時刻・サイズ・WAL ヘッダの salt が一致する間だけ有効で、最大2エントリ・合計 512 MiB です（`knowledge.md` 572行）。CHANGELOG はこのキャッシュを説明していません
+- **仕様書の記述**: ベクトルの脚は、float32 の行列とノルムのキャッシュ（`_cached_matrix`）でスコアします。キャッシュは、DB と `-wal` の更新時刻・サイズ・WAL ヘッダの salt が一致する間だけ有効で、最大2エントリ・合計 512 MiB です（`knowledge.md` 572行）。CHANGELOG はこのキャッシュを説明していません。v0.12.2 の仕様書は無効化の判定を、ストアの `vector_generation()` の値が一致する間だけ有効、に書き換えています（654行。`items` と `source_locations` のトリガーが値を更新し、他のテーブルへの書き込みはキャッシュを保ちます。最大2エントリ・512 MiB は同じ）。仕様書だけで確認したもので、CHANGELOG に説明はありません
 - **v0.11.1**: Knowledge の取り込み、live crew log、サブエージェントのイベントといったバックグラウンド処理が、黙って止まらず最後まで走るようになりました（CHANGELOG v0.11.1節 35-37行）
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
@@ -146,13 +217,13 @@ Gateway は `KnowledgeStore.open_recovering` でストアを開きます。SQLit
 
 ## v0.9.0での変更
 
-v0.9.0 の CHANGELOG（v0.9.0節）は Knowledge Library の変更を説明していません。公式 Knowledge ページ（Page updated 2026-09-25）も v0.7.2 時点から変わっていません。次の項目は、本内容が v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。次のうち、`knowledge.extraction_effort`・ダッシュボードの設定コントロール・`knowledge.pool_idle_ttl_secs`・ベクトル検索不可時の注記・変更系ルートの owner 確認は、v0.8.0 タグの仕様書に記載がなく、v0.9.0 タグで確認したものです。`knowledge.extraction_pool_size` と、抽出の effort が `agent.role_efforts.background` から独立しているという方針（v0.8.0 では `high` 固定）は、v0.8.0 タグの仕様書（`knowledge.md` 19-27行）にも記載があります。いずれも公式ドキュメントには記載がありません。
+v0.9.0 の CHANGELOG（v0.9.0節）は Knowledge Library の変更を説明していません。公式 Knowledge ページは、v0.9.0 の取得時点（Page updated 2026-09-25）では v0.7.2 時点から変わっていませんでした。次の項目は、本内容が v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。次のうち、`knowledge.extraction_effort`・ダッシュボードの設定コントロール・`knowledge.pool_idle_ttl_secs`・ベクトル検索不可時の注記・変更系ルートの owner 確認は、v0.8.0 タグの仕様書に記載がなく、v0.9.0 タグで確認したものです。`knowledge.extraction_pool_size` と、抽出の effort が `agent.role_efforts.background` から独立しているという方針（v0.8.0 では `high` 固定）は、v0.8.0 タグの仕様書（`knowledge.md` 19-27行）にも記載があります。いずれも公式ドキュメントには記載がありません。
 
 ### 抽出の effort とワーカープール
 
-- **`knowledge.extraction_effort`**: エンティティ抽出ワーカーの推論 effort を選びます。未設定・空文字・無効な値は、従来どおり `high`（`DEFAULT_EXTRACTION_EFFORT`）です。この値は `agent.role_efforts.background` とは独立しています（独立の方針は v0.8.0 タグの仕様書にもあり、そこでは `high` 固定でした。v0.9.0 でキーによる選択になりました）。URL 取得プール（ワーカー1つ）は effort を明示せず、プロバイダの既定のままです（`knowledge.md` 17-49行）
+- **`knowledge.extraction_effort`**: エンティティ抽出ワーカーの推論 effort を選びます。未設定・空文字・無効な値は、従来どおり `high`（`DEFAULT_EXTRACTION_EFFORT`）です。この値は `agent.role_efforts.background` とは独立しています（独立の方針は v0.8.0 タグの仕様書にもあり、そこでは `high` 固定でした。v0.9.0 でキーによる選択になりました）。URL 取得プール（ワーカー1つ）は effort を明示せず、プロバイダの既定のままです（`knowledge.md` 17-49行）。v0.12.0 で URL 取得プールはなくなりました。v0.12.2 の仕様書は、ワーカーが URL を取得することはなく、Web Page ソースは Gateway 自身が取得すると記載しています（19-22行・48行）
 - **ダッシュボードからの変更**: Knowledge タブの設定で、モデル・extraction effort・プールサイズを変更できます。effort の変更はワーカーの再起動で反映され、プールサイズは次のアイドル境界で反映されます（`knowledge.md` 17-49行）。`config.md` 2534-2545行は、`knowledge.extraction_effort` を、再起動が必要なキーの一覧（`requires_restart()` から生成）に載せています
-- **`knowledge.extraction_pool_size`**（v0.8.0 タグの仕様書にも記載あり）: 抽出プールだけの大きさを決めます。URL 取得プールと auto_research のプールは変わりません。仕様書の定数表は、プールのワーカー数の既定値（`DEFAULT_POOL_SIZE`）を3としています（`knowledge.md` 138行）。`knowledge.extraction_pool_size` 自体の既定値を明記した行は確認できません
+- **`knowledge.extraction_pool_size`**（v0.8.0 タグの仕様書にも記載あり）: 抽出プールだけの大きさを決めます。URL 取得プールと auto_research のプールは変わりません。仕様書の定数表は、プールのワーカー数の既定値（`DEFAULT_POOL_SIZE`）を3としています（`knowledge.md` 138行）。v0.9.0 の取得時点では、`knowledge.extraction_pool_size` 自体の既定値を明記した行を確認できませんでしたが、v0.11.1 の仕様書 531行（v0.12.2 では 609行）に「default `DEFAULT_POOL_SIZE` = 3」の記載があり、公式 Knowledge ページ（Page updated 2026-11-09）の設定表も `3` と記載しています
 - **`knowledge.pool_idle_ttl_secs`**（既定 300秒、`0` で無効）: ワーカーが1つも使われない状態がこの秒数続くと、プールをゼロまで縮小し、次の取得で再び起動します。設定の書き込みは `reconfigure()` を通じて稼働中のプールに届き、新しい TTL はすぐに、新しいプールサイズは次のアイドル境界で反映されます（`knowledge.md` 426行）
 
 ### 検索の出力と権限
@@ -165,7 +236,7 @@ v0.9.0 の CHANGELOG（v0.9.0節）は Knowledge Library の変更を説明し�
 
 ## v0.8.0での変更
 
-v0.8.0 の CHANGELOG（v0.8.0節）と v0.9.0 タグの仕様書で確認できる、取り込みの変更です。公式 Knowledge ページ（Page updated 2026-09-25）には記載がありません。
+v0.8.0 の CHANGELOG（v0.8.0節）と v0.9.0 タグの仕様書で確認できる、取り込みの変更です。公式 Knowledge ページ（Page updated 2026-09-25 の版）には記載がありません。
 
 - **AsciiDoc が取り込み対象に加わった**: `.adoc` と `.asciidoc` を読みます。`.asc` は PGP armor の拡張子でもあるため除外されています（CHANGELOG v0.8.0節 577-578行、`knowledge.md` 164-170行）
 - **Word 文書の表**: Word 文書（`.docx`）は本文に加えて、表のセル、入れ子の表、content-control の包みの中身を文書順に取り込みます。表のセルにだけ書かれた事実も検索で見つかります（CHANGELOG v0.8.0節 578行、`knowledge.md` 188行）
@@ -216,7 +287,9 @@ Knowledge Libraryの支出（LLM抽出のコスト）が境界づけられまし
 
 ## 未確認事項
 
-- `knowledge.extraction_effort`・`knowledge.pool_idle_ttl_secs` は、公式 Knowledge ページと CHANGELOG（v0.8.0〜v0.11.1）に記載がなく、仕様書だけが記載しています（v0.11.1 の `knowledge.md` 17-49行・549行）。`knowledge.extraction_pool_size` の既定値は仕様書で確認できません。仕様書の定数表は、プールのワーカー数の既定値（`DEFAULT_POOL_SIZE`）を3としています（205行）。この状態は v0.9.0 から変わっていません（「[v0.9.0での変更](#v090での変更)」参照）
+- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（Page updated 2026-11-09）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
+- `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09）の設定表に載っています。`knowledge.md` には記載が見つかりません（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
+- 公式 Knowledge ページの Page updated 2026-09-25 の版の本文は台帳に保存されていないため、2026-11-09 の版との差分は取れません。「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の公式ページの項目が、2026-09-25 の版にもあったかどうかは判断できません
 
 ## 関連リンク
 

@@ -10,6 +10,9 @@
 **出典**（埋め込み共有機構の裏付け）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-09-25）
 **出典**（同上）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（同上）: <https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-11-06）、<https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.9.0・v0.8.0での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
@@ -26,6 +29,7 @@
 - [減衰の3機構](#減衰の3機構)
 - [競合解決の優先順位](#競合解決の優先順位)
 - [メモリモード](#メモリモード)
+- [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -58,13 +62,13 @@ Kiro Crew は新しいセッションでも、以前のセッションから好�
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
 > - **公式 memory ページ**（Page updated 2026-10-20）: 図の見出しを「Context Window (~55K tokens)」とし、上表の各キャップ（Lessons 37,250文字など）を掲載しています。図の見出しと各キャップの値は、v0.6.0 時点・v0.7.2 時点の公式ページから変わっていません
-> - **リポジトリ `memory-skills-hooks.md`（v0.11.1）6549行**: 「`_CONTEXT_BUDGET_BASE` is a fixed 33,000-character Crew background admission allowance, reused from the former smallest-window tier. Model window size and `skills.lazy_load` cannot enlarge it」と記載します。基準値は固定 33,000文字で、モデルのウィンドウサイズで拡大しません（v0.6.0 の同ファイル15行は「reference budget 165,000 chars, ~55k tokens」と記載していました）
-> - **同ファイル 3670行（Lessons）**: `lessons` バジェットは「22.6% of the 33,000 base」です。一方、起動時に注入するルール層は `caps.lessons_startup`（`_LESSONS_STARTUP_CAP` = 37,000文字）という別枠で制限され、「deliberately NOT a share of the 33,000 base」（基準値の取り分ではない）と明記されています。37,000文字はモデルのウィンドウに比例しません
+> - **リポジトリ `memory-skills-hooks.md`（v0.12.2）7153行**: 「`_CONTEXT_BUDGET_BASE` is a fixed 33,000-character Crew background admission allowance, reused from the former smallest-window tier. Model window size and `skills.lazy_load` cannot enlarge it」と記載します。基準値は固定 33,000文字で、モデルのウィンドウサイズで拡大しません（v0.6.0 の同ファイル15行は「reference budget 165,000 chars, ~55k tokens」と記載していました）。同じ行は v0.12.2 の版で、この枠の外で制限される2つの authored ブロック（preferences ブロックと learned-rule tier（`_LESSONS_STARTUP_CAP`））を `ContextParts.append_authored` に登録し、この枠には数えないと記載しています。33,000文字の枠と `_LESSONS_STARTUP_CAP` が別枠であることは、この記述と整合します（この文の導入版は特定していません）
+> - **同ファイル 4034行（Lessons）**: `lessons` バジェットは「22.6% of the 33,000 base」です。一方、起動時に注入するルール層は `caps.lessons_startup`（`_LESSONS_STARTUP_CAP` = 37,000文字）という別枠で制限され、「deliberately NOT a share of the 33,000 base」（基準値の取り分ではない）と明記されています。37,000文字はモデルのウィンドウに比例しません
 >
-> 行番号は v0.11.1 のもので、v0.9.0 では 6135行・3377行、v0.7.2 では 4582行・2782行でした。基準値の固定 33,000文字と、起動時のルール層の 37,000文字は、どちらも v0.7.2 から変わっていません（v0.11.1 でも継続）。`config.md` 4281-4282行も、オプションの内容に充てる枠を固定 33,000文字と記載しています（v0.9.0 では 3825-3829行）。
+> 行番号は v0.12.2 のもので、v0.11.1 では 6549行・3670行、v0.9.0 では 6135行・3377行、v0.7.2 では 4582行・2782行でした。基準値の固定 33,000文字と、起動時のルール層の 37,000文字は、どちらも v0.7.2 から変わっていません（v0.11.1・v0.12.2 でも継続）。`config.md` 4742-4743行も、オプションの内容に充てる枠を固定 33,000文字と記載しています（v0.11.1 では 4281-4282行、v0.9.0 では 3825-3829行）。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
-> （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+> （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 > **出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-10-20）
 
 ### Preferences（好み）
@@ -93,18 +97,18 @@ SQLite に保存される構造化された事実。キーの接頭辞は `pref.
 
 ### Lessons（学習した修正）
 
-デフォルトの振る舞いを上書きする、ユーザーが教えたルールです。「常にXをして」と言ったとき、または会話中に修正パターンが検出されたときに作成されます。重複排除は部分文字列一致＋トピック重複（50%超のキーワード重複→新しい方に置換）。**global（グローバル）とworkspace（ワークスペース）のスコープ**があります。v0.4.0 CHANGELOGは、scope optionが以前は機能していなかったが、この版で動作するようになったと記載します（一次情報: `memory-skills-hooks.md`「`[Learned corrections]`（global + workspace）」）。`[Learned corrections]` という独立したブロックとして注入されます（公式ページの記述）。v0.9.0 のリポジトリ仕様書では、lesson が宣言する `applies` によって注入先が2つのブロックに分かれると記載されています（「[v0.7.0での変更](#v070での変更)」参照）。
+デフォルトの振る舞いを上書きする、ユーザーが教えたルールです。「常にXをして」と言ったとき、または会話中に修正パターンが検出されたときに作成されます。重複排除は部分文字列一致＋トピック重複（50%超のキーワード重複→新しい方に置換）です。v0.12.1 以降の仕様書は、保存済みの行が書き込みより優先される場合（`user_explicit` が他の source より、または保存済みの confidence が厳密に高い）には、この2つの字句の規則では保存済みの行を削除せず、書き込みを並べて保存すると記載しています（`memory-skills-hooks.md` 3854-3860行・4068行。CHANGELOG に説明なし。公式 memory ページ 111行は「topic overlap (>50% keyword → replace)」のまま）。**global（グローバル）とworkspace（ワークスペース）のスコープ**があります。v0.4.0 CHANGELOGは、scope optionが以前は機能していなかったが、この版で動作するようになったと記載します（一次情報: `memory-skills-hooks.md`「`[Learned corrections]`（global + workspace）」）。`[Learned corrections]` という独立したブロックとして注入されます（公式ページの記述）。v0.9.0 のリポジトリ仕様書では、lesson が宣言する `applies` によって注入先が2つのブロックに分かれると記載されています（「[v0.7.0での変更](#v070での変更)」参照）。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - **lesson のスコープ**: 公式 CLI リファレンス（Page updated 2026-10-20）は `kirocrew learn add --scope workspace` を載せ、Scopes を `global`（既定）と `workspace` としています。仕様書 `memory-skills-hooks.md` 6679行は `lessons` グループの内容を「`[Learned corrections]`（global + workspace）」と記載します（v0.9.0 では 6250行）。一方、`memory-skills-hooks.md` 3494行は lesson を1つのリポジトリに限る `repo_scope` を記載し（v0.9.0 では 3216行）、`docs/architecture/context-management.md` 127-130行は（v0.9.0 では 114-117行）「The legacy `scope="workspace"` tier never reaches a prompt」と記載しています
-> - **トピック重複の基準**: 公式 memory ページは「topic overlap (>50% keyword → replace)」と記載します。仕様書 `memory-skills-hooks.md` 3514行は（v0.9.0 では 3236行）「shared keywords ≥ 50% of the LARGER keyword set → newer wins」と記載します
+> - **lesson のスコープ**: 公式 CLI リファレンス（Page updated 2026-11-06）は、`kirocrew learn add` に scope のフラグがなく、リポジトリ限定の lesson はエージェントの `learn_add` ツールの `repo_scope` で作ると記載しています（`.md` 266-276行。`learn remove` には `--repo-scope` があります。283-285行）。仕様書 `memory-skills-hooks.md` 7294行は `lessons` グループの内容を「`[Learned corrections]`（global + workspace）」と記載します（v0.11.1 では 6679行）。一方、`memory-skills-hooks.md` 3833行は lesson を1つのリポジトリに限る `repo_scope` を記載し（v0.11.1 では 3494行）、`docs/architecture/context-management.md` 128-131行は（v0.11.1 では 127-130行）「The legacy `scope="workspace"` tier never reaches a prompt」と記載しています。公式 CLI リファレンスが `--scope workspace` を載せていた点は、Page updated 2026-10-20 の版までの記述で、2026-11-06 の版には見つかりません
+> - **トピック重複の基準**: 公式 memory ページは「topic overlap (>50% keyword → replace)」と記載します。仕様書 `memory-skills-hooks.md` 3853行は（v0.11.1 では 3514行）「shared keywords ≥ 50% of the LARGER keyword set → newer wins」と記載します
 >
-> どちらの食い違いも v0.7.2 の一次情報に同じ記述があり、v0.9.0・v0.11.1 でも継続しています。
+> トピック重複の食い違いは v0.7.2 の一次情報に同じ記述があり、v0.9.0・v0.11.1・v0.12.2 でも継続しています。lesson のスコープの食い違いは、公式 CLI リファレンスの記述が変わったため、仕様書の内部（`lessons` グループの「global + workspace」と、`repo_scope`・legacy workspace tier が prompt に届かないという記述）の間に残っています。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>
-> （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
-> **出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-10-20）
+> （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+> **出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-11-06）
 
 ## 記憶がどう作られるか
 
@@ -193,15 +197,76 @@ Crew のセッションには `memory_mode` があり、値は **`persistent`（
 | **Incognito** | はい | いいえ |
 | **Temporary** | いいえ | いいえ |
 
-上表は公式 sessions ページ（Page updated 2026-10-20）の記述です。Incognito は好み・lesson・履歴を使えますが、会話は何も書き戻しません。Temporary は記憶を読みも書きもしません。仕様書も、Incognito は読み取りを許可して学習の書き込みをすべて拒否し、Temporary は lesson を含めて記憶を読みも書きもしないと記載しています（`memory-skills-hooks.md` 51-52行）。`incognito`・`temporary` のセッションは「restricted（制限）」として扱われ、統合（consolidation）とレッスン抽出がブロックされます。メモリコンテキストの読み取りのブロックは Temporary にあたります。どちらのモードでも、セッションのJSONL自体（タブ復旧・Gateway再起動時の復元のため）は書き込まれます（`learn-cron-dashboard.md` 218行）。
+上表は公式 sessions ページ（Page updated 2026-11-11）の記述です（Memory mode の表と Default Memory Mode の文は公式ページの `.md` 36-45行です。Page updated 2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません）。Incognito は好み・lesson・履歴を使えますが、会話は何も書き戻しません。Temporary は記憶を読みも書きもしません。仕様書も、Incognito は読み取りを許可して学習の書き込みをすべて拒否し、Temporary は lesson を含めて記憶を読みも書きもしないと記載しています（`memory-skills-hooks.md` 54-55行）。`incognito`・`temporary` のセッションは「restricted（制限）」として扱われ、統合（consolidation）とレッスン抽出がブロックされます。メモリコンテキストの読み取りのブロックは Temporary にあたります。どちらのモードでも、セッションのJSONL自体（タブ復旧・Gateway再起動時の復元のため）は書き込まれます（`learn-cron-dashboard.md` 345行）。
 
 新規のダッシュボードチャットの既定モードは、Settings → Chat → Default Memory Mode（`dashboard.default_memory_mode`。既定 `persistent`）で選びます。新規チャットのフローで明示的に選んだモードが常に優先されます（公式 sessions ページ、`config.md` 2783行）。
 
 > v0.7.2 以前の本ページは、`incognito` と `temporary` の両方でメモリコンテキストの注入がブロックされると記載していました。これは誤りでした。Incognito は記憶を読みます。
 
-**出典**: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-10-20）
+**出典**: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.12.0〜v0.12.2での変更
+
+v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書で確認できる、メモリと学習に関わる変更です。経由版の v0.11.2（2026-11-03 / 2026-11-04）の CHANGELOG 版節は v0.12.x のタグにありません。3つの版（v0.12.0〜v0.12.2）の CHANGELOG に「Before you upgrade」節はありません。項目ごとに由来する版を示します。下の項目のうち「仕様書だけで確認」と書いたものは、CHANGELOG に説明がありません。公式 memory ページ（Page updated 2026-10-20）は前回の固定時点から変わっておらず、下の項目を記載していません。
+
+### 呼称: Bot（v0.12.0）
+
+v0.12.0 の CHANGELOG「Bots for everyone」は、Mates が画面・プロンプト・言語のすべてで Bots と呼ばれるようになり、Preview のスイッチなしで常に表示されると記載しています（CHANGELOG v0.12.0節 196-198行）。本ページは、説明用語を **Bot（v0.12.0 で Mate から改称。v0.11.2 までは Mate、v0.10.0 以前は crewmate）** と表記します。出典ごとの呼称は次のとおりで、本サイトは裁定しません。
+
+- 公式 agents ページ（Page updated 2026-11-11）は「Mates (Preview)」の見出しと「crewmate」を使い、「In Kiro Crew 0.11, enable Settings → Developer → Feature Previews → Mates」と記載しています（`capabilities__agents.md` 84-86行）
+- 公式 bots ページ（Page updated 2026-11-11）は「Kiro bots」と呼びつつ、「with Settings → Developer → Feature Previews → Crewmates on」という Preview の導線も記載しています（`bots.md` 46行）
+- コード識別子・設定キー・ファイルパス・`kirocrew` の出力は mate／crewmate のままです（例: 仕様書 `memory-skills-hooks.md` 1584行の「The first mate (`mate`)」、公式 CLI リファレンスの「a mate's store」）
+
+Preview かどうかについて、CHANGELOG v0.12.0節 198行（Preview スイッチなし）と、公式 agents・bots ページ（Preview の導線を記載）の記述は一致していません。本サイトは裁定しません。下の節（v0.11.1 以前）は、当時の記述のとおり Mate・crewmate と書いています。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
+出典: CHANGELOG.md v0.12.0節 196-198行（`b659923`）。
+
+### 統合（consolidation）の変更
+
+- **統合パスは Gateway プロセスにつき1つずつ走ります**（v0.12.0 の仕様書で確認。仕様書だけで確認）: 統合のパスは、すべてのセッションと `HistoryConsolidator` のインスタンスをまたいで1つずつ走ります（`consolidation_gate.consolidation_pass_gate()`、1スロット。`memory-skills-hooks.md` 374-382行）。一方、同じ仕様書は、バックグラウンドの統合を `mc-membg` プール（同時に2パスを受け付ける）で走らせると記載しています（758-759行）。同一ファイル内の2つの記述の関係を、本サイトは裁定しません。
+- **semantic の値の長さ制限**（v0.12.0 の仕様書で確認。仕様書だけで確認）: 統合が書く semantic の値は1つにつき最大 2,000文字（`_MAX_CONSOLIDATION_SEMANTIC_VALUE_CHARS`）です。超えた値は分割も切り詰めもせず、値ごと拒否し、`consolidation_value_size` として記録します（464-470行、1420行）。所有者の編集・インポート・ダッシュボード・lesson には、従来の 4,096 バイトの上限だけが適用されます（1420行）。
+- **`memory.kind_routing`**（既定 `off`。v0.12.0 の仕様書で確認。仕様書だけで確認）: 統合が `project.*` の書き込みに `kind`（`fact`・`event`・`state`）を付けるか、`state` をどう扱うかを選びます。`off` ではプロンプトも書き込みも従来どおりです。`shadow` は従来どおり書き込み、有界のログを残します。`enforce` は `state` と付いた項目を書かず、`work_state` として拒否します。未知の値は `off` として読みます（`config.md` 3412行、`memory-skills-hooks.md` 3379-3381行・475-483行）。
+- **履歴の空エントリ**（v0.12.0 の仕様書で確認。仕様書だけで確認）: 判断・結果・事実のないスパンでは、統合の履歴プロンプトが `"history_entry": ""` と答えることを許します。空の回答は日付行を書かず、マーカーは進みます（449-455行）。
+- **重複する lesson の扱い**（v0.12.1 の仕様書で確認。仕様書だけで確認）: 保存済みの行が書き込みより優先される場合は、置換せず並べて保存します（「[Lessons（学習した修正）](#lessons学習した修正)」参照。3853-3860行・4068行）。
+- **JSONL ストアの preference**（仕様書だけで確認。導入版は特定していません）: JSONL ストアでは、`preference` の lesson を明示的に保存すると、同じスコープでキーワードが半分以上重なる既存の `preference` の lesson を置き換えます（新しい方が勝ちます）。`on_topic` の finding は standing・unstated の行を置き換えません（3889-3897行）。
+
+### 埋め込み・統合・recall の実行方式の設定（v0.12.0）
+
+v0.12.0 の仕様書で確認できる4つの設定です（仕様書だけで確認。CHANGELOG v0.12.0節 310行は「Linux arm64 embeddings run about five times faster」と記載しますが、設定の説明はありません）。
+
+| 設定 | 既定 | 内容 | 反映 |
+|------|------|------|------|
+| `memory.embedding_weight_repack` | `true` | `false` を明示したときだけ、llama.cpp の CPU バックエンドの再パッキングを止めます | 次のロード |
+| `memory.embedding_child_process` | `false` | `true` で、埋め込みモデルを子プロセスで動かします | 次のロード |
+| `memory.consolidation_write_child_process` | `false` | `true` で、統合のベクトル書き込みを子プロセスで動かします | 次のパス |
+| `memory.recall_pool_processes` | `0` | `1`〜`8` で、ターンの文脈の semantic・episodic・lessons の読み取りを、その数の子プロセスで動かします | 1秒以内 |
+
+出典は `memory-skills-hooks.md` 2945・2949-2951行です。12 CPU 以上を使えるプロセスでは、埋め込みスレッドの既定が 4 ではなく 6 になります（2967-2971行。導入版は特定していません）。
+
+### メモリの保守（v0.12.0〜v0.12.2）
+
+- **空にされた member の `memory.db`**（CHANGELOG v0.12.2節 23行「a Bot whose memory database was deleted reopens」に対応。v0.12.2 の仕様書で確認）: member の `memory.db` を削除してメモリを消去した場合、そのメンバーのチャットを開くと、側ファイルを `<name>.orphaned-<ns>` に改名して（削除はしません）新しい空の DB を作り直します（832-850行）。
+- **メモリバックアップ**（CHANGELOG v0.12.0節 330行「a memory backup folder with an extra file no longer deletes real backups」に対応）: 名前に解析できる日時が無いファイル（例: `memory.pre-upgrade.db`）は、保持の対象外で、削除も復元もされません。未来の日時のバックアップは `keep` に数えません。破損したバックアップの復元は 409 `restore_refused` です（2705-2709行・2746-2758行）。
+- **サンドボックス内のバックアップ**（導入版は特定していません。仕様書だけで確認）: サンドボックス内では `memory_stores` が読み取り専用のため、member の `kirocrew memory backup` は最初の書き込みで拒否されます。ダッシュボードか自分の端末から取ります（2799-2808行）。
+- **埋め込みランタイムが読み込めないとき**（導入版は特定していません。仕様書だけで確認）: 診断 `model_error_runtime_load` が `kirocrew doctor` を案内し、メモリはそのプロセスの間キーワードのみになります（3120-3129行）。
+
+### CLI の終了コード（v0.12.0）
+
+`kirocrew learn remove <query>` が一致なしのときは、stderr に `No lessons match: <query>` を出して終了コード 1 です。`kirocrew learn add` が `memory.persistence_enabled` または `memory.writes_enabled` の設定で拒否されたときも、`Lesson NOT saved: ...` を出して終了コード 1 です（`cli.md` 367行）。CHANGELOG v0.12.0節 305行は、`kirocrew knowledge stats` と `dedup` などがエラー時に非ゼロで終わると記載しています。
+
+### 公式 CLI リファレンスの更新（Page updated 2026-11-06）
+
+公式 CLI リファレンスは `kirocrew memory forget`（`.md` 301-310行）と `kirocrew memory create-store`（291-299行）を載せています。`learn add` には scope のフラグがありません（266-276行。「[Lessons（学習した修正）](#lessons学習した修正)」の食い違いの項を参照）。
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。導入版の確認は v0.12.0 = `f315771`、v0.12.1 = `8591f3d` のタグ）
+**出典**: <https://kiro.dev/docs/crew/interfaces/cli-reference/>（Page updated 2026-11-06）
+出典: CHANGELOG.md v0.12.0節 305行・310行・330行、v0.12.2節 23行（`b659923`）。
 
 ## v0.11.1での変更
 
@@ -209,7 +274,7 @@ v0.10.0（CHANGELOG 日付 2026-10-15）・v0.11.0（2026-10-24）・v0.11.1（2
 
 ### 呼称: Mate（v0.11.0）
 
-v0.11.0 の CHANGELOG は、Mates ページ・ロスター・ダイアログ・設定の行・チャットのヘッダが、crewmate と表示していた箇所で Mate と表示すると記載しています（CHANGELOG v0.11.0節 74-75行）。本ページは、説明用語を **Mate（v0.10.0 以前・公式ページでは crewmate）** と表記します。公式 agents ページ（Page updated 2026-10-20）は「crewmate」のままです。コード識別子・設定キー・API パスは crewmate のままです。この呼称の違いについて、本サイトは裁定しません。本ページの下の節（v0.9.0 以前）は、当時の記述のとおり crewmate と書いています。
+v0.11.0 の CHANGELOG は、Mates ページ・ロスター・ダイアログ・設定の行・チャットのヘッダが、crewmate と表示していた箇所で Mate と表示すると記載しています（CHANGELOG v0.11.0節 74-75行）。本ページは、説明用語を **Mate（v0.10.0 以前・公式ページでは crewmate）** と表記します。公式 agents ページ（Page updated 2026-10-20）は「crewmate」のままです。コード識別子・設定キー・API パスは crewmate のままです。この呼称の違いについて、本サイトは裁定しません。本ページの下の節（v0.9.0 以前）は、当時の記述のとおり crewmate と書いています。v0.12.0 で呼称が Bot に変わりました（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の「呼称: Bot」を参照）。
 
 ### メモリを止める設定と意図的な削除（v0.10.0）
 
@@ -229,7 +294,7 @@ v0.10.0 の CHANGELOG「Memory you control」（v0.10.0節 330-339行）と v0.1
 - キーの値を表示し、キーの再入力を求めたうえで、実行中の Gateway に `DELETE /api/memory/semantic/{key}` を owner 専用の dashboard socket 経由で送ります。ダッシュボードの削除と同じ owner の確認を通り、Gateway に接続できないときは何も削除しません
 - 表示した値を `expect_value_json` として送るため、表示後に値が変わっていれば削除されません（409 `value_changed`）。`--superseded-by <key>` で置き換え先を記録でき、置き換え先が live でない場合とキー自身を指す場合は拒否されます（`memory-skills-hooks.md` 3089行）
 - エージェントのセッションのシェルからと、対話端末がない状態からは実行できません。Windows では使えず、Dashboard の Memory ページを使います
-- 公式 CLI リファレンス（Page updated 2026-10-20）に `memory forget` の記載は見つかりません
+- 公式 CLI リファレンスは、Page updated 2026-10-20 の版では `memory forget` の記載が見つかりませんでした。Page updated 2026-11-06 の版は `memory forget` を載せています（`.md` 301-307行。キーの再入力、`--superseded-by`、owner 専用、対話端末が必要、エージェントのシェルからは拒否）
 
 CHANGELOG は、Memory ページが各 lesson の由来を表示するようになったとも記載しています（333行）。
 
@@ -277,7 +342,7 @@ CHANGELOG は、Memory ページが各 lesson の由来を表示するように�
 
 - **抽出メタデータが不正な場合**: モデルが付けた抽出メタデータの未知のフィールド名は捨てて、既知のフィールドで fact を保存します。既知のフィールドの値が不正な fact は、その fact だけを飛ばします。パス全体を rollback するのは、ストレージ障害のときだけです（`memory-skills-hooks.md` 373-392行）
 - **アイドル検出**: 統合する内容が残っていないキーは、トランスクリプトが変わるまで再走査しません（同 518行）
-- **バックグラウンドの統合**: `mc-membg` プール（同時に2パス）で走ります（同 582-583行）
+- **バックグラウンドの統合**: `mc-membg` プール（同時に2パス）で走ります（同 582-583行。v0.12.2 では 758-759行）。v0.12.0 以降の仕様書は、パスの本体を Gateway プロセスにつき1つずつ走らせると記載しています（「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の「統合（consolidation）の変更」を参照）
 - **`lesson.*` のキー**: semantic の項目として来た `lesson.*` のキーは、lessons の経路に移されます（同 3060行）
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
@@ -306,13 +371,13 @@ Settings → Overview の **Memory** カードで **Edit saved memories** を開
 - 成功すると `Created memory store '<name>' at <path>.` を出力します。ディレクトリが既に存在するときは、何も変更せずその旨を報告します
 - 既定ストア（作成手順が不要）、`memory_stores` に宣言のない名前、crewmate のストア（crewmate の作成と同時に作られる）を指定すると、stderr に1行を出して終了コード 1 で拒否します
 
-仕様書 `cli.md` 423行は、このコマンドの対象を「`memory_stores` に宣言した名前付きの V1 ストア」と記載し、V2 のメンバーストアは「メンバーと同時に用意される」ため拒否すると記載しています。`kirocrew memory` のほかの動詞（`list`・`search`・`show`・`stats`・`audit`・`export`・`migrate`・`backup`・`backups`・`restore`・`carve`・`retired`・`import`）は、公式 CLI リファレンス（Page updated 2026-10-20）に載っています。コマンドの一覧は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) を参照してください。
+仕様書 `cli.md` 423行は、このコマンドの対象を「`memory_stores` に宣言した名前付きの V1 ストア」と記載し、V2 のメンバーストアは「メンバーと同時に用意される」ため拒否すると記載しています。`kirocrew memory` のほかの動詞（`list`・`search`・`show`・`stats`・`audit`・`export`・`migrate`・`backup`・`backups`・`restore`・`carve`・`retired`・`import`）は、公式 CLI リファレンス（Page updated 2026-10-20 の版。Page updated 2026-11-06 の版も同じ13個の動詞と `forget` を載せています。`.md` 312行）に載っています。コマンドの一覧は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) を参照してください。
 
 ### Crewmate のプライベートメモリ（Preview）
 
 公式 agents ページ（Page updated 2026-10-20）は、Settings → Developer → Feature Previews → Crewmates を有効にした Preview 機能として、各 crewmate が表示名・プライベートメモリ・ワークスペース・agent template・既定モデル・任意のトリガーを持つと記載しています。仕様書は、新規の Crew Member の作成で V2 のメモリストアが1つ割り当てられ、V2 は development-stage であると記載しています（`memory-skills-hooks.md` 5行、`config.md` 410-417行）。V2 の内部仕様は本サイトでは扱いません。
 
-> 呼称について: v0.8.0 の CHANGELOG は Preview を「the Crew Members preview」と呼び、v0.9.0 時点の公式 agents ページは同じ Preview を「Crewmates」と呼んでいます。本サイトは裁定せず、両方の呼称を示します。v0.11.0 以降の CHANGELOG と UI は「Mate」と表記し、公式 agents ページ（Page updated 2026-10-20）は「crewmate」のままです。詳細は「[v0.11.1での変更](#v0111での変更)」の「呼称: Mate」を参照してください。
+> 呼称について: v0.8.0 の CHANGELOG は Preview を「the Crew Members preview」と呼び、v0.9.0 時点の公式 agents ページは同じ Preview を「Crewmates」と呼んでいます。本サイトは裁定せず、両方の呼称を示します。v0.11.0〜v0.11.2 の CHANGELOG と UI は「Mate」と表記し、v0.12.0 以降は「Bot」と表記します。公式 agents ページ（Page updated 2026-11-11）は「crewmate」「Mates (Preview)」のままです。詳細は「[v0.11.1での変更](#v0111での変更)」の「呼称: Mate」を参照してください。
 
 ### Auto-Improvement の書き込みルートは owner 限定
 
@@ -443,15 +508,15 @@ Memory（本ページの6層メモリ）と [Knowledge Library](05_knowledge-lib
 
 ## 未確認事項
 
-- 公式 memory ページ（Page updated 2026-10-20）とリポジトリ `memory-skills-hooks.md`（v0.11.1）の間で、参照バジェットの基準値（~55K tokens と固定 33,000文字）と、Lessons の注入ブロック（1つと2つ）の記述が食い違っています。本サイトは裁定していません（「[6層メモリ](#6層メモリ)」「[v0.7.0での変更](#v070での変更)」参照）。このほかに、lesson のスコープとトピック重複の基準にも食い違いがあります（「[Lessons（学習した修正）](#lessons学習した修正)」参照）。いずれも v0.11.1 の一次情報で継続しています
-- 「Lessons 最大50件」は、公式 memory ページだけの記載です。仕様書で50件が確認できたのは、インポートが寄与する lesson の最大50件（`memory-skills-hooks.md` 3444行）と、`GET /api/lessons` の一覧の窓（`learn-cron-dashboard.md` 196行）だけで、起動時に注入する lesson 数の上限としての根拠は一次情報で確認できません
+- 公式 memory ページ（Page updated 2026-10-20）とリポジトリ `memory-skills-hooks.md`（v0.12.2）の間で、参照バジェットの基準値（~55K tokens と固定 33,000文字）と、Lessons の注入ブロック（1つと2つ）の記述が食い違っています。本サイトは裁定していません（「[6層メモリ](#6層メモリ)」「[v0.7.0での変更](#v070での変更)」参照）。このほかに、lesson のスコープとトピック重複の基準にも食い違いがあります（「[Lessons（学習した修正）](#lessons学習した修正)」参照）。いずれも v0.12.2 の一次情報で継続しています。lesson のスコープの食い違いは、公式 CLI リファレンスの記述が変わったため（Page updated 2026-11-06）、仕様書の内部の記述の間に残っています
+- 「Lessons 最大50件」は、公式 memory ページだけの記載です。仕様書で50件が確認できたのは、インポートが寄与する lesson の最大50件（`memory-skills-hooks.md` 3783行）と、`GET /api/lessons` の一覧の窓（`learn-cron-dashboard.md` 267行）。行番号は v0.12.2 のものだけで、起動時に注入する lesson 数の上限としての根拠は一次情報で確認できません
 - 公式 memory ページのキャップ値（Preferences 4,250文字など）と、リポジトリの各ブロックの割合（Preferences 2.6% など）の対応は、どちらの資料も文字数で対応表を載せておらず、確認できません。`context-management.md` は割合と定数名だけを記載しています
-- 公式 memory ページの「Thread conversation history 45,000 chars (LLM-compressed)」と、仕様書のスレッド履歴の許容量（`memory-skills-hooks.md` 6602-6607行）は、別の数値です。両者の関係は一次情報で確認できないため、本サイトは裁定していません
-- Memory V2 の挙動は、仕様書が development-stage と記載し（5行）、公式 memory ページが触れていません。一方、仕様書 `memory-skills-hooks.md` 1371行は、v0.10.0 の Meet Mate で作られる最初の Mate が専用の V2 ストアを持ち、Global メモリは使わないと記載しています。本サイトは V2 を機能として扱わず、この2つの記述の関係を一次情報から判定できません。扱いは人の判断を待っています
-- V1 の `preferences.md`・`projects.md` を30メッセージごとに全面置換するという本ページの記述は、公式 memory ページの記述に合わせています。仕様書は「V1 legacy consolidation may replace the file」（`memory-skills-hooks.md` 184-185行）、「V1 legacy mode also updates `preferences.md` and `projects.md`」（435行）と、V1 の legacy モードに限定しています。どちらが既定かは、手元の一次情報では判定できません。この差は v0.9.0 の仕様書にもありました
-- 「busy なメモリプールで、ターンを待たせず再試行できるエラーで終える」（CHANGELOG v0.11.1節 13-19行）に直接対応する仕様書の行は、見つかりません
-- Mate（crewmate）が Feature Preview のままかどうかは判定できません。v0.10.0 の CHANGELOG（236行）は Settings → Developer → Feature Previews → Crewmates を前提にし、公式 agents ページ（Page updated 2026-10-20）は「Crewmates (Preview)」の見出しです。v0.11.0 の CHANGELOG は、Mates 全体の Preview 状態を述べていません
-- 仕様書 `memory-skills-hooks.md` 3676行は、lesson のランキングを評価するベンチ `lesson-recall` を記載しています。このベンチは公式 CLI リファレンスに載っていません。利用者向けのコマンドかどうかは確認できないため、本サイトは扱いません
+- 公式 memory ページの「Thread conversation history 45,000 chars (LLM-compressed)」と、仕様書のスレッド履歴の許容量（`memory-skills-hooks.md` 7217-7222行。v0.11.1 では 6602-6607行）は、別の数値です。両者の関係は一次情報で確認できないため、本サイトは裁定していません
+- Memory V2 の挙動は、仕様書が development-stage と記載し（5行）、公式 memory ページが触れていません。一方、仕様書 `memory-skills-hooks.md` 1584行（v0.11.1 では 1371行）は、v0.10.0 の Meet Mate で作られる最初の Mate が専用の V2 ストアを持ち、Global メモリは使わないと記載しています。本サイトは V2 を機能として扱わず、この2つの記述の関係を一次情報から判定できません。扱いは人の判断を待っています
+- V1 の `preferences.md`・`projects.md` を30メッセージごとに全面置換するという本ページの記述は、公式 memory ページの記述に合わせています。仕様書は「V1 legacy consolidation may replace the file」（`memory-skills-hooks.md` 184-185行）、「V1 legacy mode also updates `preferences.md` and `projects.md`」（435行）と、V1 の legacy モードに限定しています（v0.12.2 では 184-185行・446行）。どちらが既定かは、手元の一次情報では判定できません。この差は v0.9.0 の仕様書にもありました
+- 「busy なメモリプールで、ターンを待たせず再試行できるエラーで終える」（CHANGELOG v0.11.1節 13-19行）に直接対応する仕様書の行は、v0.11.1 では見つかりませんでした。v0.12.2 の仕様書では再確認していません
+- Bot（v0.12.0 で Mate から改称。公式 agents ページは「Mates (Preview)」「crewmate」）が Feature Preview かどうかは、出典間で記述が一致しません。CHANGELOG v0.12.0節 198行は Preview のスイッチなしで常に表示されると記載し、公式 agents ページ（Page updated 2026-11-11）は「In Kiro Crew 0.11, enable Settings → Developer → Feature Previews → Mates」、公式 bots ページ（Page updated 2026-11-11）46行は「Feature Previews → Crewmates」の導線を記載しています。本サイトは裁定していません。公式ページの呼称（bots・Mates・crewmate）の混在も同様です
+- 仕様書 `memory-skills-hooks.md` 4040行（v0.11.1 では 3676行）は、lesson のランキングを評価するベンチ `lesson-recall` を記載しています。このベンチは公式 CLI リファレンスに載っていません。利用者向けのコマンドかどうかは確認できないため、本サイトは扱いません
 
 ## 関連リンク
 

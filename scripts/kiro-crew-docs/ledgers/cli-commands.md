@@ -45,6 +45,21 @@
 >
 > **⚠ 表に無いが仕様書の別節に出る語（裁定しない・許可リストには追加していません）**: `gateway-pid`（`cli.md` 1741行「Gateway PID Command」節。デスクトップアプリ用の読み取り専用プローブで JSON を1行出力。v0.9.0 には無い）／`bench`・`perf`（`cli.md` 19・31行が登録元モジュールを挙げ、利用は `knowledge.md` 105行・`memory-skills-hooks.md` 3676行に出る）／`mcp-dashboard`・`mcp-work`・`mcp-crew-log`・`mcp-debug`・`mcp-panel`・`mcp-guide`（内部の MCP stdio サーバ。`cli.md` 141-143行）。`file-delivery approve`（「Owner-verified secret sends」の表。`cli.md` 1721行）と `secrets import`（「Secrets Command」節。`cli.md` 963行）は、従来どおり「## Commands」節の表に無い。README の `kirocrew` 語は v0.9.0 と同じ（`config`・`doctor`・`gateway`・`logs`・`service`・`setup`・`telemetry`）。公式 cli-reference は変更なし（`kas`・`memory forget`・`chat --agent`・`snapshot --max-archive-gib` は載っていません）。
 
+> **v0.12.2再測定（2026-11-17・`b659923`）**: 同じ抽出方法（`modules/cli.md` の「## Commands」節の表で、セルが `` `kirocrew <語> `` で始まるもの）で **44件**（新規2件: `open`・`perf`。消滅0件・改名0件）。
+>
+> | 版 | `modules/cli.md` の表に載るサブコマンド数 |
+> |---|---|
+> | v0.11.1（`fe6f5be`） | **42件** |
+> | v0.12.2（`b659923`） | **44件** |
+>
+> **新規2件**: `open`（`kirocrew open [SESSION] [--print]`。`modules/cli.md` 370行。デスクトップアプリを `kirocrew://chat?sid=<key>` で開く）と `perf`（`kirocrew perf sample ...`。同403行。`KIROCREW_DEBUG=1` が必要なデバッグ専用）。いずれも公式 cli-reference（Page updated 2026-11-06）と README に**無く**、`modules/cli.md` の表にある。`check-notation.py` の `ALLOWED_CLI_COMMANDS` に追加済み。
+>
+> **語は同じで行が変わったもの**: `config`（表に `kirocrew config defaults [keys…] [--adopt | --keep]` が載った。`cli.md` 674行。v0.11.1 の `cli.md` に `config defaults` の記述はない）。`doctor` のチェック一覧（`cli.md`「## Doctor Checks」節の番号付き項目）は v0.11.1 の24項目から**27項目**に増えた（27項目目は agent spec の `allowedCommands`。`cli.md` 1790行）。
+>
+> **⚠ `file-delivery`（裁定しない）**: v0.11.1 の `docs/` では `modules/cli.md`・`security.md`・`messaging.md`・`feature-map/README.md` に `kirocrew file-delivery approve` の記述があったが、v0.12.2 の `docs/` には `file-delivery` を含むファイルがない（`grep -rln` の実測で0件。`modules/cli.md` の「Owner-verified secret sends」節は6つの送信を列挙し、`file-delivery` を含まない）。一方、v0.12.2 の公式 `security/` ページの `.md`（203行）には `kirocrew file-delivery approve` の手順が残り、CHANGELOG.md の過去の版の節（1901行）にも記述がある。コマンドの存否は一次情報から判断できないため裁定しない。`ALLOWED_CLI_COMMANDS` の `file-delivery` は変更していない。
+>
+> **表に無いが仕様書の別節に出る語**: `gateway-pid`（`cli.md` 2186行「Gateway PID Command」節）・`mcp-*`（内部の MCP stdio サーバ）・`secrets import`（「Secrets Command」節）は、v0.11.1 と同じく「## Commands」節の表に無い。`bench` は `cli.md` 19・31行が登録元モジュールに言及するが、表には無い（`perf` は表に載った）。
+
 ## 系統①: 公式 cli-reference の H2/H3 構造（確定）
 
 | H2 グループ | コマンド |

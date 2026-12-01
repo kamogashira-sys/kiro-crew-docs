@@ -18,6 +18,9 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-10-20）
 **出典**（v0.11.1）: <https://kiro.dev/docs/crew/apps/manifest/>（Page updated 2026-09-25）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-10-12）
+**出典**（v0.12.2での再検証: 既定値の変更（`session.watchdog_rss_max_mb`・`agent.kas_persist_mcp_sign_in`・Windows の `agent.sandbox_allow_unsandboxed_exec`）・新規キー・`resource_limits`・環境変数）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session-control.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.12.2）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
 
 ---
 
@@ -25,6 +28,7 @@
 
 - [設定ファイル](#設定ファイル)
 - [主な設定キー](#主な設定キー)
+- [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0・v0.8.0での変更](#v090v080での変更)
 - [v0.7.0での変更](#v070での変更)
@@ -46,15 +50,15 @@
 
 ## 主な設定キー
 
-`~/.kiro/crew/config.json` のキーです。**App の manifest が宣言する項目は別物**なので[後述の節](#app-manifest-が宣言する項目configjson-のキーではない)に分けています。既定値は v0.9.0 の `config.md` の dataclass（行番号は同ファイルの v0.9.0 のもの）と公式 `configuration/` ページで確認しました。`config.md` の dataclass は、公式ページの表に無いキーも載せています。**仕様書だけに記載があり公式ページの表に無いキー**は、説明の末尾にその旨を書きます。
+`~/.kiro/crew/config.json` のキーです。**App の manifest が宣言する項目は別物**なので[後述の節](#app-manifest-が宣言する項目configjson-のキーではない)に分けています。既定値は v0.9.0 の `config.md` の dataclass（行番号は同ファイルの v0.9.0 のもの）と公式 `configuration/` ページで確認しました。**v0.12.2 で既定値・説明を確認し直した行は、行内に v0.12.2 と書き、v0.12.2 の `config.md` の行番号を示しています。**`config.md` の dataclass は、公式ページの表に無いキーも載せています。**仕様書だけに記載があり公式ページの表に無いキー**は、説明の末尾にその旨を書きます。
 
 | キー | 既定値 | 説明 |
 |------|-------|------|
 | `agent.sandbox` | `auto` | サンドボックスモード。**運用者が書く値は `auto`／`strict`／`off`** で、公式 `configuration/` ページ102行・公式 `security/` ページ「Sandbox modes」・`config.md` 2648行が一致します。`auto`（既定）は standard 層（Linuxはnamespace、macOSはseatbelt。macOSで有効時はkiro-cli内部のサンドボックスに委譲）で、`~/.aws`・`~/.ssh`・`~/.kube` は**見えます**。`strict`（v0.8.0〜。変更後に開始したセッションに適用）は、それらも隠すため、それらを使うツールは使えなくなります。**隠蔽対象は出典で表現が異なります**: `config.md` 2648行は `~/.aws`（`sso/cache` を含む）・`~/.ssh`（`known_hosts` を除く）・`~/.kube`・`~/.config/gh` と認証情報ファイル群（`_CC_FILES`）、CHANGELOG.md v0.8.0節 420-421行は「the cloud, ssh, kube and gh credential directories」と記述します（両併記。詳細は [09_security.md](../01_features/09_security.md)を参照）。`off` はKiro Crewのサンドボックスをスキップ。**それ以外の値は `auto` に戻ります**。`security-deep-dive.md` 108-110行の内部ティア（`standard`／`cc`）は「運用者が `agent.sandbox` に書く値ではない」と明記されています。**v0.7.2 以前は、README の3モードと内部ティア4種で値域が出典3系統に分かれて食い違っていましたが、v0.9.0 で公式・`config.md`・`security-deep-dive.md` が一致し、`README.md` からも該当文が無くなったため、解消しました** |
 | `agent.provider` | `acp`（固定） | LLMプロバイダ（`config.md` 2647行）。変更不可。ハーネスの選択は `agent.acp_backend`（既定は KAS。v0.11.0〜。v0.9.0 以前は Kiro ハーネス）で行います。`overview.md` は「ACP-provider-only」、v0.9.0 の公式 `installation/` ページ19行は「the default provider path (`agent.provider = acp`)」と記述します（v0.7.2 の同ページは「the only provider」でした） |
-| **`agent.acp_backend`**（v0.6.0） | **`ACP_BACKEND_KAS`（KAS）**。値が未設定または `""` は「選択なし」で、KAS が既定になる（v0.11.0〜。`harness-parity.md` 89行（H1）、`config.md` 110行、CHANGELOG.md v0.11.0節 151-153行。`fe6f5be`）。`ACP_BACKEND_KIRO` は常に選べる下限で、Kiro CLI を選ぶと保存値は `"kiro"`（実行時 id は `""`）になる。選択が保存されていない新規インストールが KAS で始まり、**明示した Kiro CLI の選択は維持される**。**v0.9.0 以前の既定は `ACP_BACKEND_KIRO`（Kiro ハーネス）でした**（`harness-parity.md` 84行・`c67c506`、`99e6253`） | セッションを動かすハーネスの選択。`acp_backends.resolve_selected_backend()` が値を正規化する。**Preview機能（Developer Mode 前提）**（v0.9.0 までの記述。v0.11.1 でも同じかは本ページでは確認しておらず、未確認です。[15_agent-backends.md](../01_features/15_agent-backends.md)参照）。⚠ 公式 `features/agent-backends/` ページ24行（Page updated 2026-10-12）は Kiro CLI を「Default backend」と記述しており、既定の記述が分かれます（裁定しない。[01_installation.md](../03_deployment/01_installation.md) の「v0.11.1での変更」を参照） |
+| **`agent.acp_backend`**（v0.6.0） | **`ACP_BACKEND_KAS`（KAS）**。値が未設定または `""` は「選択なし」で、KAS が既定になる（v0.11.0〜。`harness-parity.md` 89行（H1）、`config.md` 110行、CHANGELOG.md v0.11.0節 489-491行（v0.11.1 のタグでは 151-153行）。`fe6f5be`）。`ACP_BACKEND_KIRO` は常に選べる下限で、Kiro CLI を選ぶと保存値は `"kiro"`（実行時 id は `""`）になる。選択が保存されていない新規インストールが KAS で始まり、**明示した Kiro CLI の選択は維持される**。**v0.9.0 以前の既定は `ACP_BACKEND_KIRO`（Kiro ハーネス）でした**（`harness-parity.md` 84行・`c67c506`、`99e6253`） | セッションを動かすハーネスの選択。`acp_backends.resolve_selected_backend()` が値を正規化する。**Preview機能（Developer Mode 前提）**（v0.9.0 までの記述）。**v0.12.0 で Developer Mode は廃止され、Settings → Developer に Feature Previews が常に表示されるようになりました**（CHANGELOG.md v0.12.0節 232行）。そのため「Developer Mode 前提」という記述は v0.12.2 では当てはまりません。このキーが v0.12.2 で Preview として扱われるかは、本ページでは確認しておらず、未確認です（[15_agent-backends.md](../01_features/15_agent-backends.md)参照）。⚠ 公式 `features/agent-backends/` ページ23行（Page updated 2026-11-11。v0.11.1 の取得時は24行）は Kiro CLI を「Default backend」と記述しており、既定の記述が分かれます（**v0.12.2 でも継続**。`harness-parity.md` 90行は既定を KAS と記述。裁定しない。[01_installation.md](../03_deployment/01_installation.md) の「v0.12.2での変更」を参照） |
 | **`agent.member_acp_backend`**（v0.6.0） | `kas` | Crew member のハーネス（`session-control.md` 235行。v0.11.1 でも既定 `kas` で、`session-control.md` 1307行）。保存値 `"kiro"` は KAS として読まれる（`config.md` 110行） |
-| **`agent.deepseek_env`**（v0.8.0） | 空 | DeepSeek Harness の環境変数名を **Settings → Secrets** の `secret://` 参照へ対応づける。DeepSeek Harness は **Developer Mode が有効なとき**に Developer ページの Agent Backend タブで選べる（ホストに `dsh` が必要。CHANGELOG.md v0.8.0節の見出しは「More backends, and hooks you can author (Preview)」）（公式 `configuration/` ページ104行） |
+| **`agent.deepseek_env`**（v0.8.0） | 空 | DeepSeek Harness の環境変数名を **Settings → Secrets** の `secret://` 参照へ対応づける。DeepSeek Harness は **Developer Mode が有効なとき**に Developer ページの Agent Backend タブで選べる（ホストに `dsh` が必要。CHANGELOG.md v0.8.0節の見出しは「More backends, and hooks you can author (Preview)」）（公式 `configuration/` ページ104行）。**v0.12.0 で Developer Mode は廃止されました**（CHANGELOG.md v0.12.0節 232行）。v0.12.2 では、公式 Agent Backends ページ（Page updated 2026-11-11）の9行が、0.10.0 以降のセレクタは **Settings → Agent Harness** で Developer Mode は不要、Kiro CLI 以外は Experimental と記述しています（30行は DeepSeek Harness に `dsh` と `agent.deepseek_env` を記述。詳細は [15_agent-backends.md](../01_features/15_agent-backends.md)） |
 | `agent.max_subagents` | **`0`（auto）** | Subagentの並行数上限。`0` は `agent.subagent_auto_max` の上限まで。明示ピンはロード時 `[3, 64]`（`config.md` 2653行、`subagent.md` 112行）。**v0.7.2 の `config.md` の dataclass は `3` で、`subagent.md`（`0`）と食い違っていましたが、v0.8.0 で両者が `0` に一致し、解消しました（v0.8.0 タグの `config.md` 1993行・`subagent.md` が `0`。v0.9.0 でも同じ）** |
 | `agent.subagent_auto_max` | **`32`** | 自動サイジングの上限（`[3, 64]`にロード時クランプ）（`config.md` 2654行、`subagent.md` 112行）。**v0.7.2 の `config.md` の dataclass は `16` で、`subagent.md`（`32`）と食い違っていましたが、v0.8.0 で一致し、解消しました（v0.8.0 タグの `config.md` 1994行が `32`。v0.9.0 でも同じ）** |
 | `agent.spawn_min_memory_gb` | **`2.0`** | サブエージェントの起動を許可したあとにホストに残すべき空きメモリ（GiB）。`<= 0` で無効。`config.md` 623行は旧既定値 `4.0` からの変更（#15890）で、保存済みの `4.0` は自動で採用される。CHANGELOG.md v0.8.0節 673-676行は「4.5 GB free を要した」と記述しており、`4.0` との差の理由は一次情報に書かれていません（`subagent.md` 114行、`config.md` 623行）。**公式 `configuration/` ページの表には無いキー** |
@@ -64,7 +68,7 @@
 | `agent.dangerously_skip_permissions` | `false` | 永続的な全 tool 承認。**要再起動**。真偽値でない値が書かれても付与にはならない（`config.md` 2651・1502行）。セキュリティ上の注意: 承認を迂回する設定です。**公式ページの表には無いキー** |
 | `agent.yolo_duration` | `6h` | アドホックな自動承認の期間（`30m\|1h\|6h\|12h\|24h\|until_shutdown`。ハード上限 24h）（`config.md` 2652行、`security.md` 613行）。**v0.7.2 の `config.md` の dataclass にあった `agent.yolo`（永続的な YOLO モード）は、v0.9.0 の dataclass にありません**。`security.md` 2918行は「There is no permanent YOLO mode」と記述します。除かれた理由と移行の扱いは一次情報に書かれていません。**公式ページの表には無いキー** |
 | `agent.apps_allow_third_party` | `false` | サードパーティAppの実行許可スイッチ |
-| `agent.sandbox_allow_unsandboxed_exec` | `false`（**Windowsでは未宣言時に許可**。下記注記） | サンドボックスバックエンド不在時の非サンドボックス実行を許可するopt-in。**v0.7.0 以降、未宣言の値はプラットフォーム依存で解決され、Windowsでは許可・それ以外ではfail-closed**（`security.md` 763-767行。v0.7.2 のタグでは 309行）。Windowsで拒否するには `false` を明示的に宣言する（宣言値はどちらの向きでもプラットフォーム既定に優先）。**v0.11.0 以降の既定ハーネス KAS は、Windows では未宣言のプラットフォーム既定で OS による閉じ込め無しで動き、`false` を宣言すると、設定名を示して拒否されます**（Kiro CLI ハーネスは Kiro CLI のサンドボックスへ委譲。`windows-install.md` 307-315行、`fe6f5be`）。⚠️ 公式 `configuration/` ページの表（103行）は既定 `false`「only when explicitly enabled」と記載しており、プラットフォーム差に触れていません（**食い違いは継続**。裁定しない。[03_deployment/02_windows.md](../03_deployment/02_windows.md)参照。`README.md` は v0.9.0 から食い違いの当事者から外れたままです） |
+| `agent.sandbox_allow_unsandboxed_exec` | `false`（**Windowsでは未宣言時に許可**。下記注記） | サンドボックスバックエンド不在時の非サンドボックス実行を許可するopt-in。**v0.7.0 以降、未宣言の値はプラットフォーム依存で解決され、Windowsでは許可・それ以外ではfail-closed**（`security.md` 763-767行（v0.9.0）。v0.12.2 では 1340行。v0.7.2 のタグでは 309行）。Windowsで拒否するには `false` を明示的に宣言する（宣言値はどちらの向きでもプラットフォーム既定に優先）。**v0.11.0 以降の既定ハーネス KAS は、Windows では未宣言のプラットフォーム既定で OS による閉じ込め無しで動き、`false` を宣言すると、設定名を示して拒否されます**（Kiro CLI ハーネスは Kiro CLI のサンドボックスへ委譲。`windows-install.md` 307-315行、`fe6f5be`。v0.12.2 では 306-345行付近）。**v0.11.1 → v0.12.2 の差（既定値が変わりました。変わった版は v0.12.0 で、v0.12.0 タグの `config.md` 728行が初出。v0.11.2 タグの表に無い）: Windows の pod 外では、保存済みの `false` が一度だけ `true` に採用されます**（`config.md` 730行の「Superseded Defaults」の行『false -> true on Windows, #9758』。2026-11-03 の所有者判断。`kirocrew setup`・`config set`・Settings の保存が書く `false` は確認済みとして扱われ、1回の採用のあとに書いた `false`（手編集を含む）は採用されない。採用の前に setup grant の critical SEL イベントを書き、書けなければ `false` を保持する。Windows 以外ではこの行は適用されない。**CHANGELOG に説明なし**）。⚠️ 公式 `configuration/` ページの表（103行）は既定 `false`「only when explicitly enabled」と記載しており、プラットフォーム差に触れていません（**食い違いは v0.12.2 でも継続**。公式ページは Page updated 2026-11-11 で既定 `false` のまま。裁定しない。[03_deployment/02_windows.md](../03_deployment/02_windows.md)参照。`README.md` は v0.9.0 から食い違いの当事者から外れたままです） |
 | **`agent.refusal_fallback_model`**（v0.7.0） | `""`（空＝無効） | コンテンツフィルタで拒否されたメッセージを1回だけ再試行するモデル。Settings → Chat でスロットル時のフォールバックの隣で選ぶ。次のターンでは主モデルに戻る（CHANGELOG.md v0.7.0節 356-359行、公式 `configuration/` ページ） |
 | `agent.chat_turn_timeout_secs` | **`14400`（4時間）** | チャットターンの上限（ロード時クランプは300〜86400秒、無効化不可）。**v0.5.0以前は`7200`（2時間）**。`resource-protection.md` 49行は「14400 is the default, not the ceiling」と明記 |
 | `agent.tool_approval_timeout_secs` | `600`（10分） | ツール承認の待機時間（ロード時クランプは30〜7200秒、かつ `chat_turn_timeout_secs` より60秒以上小さい値へ丸められる） |
@@ -73,14 +77,14 @@
 | **`agent.subagent_stall_idle_secs`** | `120` | ストリーム無活動が続いたときにSubagentを「停滞」表示するまでの秒数 |
 | **`agent.completion_keep_chars`** | `3000` | 親セッションへ注入する完了イベントの文字数上限 |
 | `agent.subagent_result_ttl_secs` | `3600` | 配送済みSubagentの`result.txt`を保持する秒数 |
-| **`agent.session_control`**（v0.6.0） | **`true`** | セッション制御（外部からのcreate／stop／send-to）。`false` を明示すると403で拒否される（`session-control.md` 144行）（[17_workflows.md](../01_features/17_workflows.md)参照） |
+| **`agent.session_control`**（v0.6.0） | **`true`** | セッション制御（外部からのcreate／stop／send-to）。`false` を明示すると403で拒否される（`session-control.md` 1037行（v0.12.2。旧版の記述は 144行）。同行の「Config switch off」の行）。**v0.12.2 では、`false` は通常のエージェントから peer セッションのツールを外すスイッチと説明され、crew member（Bot）と所有者のタブの Conductor は、`agent.member_dispatch`（既定 `true`）も `false` にしない限り、作成者で絞った dispatch の迂回路を保つ**（`config.md` 738行の台帳。前回版は「supported global withdrawal」。`session-control.md` 15・1037・1176-1183行）（[17_workflows.md](../01_features/17_workflows.md)参照） |
 | **`orchestrator.max_plan_duration_seconds`**（v0.6.0） | `7200`（2時間） | 無人 auto-run plan 全体の実時間予算。`0` で無効化（公式 `configuration/` ページ101行「Whole-plan limit for unattended auto-run plans; `0` removes it」、CHANGELOG.md v0.6.0節。v0.9.0 のタグでは 1410行）。ステージ境界でのチェック・75%での警告・stage-gated な plan の扱いは v0.7.2 の `autopilot.md` の記述で、**`autopilot.md` は v0.9.0 に存在しません**（下の `orchestrator.stage_timeout_seconds` の行を参照。[06_autonomy.md](../01_features/06_autonomy.md)参照） |
 | **`orchestrator.stage_timeout_seconds`**（v0.6.0） | **未確認** | v0.7.2・v0.8.0 の `autopilot.md`（v0.7.2 で 499行、v0.8.0 で 501行）は、既定 `1800` でステージ単位の時間予算（`0` でチェック無効）と記述していました。**`autopilot.md` は v0.9.0 のタグに存在せず**（`taskq.md` 464行が「the retired chat Autopilot」と呼ぶ記述がある）、`stage_timeout_seconds` は v0.9.0 の `docs/system-specs/`・`docs/architecture/`・公式ドキュメントのいずれにも見つかりません。削除の理由と、このキーが現在も有効かどうかは、CHANGELOG.md v0.8.0節・v0.9.0節にも記載がなく、本サイトは判断しません。既定値を断定しません。公式 `configuration/` ページは `orchestrator.max_plan_duration_seconds` を引き続き設定表に載せています |
 | `session.pool_size` | `0`（無効） | Warm Poolのサイズ。**v0.6.0で`overview.md`と`config.md`が`0`で一致**（以前は`2`との食い違いを両併記していた）。ロード時クランプ上限は`POOL_SIZE_MAX = 10` |
 | `session.pool_ttl_secs` | `1800` | Warm Pool内プロセスのTTL（v0.6.0でも変更なし） |
 | `session.timeout_secs` | `3600`（60分） | セッションのアイドルタイムアウト |
 | `session.autocompact_pct` | **`70`** | 自動圧縮のコンテキスト使用率閾値（ロード時クランプは5.0〜90.0）。**⚠️ 本サイトは以前`90`と記載していました**。`config.md` 221行は既定値の変更履歴として `90.0 -> 70.0` を挙げています |
-| `session.watchdog_rss_max_mb` | **`0`（無効）**（v0.7.0〜v0.8.0は `1536`） | プロセスツリーのRSSがこのMiBを超えたセッションを再生成する。`0` で無効。**v0.9.0 で既定が `0` に戻りました**（`config.md` 2696行。634行の台帳『1536 -> 0, #16393』）。dataclass のコメントは「a fixed ceiling cannot tell a leak from a session with many MCP servers」と説明します。`0` のときも、内部のバックグラウンドランタイムは 1536 MiB（`BACKGROUND_RSS_FALLBACK_MB`）で再生成されます。ターン実行中のセッションと、サブエージェントが実行中・キュー待ち・結果配送中の親セッションは、引き続き対象外です。保存済みの `1536` は保持され、`kirocrew config defaults` で確認できます。`win` 644行（`windows-install.md`）も「default `0`, off」と記述します。**v0.7.0〜v0.8.0 の `config.md` は `1536`（v0.7.2 の 1884行「Non-zero by default so a runaway session tree is bounded out of the box」）でした。本内容は仕様書で確認したもので、CHANGELOG.md v0.8.0節・v0.9.0節/Release 本文は説明していません** |
+| `session.watchdog_rss_max_mb` | **`4096`**（**v0.12.2 の `config.md` 3391行**。v0.9.0〜v0.11.1 は `0`（無効）、v0.7.0〜v0.8.0 は `1536`） | プロセスツリーのRSSがこのMiBを超えたセッションを再生成する。`0` で無効。**v0.11.1 → v0.12.2 の差（既定値が変わりました。変わった版は v0.12.0 で、v0.12.0 タグの `config.md` 3345行が初出。v0.11.2 タグの `config.md` 3023行は `0`）**: 既定が `4096` になりました。dataclass のコメントは「4096 sits above a healthy tree with many MCP servers (1.4-2.6 GB measured) and still bounds a runaway one」と説明します。`config.md` 741行の台帳は『1536 -> 4096, #16393』で、保存済みの `1536` は意図した上限として保持され、`kirocrew config defaults` で確認できます。内部のバックグラウンドランタイムは、1536 MiB（`BACKGROUND_RSS_FALLBACK_MB`）か、この値のほうが低ければこの値で再生成します。ターン実行中のセッションと、サブエージェントが実行中・キュー待ち・結果配送中の親セッションは対象外です。3 回連続で再生成されたセッションは保留され、チャットにこの設定名が出ます（`session.md`「RSS-threshold recycle」）。`windows-install.md` 759行も「default `4096`」と記述します。**CHANGELOG.md v0.12.0〜v0.12.2 の節に、この既定の変更の説明はありません**。**以下は v0.9.0 時点の記述（v0.9.0〜v0.11.1 の既定 `0`）です**。**v0.9.0 で既定が `0` に戻りました**（`config.md` 2696行。634行の台帳『1536 -> 0, #16393』）。dataclass のコメントは「a fixed ceiling cannot tell a leak from a session with many MCP servers」と説明します。`0` のときも、内部のバックグラウンドランタイムは 1536 MiB（`BACKGROUND_RSS_FALLBACK_MB`）で再生成されます。ターン実行中のセッションと、サブエージェントが実行中・キュー待ち・結果配送中の親セッションは、引き続き対象外です。保存済みの `1536` は保持され、`kirocrew config defaults` で確認できます。`win` 644行（`windows-install.md`、v0.9.0）も「default `0`, off」と記述していました。**v0.7.0〜v0.8.0 の `config.md` は `1536`（v0.7.2 の 1884行「Non-zero by default so a runaway session tree is bounded out of the box」）でした。本内容は仕様書で確認したもので、CHANGELOG.md v0.8.0節・v0.9.0節/Release 本文は説明していません** |
 | `taskrunner.max_parallel_steps` | **`0`（auto）**（v0.7.2 は `2`。v0.8.0 タグの `config.md` 2035行で既に `0`） | 並列グループ内で同時実行するステップセッションの最大数。`0` はホストのメモリから算出した上限、正の値はその上限を**下げるだけ**（`config.md` 2700行、`taskrunner.md` 247行）。本内容は仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。**公式ページの表には無いキー** |
 | `memory.history_idle_hours` | `3.0` | 履歴統合のアイドルトリガー |
 | `memory.history_max_days` | `365` | 履歴のディスク保持期間 |
@@ -99,7 +103,7 @@
 | **`dashboard.verbosity`** | **`answer_only`**（新規インストールのみ） | Settings → Chat → Transcript → Response Verbosity。新規インストールは Answer only で始まり、既存の config は保存済みの水準を保つ。`ultra` は廃止され、保存済みの `ultra` は `answer_only` として扱われる（公式 `configuration/` ページ43行、`config.md` 2784行） |
 | **`dashboard.title_refresh_every_turns`**（v0.8.0） | `0` | 自動生成タイトルを N ターンごとに再評価し、話題が移ったら付け替える。`0` は組み込みのスケジュール。更新ごとにバックグラウンド呼び出し1回。利用者が付けたタイトルには触れない（公式 `configuration/` ページ108行、CHANGELOG.md v0.8.0節 273-278行（`99e6253`）） |
 | `dashboard.dynamic_dashboard_cards` | `false` | セッション単位のイベント駆動 HTML カードを、`session_summary` なしで有効にする。ホット適用。**Settings → Developer の専用カードにある「Automatic cards for all sessions」スイッチが書き換える設定**で、ゲートウェイ全体の費用設定のため既定オフ（`learn-cron-dashboard.md` 3078-3082行、`artifacts.md` 152-154行、`config.md` 158-160行。`fe6f5be`）。Dashboard タブ自体は v0.10.0 で Feature Preview が不要になり、このスイッチが独立したカードに移った（CHANGELOG.md v0.10.0節 249-252行）。**v0.9.0 の記述（Settings → Developer → Feature Previews → Dynamic Dashboard の Preview。CHANGELOG.md v0.9.0節 30-42行）は v0.10.0 で変わりました**。画面のスイッチとキーの対応は v0.9.0 では「未確認」としていましたが、解消しました。**公式ページの表には無いキー** |
-| `dashboard.folder_sort`・`dashboard.crewmates_onboarded` | `custom`・`false` | サイドバーのフォルダ順（`custom`／`name`／`created`）（`config.md` 2788行）／**廃止された Meet Mates フロー（guided create）の legacy 記録で、何も読まない**（`config.md` 3129・4115-4120行、`fe6f5be`。**v0.9.0 の説明「最初の Meet CrewMates の流れを終えたか」は現在の説明ではありません**。キー名は crewmate のまま。既定値は変わらない）。**公式ページの表には無いキー** |
+| `dashboard.folder_sort`・`dashboard.crewmates_onboarded` | `custom`・`false` | サイドバーのフォルダ順（`custom`／`name`／`created`）（`config.md` 2788行）／**廃止された Meet Mates フロー（guided create）の legacy 記録で、何も読まない**（`config.md` 3129・4115-4120行、`fe6f5be`。v0.12.2 では 3514行。**v0.9.0 の説明「最初の Meet CrewMates の流れを終えたか」は現在の説明ではありません**。キー名は crewmate のまま。既定値は変わらない）。**公式ページの表には無いキー** |
 | `stt.transcribe_vocabulary` | 空 | Amazon Transcribe の既存のカスタム語彙名。transcribe プロバイダのみ（`config.md` 2749行。**公式ページの表には無いキー**） |
 | `session.compact_wait_secs`（v0.9.0） | `0` | Settings → Chat → Advanced → Compaction Time Limit。`0` は既定の300秒、それ以外は 60〜3,600 秒に丸められる（公式 `configuration/` ページ44行） |
 | `session.idle_exempt_keys` | `[]` | アイドル期限で失効させないセッションキー。最大10キー、各512文字（`POOL_SIZE_MAX` ＝ 10）。RSS 再生成が有効なら引き続き対象。運用者のオプトイン（`config.md` 2691行。**公式ページの表には無いキー**） |
@@ -117,9 +121,47 @@
 | **`knowledge.auto_ingest_artifacts`**（v0.3.0） | **`false`** | **Knowledge Libraryへのローカルartifact自動取り込み。v0.3.0でopt-in（既定オフ）化された**。有効にすると既存のartifactもバックフィルされる（[01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md)参照） |
 | **`knowledge.embed_timeout_secs`** | `10.0` | Knowledge Libraryの1リクエストあたり埋め込みタイムアウト（秒）。0・未設定は組み込みの既定値10秒になる |
 
+## v0.12.2での変更
+
+v0.11.2・v0.12.0・v0.12.1・v0.12.2 に「Before you upgrade」節はありません。**v0.11.1 から v0.12.2 までの間に既定値が変わりました**（次の3件。変わった版は表のとおり v0.11.2 と v0.12.0 で、v0.12.2 で変わったものではありません。いずれも CHANGELOG・Release 本文は説明しておらず、`config.md` の差分で確認しました）。
+
+| キー | 前回（v0.11.1） | v0.12.2 | 出典（v0.12.2の `config.md` ほか） |
+|---|---|---|---|
+| `session.watchdog_rss_max_mb` | `0`（無効） | `4096`（変わった版は v0.12.0。v0.11.2 タグの `config.md` 3023行は `0`、v0.12.0 タグの `config.md` 3345行は `4096`） | `config.md` 3391・741行 |
+| `agent.kas_persist_mcp_sign_in` | `false` | `true`（保存済みの `false` は一度だけ `true` に採用され、その後に書いた `false` はオプトアウトとして保持される） （変わった版は v0.11.2。v0.11.2 タグの `config.md` 710行の台帳行。v0.11.1 の `config.md` に無い） | `config.md` 729行、`acp-client.md` 2703行 |
+| `agent.sandbox_allow_unsandboxed_exec`（Windows の pod 外） | 未宣言は許可。保存済みの `false` はそのまま | 保存済みの `false` が一度だけ `true` に採用される（変わった版は v0.12.0。v0.12.0 タグの `config.md` 728行が初出で、v0.11.2 タグの表に無い） | `config.md` 730行 |
+
+- **`agent.kas_persist_mcp_sign_in`**: v0.11.2 から、既定の KAS バックエンドで、Atlassian・Notion・Figma などのリモート MCP のサインインがセッションをまたいで保持され、このキーで止められます（既定が `false` から `true` になる台帳行は v0.11.2 タグの `config.md` 710行にあり、v0.11.1 の `config.md` にはありません。CHANGELOG.md v0.12.0節 223行はこのキーを止める設定として記述するだけで、既定の変更時期は示しません。v0.11.0節 498行は「off by default」）。`acp-client.md` 2703行は、これが所有者の判断（`docs/decisions/` の記録）であると記述します（`docs/decisions/` は仕様の根拠にしません）。ローダは存在する値を本物の `true` としてだけ保持し、読めない・破損した設定はオフとして扱います（fail-closed）。保存範囲は Gateway 全体の vault です。**CHANGELOG.md v0.11.2 の Release 本文は「A remote MCP sign-in is kept across sessions by default」と記述します**（v0.11.2 の時点で既定として保持される旨）
+- **`kirocrew config defaults`**: `config.md` 664-666行は、`auto_adopt` を持つ旧既定値の行を **Four** と記述します（前回版は Three）。エージェントのタイムアウト予算・spawn のメモリ下限・KAS の MCP サインイン vault に加え、Windows の `agent.sandbox_allow_unsandboxed_exec` の行も `adopts` として台帳に載っています。ほかの行は報告のみです。詳細は [01_cli-commands.md](01_cli-commands.md) の `config defaults` の行を参照してください
+- **`resource_limits`**（`config.md` 3989-4072行）: Windows で働かないキーに `max_address_space_mb`・`scope_memory_high_pct`・`slice_reclaim_trigger_pct` が加わりました（[03_deployment/02_windows.md](../03_deployment/02_windows.md)）。`max_memory_mb` は常駐メモリの上限（Linux では `MemoryMax`）で、`RLIMIT_AS` を設定しません（前回版は `RLIMIT_AS`）。仮想メモリの上限は、新設のオプトイン `max_address_space_mb`（`0` は継承のまま）です。`kirocrew config set` は、正の値で警告します。CHANGELOG.md v0.12.1節 125-128行は「`max_memory_mb` no longer stops Node and GraalVM tools from starting in scheduled runs (the new opt-in `max_address_space_mb` sets that limit)」と記述します。`max_total_processes` は未設定でホスト算出の既定（`host_task_sizing.size_slice_tasks`）、`scope_memory_high_pct` は未設定で 90（`0` は出力しない。範囲 1..100）、`slice_reclaim_trigger_pct` は未設定で 95（`0` はこの Gateway だけ無効、`50..99` が有効、pod 内では使わない）です
+
+**追加された設定キー**（`config.md` の dataclass。**公式 `configuration/` ページ（Page updated 2026-11-11）の表にあるのは、下記のうち `work_ledger.remote_dispatch` だけで、ほかは公式ページの表に載っていません**。公式の表にある `dashboard.model_picker_hidden_models`・`dashboard.link_patterns` は本節の最後を参照）
+
+| キー | 既定値 | 内容 | 出典（v0.12.2の `config.md` の行） |
+|---|---|---|---|
+| `agent.kas_delete_delay_secs` | `0` | KAS で、Task Runner のセッションの記録と、再利用された workflow worker の前の会話が、セッション終了後にディスクに残る秒数。`0` は即削除。`[0, 86400]` に丸められる | 3390行 |
+| `session.harness_background_hold_secs` | `3600` | Claude Code などのハーネスがバックグラウンド作業（Workflow・バックグラウンドの Bash）を起動した後、アイドル掃除と RSS 再生成がセッションを保持し続ける時間。`[300, 86400]`。設定ファイルのみで、ダッシュボードの書き込み経路は無い | 3393行 |
+| `session.watchdog_end_leftovers_mid_turn` | `false` | ターン中に RSS が上限を超え、メモリがプロセスツリーの外（ランタイムのセッション内）のプロセスに保持されているとき、`false` は通知を1回出して残すだけ。`true` は、そのプロセスも終了する（Linux） | 3392行 |
+| `memory.kind_routing` | `off` | `off`｜`shadow`｜`enforce`。統合が `project.*` の書き込みに kind（fact／event／state）を付けるか。未知の値は `off` として読まれる | 3412行 |
+| `browser.choice` | `"auto"` | `"auto"`｜`"user_chrome"`｜`"kiro_chromium"`｜`"headless"`。これ以外の値は警告つきで `"auto"` として読まれる | 3487行 |
+| `browser.live` | `enabled=true`・`quality="auto"`・`max_fps=60`・`mask_passwords=true` | ライブビューの設定（`quality` は `auto`／`high`／`medium`／`low`、`max_fps` は 15｜30｜60） | 3488行 |
+| `browser.credentials` | `enabled`＝提供元の既定に従う・`domains`＝`[]` | 資格情報の自動入力の設定。`domains` は小文字のホスト名で最大 64 件 | 3489行 |
+| `dashboard.terminal.orphan_timeout_s` | `43200`（12時間。下限 60） | ブラウザが接続していないシェルとそのプロセスを終了するまでの時間 | 3513行 |
+| `dashboard.translucent_panels`・`dashboard.show_unread_dot` | `""`（`on`／`off`。空は未選択）・`true` | Translucent panels（Liquid Glass）の切り替え／サイドバーのセッションカードの未読ドット | 3506・3508行 |
+| `hooks.batch_write_guard`・`hooks.batch_write_guard_commands` | オフ・空のリスト | オンにすると、同じ並列バッチで読み取りと書き込みを送ったときに書き込みを拒否する（引数が推測になるため。CHANGELOG.md v0.12.0節 282行） | 3546行 |
+| `work_ledger.remote_dispatch`（**Preview**） | `false` | Ultra Mode のチャットが、Settings → Remote Crew で接続したマシンでタスクを実行できるようにする。マシンを接続するまでは何も送られない。公式 `configuration/` ページ168行にも記載。CHANGELOG.md v0.12.0節 322行 | 公式 168行 |
+| `apps_builtin_adoption` | `{}` | Gateway が書く、採用済みの旧 built-in アプリの記録。利用者が編集するキーではない | 3352行 |
+
+- **`browser.*`**: Settings → Browser（CHANGELOG.md v0.12.0節 212行「the old browser tool is gone」）が使う設定です。公式 `configuration/` ページの表には載っていません
+- **公式 `configuration/` ページの表にあるキー**: `dashboard.model_picker_hidden_models`（既定 `[]`。Selectable Models で隠したモデル。Auto と現在のモデルは表示されたまま）と `dashboard.link_patterns`（既定 `[]`。Text Link Patterns が使う JavaScript の正規表現と絶対 URL テンプレートの組）が、公式の表（106-107行）にあります。`dashboard.model_picker_hidden_models` は、v0.12.2 の `config.md` 1842行・4245-4249行に記述があり（`DashboardConfig.model_picker_hidden_models` は workspace に保存されるリスト）、v0.11.1 の `config.md`（1742行・3790行）にも同じ語があります。`dashboard.link_patterns` は、v0.11.1・v0.12.2 の `docs/` と CHANGELOG.md のどちらにも見つかりません（`config.md` の対応する dataclass の行は未確認）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+出典: CHANGELOG.md v0.12.0節 212・223・232・282・322行、v0.12.1節 125-128行（`b659923`）
+
 ## v0.11.1での変更
 
-v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。呼称は v0.11.0 から UI・CHANGELOG が Mate に変わりました（v0.10.0 以前・公式ページでは crewmate。`dashboard.crewmates_onboarded` などのコード識別子・設定キー・API パスは crewmate のままです）。
+v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。呼称は v0.11.0 から UI・CHANGELOG が Mate に変わりました（v0.10.0 以前・公式ページでは crewmate。`dashboard.crewmates_onboarded` などのコード識別子・設定キー・API パスは crewmate のままです）。**v0.12.0 で UI・プロンプトの呼称はさらに Bot（Mate の新しい名前）に変わりました**（CHANGELOG.md v0.12.0節 194・198行）。識別子・設定キー・パス（`crewmates_onboarded`・`~/.kiro/mates/` など）は v0.12.2 でも crewmate／mates のままです（`config.md` 3514行）。公式 `configuration/` ページ33行は「Agent and crewmate configuration」と記述しており、公式ページの呼称は本サイトでは裁定しません。
 
 **既定値が変わりました**: `agent.acp_backend` の既定が KAS になりました（v0.11.0。上の「主な設定キー」の表）。これ以外に、**既存の設定キーの既定値の変更は見つかっていません**。v0.9.0 と v0.11.1 の `config.md` の dataclass を、フィールドごとに機械的に比較した結果は、既存フィールドの既定値の変更 0 件、追加 14 フィールドでした。
 
@@ -143,7 +185,7 @@ v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。�
 | `dashboard.bitbucket_server_hosts` | 既定値の記載は見つかっていない | Bitbucket Server のプルリクエストの読み取り | v0.11.0。CHANGELOG.md v0.11.0節 174-175行 |
 | `agent.kas_bundle` | `false`（全プラットフォームで既定オフ。シャドウテスト中） | 組み込みの KAS エンジン経路（そのために kiro-cli が要らない）。Settings → Developer → Feature Previews の「Run KAS on Kiro Crew's own engine」が同じ設定。変更後に再起動する | v0.10.0（スイッチの場所は v0.11.0 で変更）。`install.md` 595-605行、`acp-client.md` 3621行、CHANGELOG.md v0.10.0節 299-301行・v0.11.0節 154-157行 |
 | `agent.kas_bundle_url` | 既定値の記載は見つかっていない | KAS エンジンの取得元（https のベース）。`kirocrew kas install` の `--url` の既定 | `cli.md` 384行、`acp-client.md` 3624行。CHANGELOG に説明なし |
-| `agent.kas_persist_mcp_sign_in` | `false`（既定オフ） | KAS 上のリモート MCP のサインインをセッション間で保持する | v0.11.0。`acp-client.md` 2205行、CHANGELOG.md v0.11.0節 158-161行 |
+| `agent.kas_persist_mcp_sign_in` | `false`（既定オフ）（**v0.11.2〜は `true`**。上の「[v0.12.2での変更](#v0122での変更)」） | KAS 上のリモート MCP のサインインをセッション間で保持する | v0.11.0。`acp-client.md` 2205行、CHANGELOG.md v0.11.0節 496-499行（v0.11.1 のタグでは 158-161行） |
 
 **設定キーではない項目**: cron ジョブごとの自動停止の閾値 `auto_pause_limit`（既定 5、`0` で自動停止しない）は、`kirocrew cron add／update --auto-pause-after N` と Schedule フォームで設定します（v0.11.0。`cli.md` 343・1441行、`learn-cron-dashboard.md` 1227行、CHANGELOG.md v0.11.0節 128-137行）。
 
@@ -212,7 +254,7 @@ v0.8.0・v0.9.0 に「Before you upgrade」節はありません。既定値が�
 | `permissions.jobs` | App がバックグラウンド処理を持つための権限宣言（CHANGELOG 125行） |
 | `contributes.commands` | Cmd+K のCommand Barに行を追加する（CHANGELOG 127行） |
 | `contributes.sessionControls` | コンポーザ横に**最大2つ**のライブコントロールを追加する（CHANGELOG 128行）。**表記はcamelCase**。各コントロールは `id`・`entryPoint`・`label`・`icon`・`statusPath` を持つ。**詳細仕様は公式 `apps/manifest/` ページ（`docs_md/apps__manifest.md` 249-267行。Page updated 2026-09-25）に記載がある**（`docs/system-specs/` には引き続き無い。v0.9.0 までこの仕様の確定状況を「未確認」としていたのは、本サイトの見落としでした。公式ページは v0.9.0 の時点で既にこの内容でした） |
-| `app.json` の cron の `strict_schedule` | App の cron ジョブを、ジッターなしで分の頭に開始する（v0.11.0。CHANGELOG.md v0.11.0節 131-132行、`learn-cron-dashboard.md` 622-624行）。`config.json` のキーではない |
+| `app.json` の cron の `strict_schedule` | App の cron ジョブを、ジッターなしで分の頭に開始する（v0.11.0。CHANGELOG.md v0.11.0節 469-470行（v0.11.1 のタグでは 131-132行）、`learn-cron-dashboard.md` 622-624行）。`config.json` のキーではない |
 | `capabilities.publish` | Artifact 公開の capability gate。`CapabilityGate` で `capability_default=False`（opt-in）（`governance.md` 2191行） |
 
 App の権限モデル全体は [10_apps.md](../01_features/10_apps.md) を参照してください。
@@ -222,15 +264,20 @@ App の権限モデル全体は [10_apps.md](../01_features/10_apps.md) を参�
 | 変数 | 用途 |
 |------|------|
 | `KIROCREW_HOME` | データホームの変更（既定 `~/.kiro/crew/`）。値は展開・解決され、ファイルシステムやドライブのルート、システムディレクトリは拒否される（`config.md` 170行、v0.9.0） |
-| `KIROCREW_PORT` | ダッシュボードポートの上書き（開発時） |
+| `KIROCREW_PORT` | ダッシュボードポートの上書き。**既定 `5476`**（公式 `configuration/` ページ181行、`installation/` ページ182行、`config.md` 4597行が一致）。`kirocrew doctor` が表示するポートは、`doctor` を実行するシェルの `KIROCREW_PORT` → `dashboard.url` のポート → 5476 の順で決まる。サービスが `KIROCREW_PORT` を設定していてシェルには無いと、`doctor` の表示と Gateway の実ポートがずれる（`remote-crew-on-ec2.md` 153-159行） |
 | `KIROCREW_TELEMETRY_DISABLED` | `1` で匿名テレメトリを無効化（Settings・`config.json`の設定を上書き） |
 | `KIROCREW_VENV` | 仮想環境の場所の上書き |
 | `KIROCREW_PROJECT_DIR` | プロジェクト単位のスキルディレクトリの参照先 |
-| **`KIROCREW_CREW_LOG`** | **未設定で有効**（v0.8.0〜）。Gateway の起動前に `0` を設定すると、Crew log とセッションledgerの記録をプロセス全体で無効にする。`0`／`false`／`no`／`off` と認識できない値で無効、未設定・空・`1`／`true`／`yes`／`on` で有効（公式 `configuration/` ページ159行「enabled when unset」、公式 `system/` ページ、`crew-log-emitter.md` 32-36行。[03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md)参照）。**v0.7.2 までは既定オフで、`KIROCREW_CREW_LOG=1` と再起動が必要でした** |
-| `KIROCREW_ALLOW_SOURCE_BUILDS`（v0.7.0） | `1` でインストーラ・更新エンジンが事前ビルドwheelの無い依存をソースビルドすることを許可する。**オプトインは記憶されない**。更新中にコンパイルするには、ツールチェーンが `PATH` にあるシェルから `KIROCREW_ALLOW_SOURCE_BUILDS=1 kirocrew update` を実行する（Gateway の自動更新・承認済み更新のビルド手順は信頼されたシステム `PATH` だけで動く）（`install.md` 259-268行。v0.7.2 の記述は「サービスユニット側にも設定が必要」でした）（[03_deployment/01_installation.md](../03_deployment/01_installation.md)参照） |
+| **`KIROCREW_CREW_LOG`** | **未設定で有効**（v0.8.0〜）。Gateway の起動前に `0` を設定すると、Crew log とセッションledgerの記録をプロセス全体で無効にする。`0`／`false`／`no`／`off` と認識できない値で無効、未設定・空・`1`／`true`／`yes`／`on` で有効（公式 `configuration/` ページ159行（v0.12.2 の取得では 182行）「enabled when unset」、公式 `system/` ページ、`crew-log-emitter.md` 32-36行。[03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md)参照）。**v0.7.2 までは既定オフで、`KIROCREW_CREW_LOG=1` と再起動が必要でした** |
+| `KIROCREW_ALLOW_SOURCE_BUILDS`（v0.7.0） | `1` でインストーラ・更新エンジンが事前ビルドwheelの無い依存をソースビルドすることを許可する。**オプトインは記憶されない**。更新中にコンパイルするには、ツールチェーンが `PATH` にあるシェルから `KIROCREW_ALLOW_SOURCE_BUILDS=1 kirocrew update` を実行する（Gateway の自動更新・承認済み更新のビルド手順は信頼されたシステム `PATH` だけで動く）（`install.md` 259-268行（v0.9.0）。v0.12.2 では 291-295行。v0.7.2 の記述は「サービスユニット側にも設定が必要」でした）（[03_deployment/01_installation.md](../03_deployment/01_installation.md)参照） |
 | `KIROCREW_KIRO_BIN` | 絶対パスなら、Kiro CLI の選択で最優先（公式 `installation/` ページ25行） |
-| `KIROCREW_INSTALL_KAS` | `0` でインストーラ（`cli.sh`・`install.sh`）が KAS エンジンの取得を省く。`--no-kas` と同じ。v0.11.1〜（`install.md` 163行、`fe6f5be`。CHANGELOG には `--no-kas` だけが書かれていて、この変数の記載はありません）（[03_deployment/01_installation.md](../03_deployment/01_installation.md)参照） |
-| `KIROCREW_INSTALL_PLAIN` | `1` でインストーラの進捗表示（curlの進捗バーとライブ行）を止める。パイプやログへの出力はこの状態（`install.md` 247行） |
+| `KIROCREW_INSTALL_KAS` | `0` でインストーラ（`cli.sh`・`install.sh`）が KAS エンジンの取得を省く。`--no-kas` と同じ。v0.11.1〜（`install.md` 163行（`fe6f5be`。v0.12.2 では 173行）。CHANGELOG には `--no-kas` だけが書かれていて、この変数の記載はありません）（[03_deployment/01_installation.md](../03_deployment/01_installation.md)参照） |
+| `KIROCREW_INSTALL_PLAIN` | `1` でインストーラの進捗表示（curlの進捗バーとライブ行）を止める。パイプやログへの出力はこの状態（`install.md` 247行（v0.9.0）。v0.12.2 では 278行） |
+| `KIROCREW_BUNDLED_KAS_DIR` | 同梱の KAS エンジンのディレクトリ。デスクトップアプリが自分のコピーに設定し、Docker イメージは `BUNDLE_KAS=1` でビルドしたとき `/usr/local/share/kirocrew/kas` を ENV に設定する。ボリュームの `kirocrew kas install` で入れたエンジンが優先される。`kirocrew kas status` は `(built into the app)` と表示（`docker.md` 442-479行、`windows-install.md` 178-182行。v0.12.2 の記述。CHANGELOG に説明なし） |
+| `KIROCREW_DISABLE_DESKTOP_INTEGRATION` | `1` で、Linux の AppImage が launcher とアイコンを XDG データディレクトリに自動で置く・修復する動作を止める（`install.md` 584-597行。CHANGELOG.md v0.12.0節 306行） |
+| `KIROCREW_BIND` | Gateway の bind アドレス。ポリシーの `bind_address` のリストが許可しない値は拒否され、Gateway は `127.0.0.1` に bind する（`remote-and-mobile.md` 249-255行。v0.12.2 の記述。CHANGELOG に説明なし） |
+| `KIROCREW_SHARED_CREW_PREVIEW` | `1` で Shared Crew（Preview）を、Feature Previews のスイッチの代わりにオンにする（`remote-and-mobile.md` 928-931行。CHANGELOG.md v0.12.0節 321行） |
+| `KIROCREW_DEBUG` | `1` で、デバッグ専用のコマンド（`kirocrew perf sample`）を使えるようにする（`cli.md` 403行） |
 | `KIROCREW_DISABLE_GPU` | `1` で、GPU が使えない、またはレンダリングが失敗するホストの Windows デスクトップアプリの GPU を無効にする。恒久化は `setx KIROCREW_DISABLE_GPU 1`（`windows-install.md`） |
 | `KIROCREW_WORKSPACE` | ワークスペースのルートを変更する（`modules/cli.md` の環境変数表） |
 | `KIROCREW_RESTART_READY_TIMEOUT` | `kirocrew restart` の readiness 期限（既定60秒。15〜180秒に丸められる）（`modules/cli.md` 1606-1626行） |
@@ -238,19 +285,22 @@ App の権限モデル全体は [10_apps.md](../01_features/10_apps.md) を参�
 
 ## 未確認事項
 
-- `orchestrator.stage_timeout_seconds` の既定値と、現在も有効かどうか（根拠の `autopilot.md` が v0.9.0 で削除。v0.11.1 の `docs/system-specs/`・`docs/architecture/`・`docs/guides/`・`CHANGELOG.md`・公式 `docs_md/` のいずれにも出現しない。**継続**。上記の表の注記参照）
-- `tunnel.enabled` の既定値（v0.11.1 の `config.md`・`security.md` 702行・`cli.md` 335行にも既定値の記載なし。**継続**）
-- `agent.subagent_max_turns` に明示保存された `100` が、旧既定値の名残か意図した上限かの判別（`config.md` 716行（`fe6f5be`）の台帳は、明示保存の100を supported な cost/turn 上限として保持する。本サイトは表の既定値を `1000` とし、`kirocrew config defaults` による確認を案内する。**継続**）
-- `agent.sandbox_allow_unsandboxed_exec` の既定値の表記（リポジトリはWindowsで未宣言＝許可、公式 `configuration/` ページは `false`。**継続**。裁定しない）
-- `skills.max_triggered` の既定 `0` が v0.7.0 の変更か（CHANGELOG v0.7.0 は変更として記述、v0.6.0 と v0.11.1 の `config.md` 3105行も `0`。**継続**）
-- `decisions.history_budget_chars` の実効既定（公式 `configuration/` ページ136行は `0`、`config.md` 722行の台帳は『0 -> 2000, #12928』で `0` を consented ceiling を下回る supported な設定とする。`decisions.md` は「consented ceiling が 0 のあいだは履歴を送らない」と記述。**継続**。裁定しない）
-- `session.watchdog_rss_max_mb` を `1536` から `0` に戻した理由、`agent.yolo` を dataclass から除いた理由（いずれも仕様書に事実はあるが、CHANGELOG/Release 本文に説明がない。`config.md` 720・3018行。`agent.yolo` は v0.11.1 の dataclass にもない。**継続**）
-- `agent.acp_backend` の「Preview機能（Developer Mode 前提）」が v0.11.1 でも正しいか（v0.9.0 までの記述で、本ページでは再確認していない。[15_agent-backends.md](../01_features/15_agent-backends.md) の領域）
-- Settings の「Turn Time Limit」（CHANGELOG.md v0.10.0節 286-289行）がどの設定キーか（既存の `agent.chat_turn_timeout_secs` との対応は一次情報に明記がない）
-- 新規キーのうち、`agent.kas_bundle_url`・`dashboard.github_hosts`・`dashboard.bitbucket_server_hosts` の既定値（今回読んだ範囲に記載が見つからない）、`stt.submit_on_release` と CHANGELOG の「意図的に停止した dictation の送信」が同じ設定か
+- `orchestrator.stage_timeout_seconds` の既定値と、現在も有効かどうか（根拠の `autopilot.md` が v0.9.0 で削除。v0.12.2 の `docs/system-specs/`・`docs/architecture/`・`docs/guides/`・`CHANGELOG.md`・公式 `docs_md/` のいずれにも出現しない（`docs/request-for-change/` だけにある。出典にしない）。**継続**。上記の表の注記参照）
+- `tunnel.enabled` の既定値（v0.12.2 の `config.md`・`security.md` 939行・`cli.md` 350行にも既定値の記載なし。**継続**）
+- `agent.subagent_max_turns` に明示保存された `100` が、旧既定値の名残か意図した上限かの判別（`config.md` 716行（`fe6f5be`。v0.12.2 では 737行）の台帳は、明示保存の100を supported な cost/turn 上限として保持する。本サイトは表の既定値を `1000` とし、`kirocrew config defaults` による確認を案内する。**継続**）
+- `agent.sandbox_allow_unsandboxed_exec` の既定値の表記（リポジトリはWindowsで未宣言＝許可（v0.12.2 では保存済みの `false` も一度だけ採用）、公式 `configuration/` ページは `false`。**継続**。裁定しない）
+- `skills.max_triggered` の既定 `0` が v0.7.0 の変更か（CHANGELOG v0.7.0 は変更として記述、v0.6.0 と v0.12.2 の `config.md` 3481行（v0.11.1 では 3105行）も `0`。**継続**）
+- `decisions.history_budget_chars` の実効既定（公式 `configuration/` ページ136行は `0`、`config.md` 743行（v0.11.1 では 722行）の台帳は『0 -> 2000, #12928』で `0` を consented ceiling を下回る supported な設定とする。`decisions.md` は「consented ceiling が 0 のあいだは履歴を送らない」と記述。**継続**。裁定しない）
+- `agent.yolo` を dataclass から除いた理由（仕様書に事実はあるが、CHANGELOG/Release 本文に説明がない。`agent.yolo` は v0.12.2 の `config.md` のスキーマにもない。理由の記載なし。**継続**）。**`session.watchdog_rss_max_mb` を `1536` から `0` に戻した理由は、既定が `4096` に変わったため項目ごと外しました**（`4096` にした理由は dataclass のコメントに記載があり、CHANGELOG に説明はありません。上記「[v0.12.2での変更](#v0122での変更)」）
+- `agent.acp_backend` が Preview として扱われるか（v0.9.0 までの記述「Developer Mode 前提」は、v0.12.0 の Developer Mode 廃止で当てはまらなくなりました。Feature Previews の扱いは [15_agent-backends.md](../01_features/15_agent-backends.md) の領域で、本ページでは再確認していない）
+- Settings の「Turn Time Limit」（CHANGELOG.md v0.10.0節 625-628行（v0.11.1 のタグでは 286-289行））がどの設定キーか（既存の `agent.chat_turn_timeout_secs` との対応は一次情報に明記がない）
+- 新規キーのうち、`agent.kas_bundle_url`・`dashboard.github_hosts`・`dashboard.bitbucket_server_hosts` の既定値（v0.12.2 の読んだ範囲にも記載が見つからない。再確認していない）、`stt.submit_on_release` と CHANGELOG の「意図的に停止した dictation の送信」が同じ設定か（**継続**）
+- 公式 `configuration/` ページの表の `dashboard.link_patterns` に対応するリポジトリ側の記述（v0.11.1・v0.12.2 の `docs/` と CHANGELOG.md に見つからない。前回の公式ページ本文が手元に無く、公式ページで新規かどうかも判定できない）。`dashboard.model_picker_hidden_models` は `config.md` 1842・4245行に記述があり、v0.11.1 にもある
+- 公式 `configuration/` ページ（Page updated 2026-11-11）の変更箇所（前回の本文が手元に無く、台帳の sha256 の違い以外に特定できない）
+- `KIROCREW_HOME` の検証規則が公式 `configuration/` ページの「Data home」節に無いこと（`config.md` 222-373行の「Data Home Location」節にはある。**継続**）
 
 > 以前ここに記載していた次の項目は、v0.11.1 の再検証で**解消**として外しました。
-> - **`dashboard.dynamic_dashboard_cards` と画面のスイッチの対応関係**: Settings → Developer の専用カードの「Automatic cards for all sessions」が、このキーを書き換えるスイッチです（`learn-cron-dashboard.md` 3078-3082行、`artifacts.md` 152-154行、CHANGELOG.md v0.10.0節 249-252行。v0.10.0 で変わった項目）。
+> - **`dashboard.dynamic_dashboard_cards` と画面のスイッチの対応関係**: Settings → Developer の専用カードの「Automatic cards for all sessions」が、このキーを書き換えるスイッチです（`learn-cron-dashboard.md` 3078-3082行、`artifacts.md` 152-154行、CHANGELOG.md v0.10.0節 588-591行（v0.11.1 のタグでは 249-252行）。v0.10.0 で変わった項目）。
 > - **`slack.trusted_bot_ids` の既定値**: 空のリスト（すべての bot メッセージを破棄）。`slack-gateway.md` 1786行（`fe6f5be`）。**v0.9.0 の `slack-gateway.md` 1585行にも同じ記述があり、本サイトの見落としでした**。
 > - **`contributes.sessionControls` の仕様の確定状況**: 公式 `apps/manifest/` ページ（`docs_md/apps__manifest.md` 249-267行。Page updated 2026-09-25）に仕様の記載があります。**公式ページは v0.9.0 の時点で既に同じ内容で、本サイトの見落としでした**。`docs/system-specs/` には引き続き記載がありません。
 >

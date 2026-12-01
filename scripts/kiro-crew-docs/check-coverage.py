@@ -44,8 +44,8 @@ import sys
 LEDGER_DIR = os.environ.get("KCD_LEDGER_DIR") or "scripts/kiro-crew-docs/ledgers"
 LEDGER_PAGES = os.path.join(LEDGER_DIR, "official-pages.md")
 LEDGER_MODULES = os.path.join(LEDGER_DIR, "modules.md")
-EXPECTED_OFFICIAL_PAGES = 49
-EXPECTED_MODULES = 107  # v0.9.0タグ実測（直下3/common8/modules96。.mdのみは104）。v0.7.2タグは104
+EXPECTED_OFFICIAL_PAGES = 54
+EXPECTED_MODULES = 108  # v0.12.2タグ実測（直下3/common8/modules97。.mdのみは105）。v0.9.0・v0.11.1タグは107、v0.7.2タグは104
 
 ROW_RE = re.compile(r'^\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|', re.M)
 

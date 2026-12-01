@@ -12,6 +12,8 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.10.0・v0.11.0・v0.11.1での変更・チャネル数の再測定・送信元の表記・チャネルの `/agent`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/persistent-agent-channels.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**（v0.12.2 での再検証・チャネル数の再測定・Slack code channels・スクリプトフック）: <https://kiro.dev/docs/crew/interfaces/slack/>・<https://kiro.dev/docs/crew/interfaces/teams/>・<https://kiro.dev/docs/crew/interfaces/webex/>・<https://kiro.dev/docs/crew/interfaces/wechat/>（いずれも Page updated 2026-10-22）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/slack-gateway.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/persistent-agent-channels.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -20,6 +22,7 @@
 - [1つのGateway・複数のサーフェス](#1つのgateway複数のサーフェス)
 - [メッセージングチャネル](#メッセージングチャネル)
 - [チャネルの振る舞い](#チャネルの振る舞い)
+- [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -69,6 +72,65 @@ Kiro Crewは1つのGateway（単一のasyncioプロセス）が複数のサー�
   - **記述の訂正**: 本サイトは以前、`set_slack_link` を「ダッシュボードセッションの Slack 引き渡し」と記載していました。`set_slack_link` を呼ぶのは Slack で始まったセッションの self-link と `/kirocrew sessions` の再開で、ダッシュボードのセッションを Slack に結び付けるのは上記の 💬 ボタンのエンドポイントです。この記述は v0.4.1 時点から変わっていませんでした。`session.md` は `set_slack_link` を「Slack handler」の呼び出しと記述しています（v0.9.0 は 2763行・2771行、v0.7.2 は 1881行・1889行）
 - **永続エージェントチャネル（Channels App）**: オーケストレーターが専門エージェントをチャネルのメッセージ・スレッド・@mention で調整する、永続的なマルチエージェントのワークスペースです。メッセージングチャネル（Slack 等）の設定とは別の機能で、UI は非表示の opt-in 組み込み App `channels`（`defaultEnabled: false`）です。`kirocrew app enable channels` で有効にします（`persistent-agent-channels.md` 3-7行、`99e6253`）
   - **記述の訂正**: 本サイトは以前、これを「チャネルとエージェントの長期的な紐付け」と記載していました。v0.7.2 の同仕様書の Overview（3-5行、`c67c506`）も同じ内容で、この誤りは v0.7.2 以前からのものです
+
+## v0.12.0 以降の変更
+
+v0.12.0〜v0.12.2 の CHANGELOG と v0.12.2 の仕様書・公式ページで確認できた、チャネルに関わる変更です（v0.11.2 は CHANGELOG に版節がありません）。
+
+### チャネル数（v0.12.2 での再測定・変化なし）
+
+⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+
+| 出典 | v0.12.2 時点の記述 |
+|------|------------------|
+| 公式ドキュメント（`interfaces/` 配下の設定ガイドページ） | **7ページ**（Slack・Telegram・Discord・Teams・Webex・WeCom・WeChat。v0.11.1 から変化なし） |
+| 公式 Interfaces ページの一覧（Page updated 2026-09-30） | メッセージングチャネルとして**10件**（上記7件＋WhatsApp・iMessage・Feishu） |
+| 公式 Quick start（`index`、Page updated 2026-10-20） | 「additional channels such as」として上記7件を例示（総数の記載なし） |
+| README.md 347行 | **10件**（Slack, Discord, Telegram, Teams, Webex, WeCom, WeChat (Weixin), WhatsApp, Feishu (Lark), iMessage） |
+| `modules/messaging.md` | 175行「all ten transports」、1061行「All ten channels」、3705行「all ten channel panels」、6522行「counts all ten channels」と、**10**で一貫しています。ほかに、1020行「nine of ten channels ack before the turn runs」、1139行「Each of the nine dispatchers」、3930行「all nine DM channels」があります（10のうちの9を指します） |
+
+数値は v0.11.1 から変わっていません（v0.11.1 の行番号は「[v0.11.1での変更](#v0111での変更)」にあります）。
+
+**出典**（仕様書・README）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+### 公式チャネルページの更新
+
+公式 `interfaces/slack/`・`interfaces/teams/`・`interfaces/webex/`・`interfaces/wechat/` は、v0.12.2 の固定時点でいずれも Page updated 2026-10-22 です（前回の固定時点では Slack・Teams が 2026-10-20、Webex・WeChat が 2026-09-25）。`interfaces/discord/`（2026-09-25）・`interfaces/telegram/`（2026-10-20）・`interfaces/wecom/`（2026-10-12）・`interfaces/`（2026-09-30）は前回と同じです。前回の公式ページ本文は保存していないため、更新の範囲は判定できません。現行本文は、本ページが記述する Slack の自動リンク（公式 `slack/` の「Connect new sessions automatically」）、Teams の `/sessions`・`/steer`・`/queue`・`messaging.queue_mode`（既定 `steer`）、Telegram の forum topic（`telegram.allow_forum` 既定 `false`）の記述と一致しています。
+
+### Slack code channels（既定オフ）
+
+`slack.code_channels`（既定オフ）をオンにし、ワークスペースの Slack code channels 機能・更新したアプリマニフェスト・再インストールが揃うと、複数ステップの作業があるスレッドで Kiro Crew にメンションしたときに、ダッシュボードのセッションに結び付いた code channel が開きます。ボタンまたは `!stop` で止められます（CHANGELOG.md v0.12.0節 274行）。仕様書のゲートは、`slack.code_channels` がオンで、かつ bot が `code_channels:manage` スコープを持ち、Slack が `feature_disabled`・`missing_scope`・`not_allowed_token_type` を返していないことです（`slack-gateway.md` 1387-1396行）。公式 `interfaces/slack/` にはこの機能の記述が見つかりません。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/slack-gateway.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+出典: CHANGELOG.md v0.12.0節 274行（`b659923`）。
+
+### スクリプトフックとチャネルのターン
+
+Hooks ページで保存したスクリプトフックが、メッセージングチャネルのターンと、bot との 1:1 の Slack DM でも動きます（CHANGELOG.md v0.12.0節 280行）。
+
+### Slack の返信
+
+CHANGELOG.md v0.12.0節 328行（Notable fixes）は、「Slack replies post only the final answer」と記載し、Slack Socket Mode が SOCKS プロキシ経由で動くことも記載しています。本ページの Slack の説明（「ストリーミング応答」）と、この記述の関係（Slack の返信の見え方が設定で変わるのか、v0.11.0 の「1ターンの返信全体をリンク済みスレッドにミラー」と別の場面か）は、一次情報から判断できません。
+
+### チャネルごとの修正（Notable fixes）
+
+- **v0.12.0**: Feishu に `/stop`（別名 `/cancel`）と `/help` が加わりました。Discord は長い選択肢を押すと、切り詰めたラベルではなく全文で答えます（CHANGELOG.md v0.12.0節 275-276行）
+- **v0.12.1**: WhatsApp が、音声メモ・ステッカー・動画ノートの引用を数え、画像を送れなかった理由を伝えます（CHANGELOG.md v0.12.1節 156行）
+- **v0.12.2**: Slack は、投稿や承認に失敗したときにレビューの下書きを保ち、承認のクリックは承認を求めたチャットに留まります。Teams と Telegram は、前のターンが終わっても後のターンの返信を保ちます。Discord は、再開先に届かないときに新しいセッションを開始し、閉じた後は新しい接続を開きません。引用されたディレクティブ行はチャネルの返信から除かれます（CHANGELOG.md v0.12.2節 29行）
+
+### Channels App（仕様書にだけ記述がある変更）
+
+`persistent-agent-channels.md` 106-110行は、コンテキストのクリアが `SessionManager.discard_conversation` を使い、保存された resume SID も消えること、ライフサイクルターン実行中のメンバーはクリアを拒否されることを記述しています。`CHANNEL_AGENT_BLOCKED_DISPATCH_TOOLS`（子孫エージェント・ワークフロー・タスクランナー・webhook 起動のセッション・プレビュー pod）が、チャネルエージェントの自分のターンの外で作業を始める動詞を遮断します（121行）。Channels App が `defaultEnabled: false` であること、`agent.max_channels`（既定 1）・`agent.max_channel_agents`（既定 3）は v0.12.2 でも同じです（`persistent-agent-channels.md` 7行・45行）。
+
+### 再起動が必要なチャネル設定（食い違いは継続）
+
+下の「[v0.9.0での変更](#v090での変更)」の「再起動が必要なチャネル設定（食い違い）」は v0.12.2 でも継続しています。公式 Configuration ページ（Page updated 2026-11-11）の Slack のスラッシュコマンドと `mcp.honour_auto_approve` の **Changes need a restart** のバッジと、`messaging.md` の例外3つ（`slack.command`・`whatsapp.db_path`・`config_dir/.env` の資格情報。「they are the whole list」）の食い違いの形は v0.11.1 と同じです。v0.12.2 の `messaging.md` では、例外の記述が 1195-1210行、`dm_scope` の `restart=True` が 1128行にあります（v0.11.1 は 1099-1110行・1056-1057行）。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/persistent-agent-channels.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
 
 ## v0.11.1での変更
 
@@ -207,7 +269,7 @@ v0.10.0・v0.11.0・v0.11.1 の間に、CHANGELOG の Notable fixes がチャネ
 - MCP App のクリック・フォーム送信は、会話に「Sent by the app」として入り、本人の発言としては扱われません
 - 自分自身に応答する会話は、1時間に90ターンで一時停止されます（設定キー・対象チャネルは仕様書で確認できず、未確認）
 
-出典: CHANGELOG.md v0.8.0節 313-315行・377-382行・596-615行（`99e6253`）。
+出典: CHANGELOG.md v0.8.0節 313-315行・377-382行・596-615行（`99e6253`。自分自身に応答する会話の一時停止の記述は、v0.12.2 のファイルでは 1346-1347行）。
 
 ### WeCom のファイル送受信
 
@@ -328,10 +390,10 @@ v0.4.0 CHANGELOGはWhatsApp・iMessage・Feishuの3チャネル追加を記載�
 
 ## 未確認事項
 
-- Webex／WeChat／Discord の個別の振る舞いの詳細（公式の各ページは v0.7.2・v0.9.0・v0.11.1 で Page updated が同じ。本サイトでは概要のみ記載）。WeCom のファイル送受信は「v0.8.0での変更」に記載しました
-- メッセージングチャネルの総数（公式の設定ガイドページは7、公式一覧と README と `messaging.md` は10、公式 Quick start は7件の例示。v0.11.1 でも値は変わりません。「[v0.11.1での変更](#v0111での変更)」を参照）。v0.7.2 時点で `messaging.md` にあった「eleven channels」は v0.9.0 で「ten」に揃い、v0.11.1 でも「ten」です
-- 再起動が必要なチャネル設定の範囲（「[v0.11.1での変更](#v0111での変更)」と「[v0.9.0での変更](#v090での変更)」の食い違い。v0.11.1 でも継続）
-- 自分自身に応答する会話の一時停止（1時間に90ターン）の設定キー・対象チャネル（CHANGELOG.md v0.11.1 のファイルの 1005-1006行（v0.8.0 節）の記述のみ。v0.11.1 の `docs/` 全体を検索しても設定キー・対象チャネルの記述は見つかりません）
+- Webex／WeChat／Discord の個別の振る舞いの詳細（Discord の公式ページは v0.7.2・v0.9.0・v0.11.1・v0.12.2 で Page updated が同じ（2026-09-25）。Webex・WeChat は v0.12.2 で公式ページが更新されており（Page updated 2026-10-22）、旧本文が無いため差分は判定できません。本サイトでは概要のみ記載）。WeCom のファイル送受信は「v0.8.0での変更」に記載しました
+- メッセージングチャネルの総数（公式の設定ガイドページは7、公式一覧と README と `messaging.md` は10、公式 Quick start は7件の例示。v0.12.2 でも値は変わりません。「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照）。v0.7.2 時点で `messaging.md` にあった「eleven channels」は v0.9.0 で「ten」に揃い、v0.12.2 でも「ten」です
+- 再起動が必要なチャネル設定の範囲（「[v0.12.0 以降の変更](#v0120-以降の変更)」と「[v0.9.0での変更](#v090での変更)」の食い違い。v0.12.2 でも継続）
+- 自分自身に応答する会話の一時停止（1時間に90ターン）の設定キー・対象チャネル（CHANGELOG.md v0.11.1 のファイルの 1005-1006行（v0.8.0 節）の記述のみ。v0.11.1 の `docs/` 全体を検索しても設定キー・対象チャネルの記述は見つかりません。v0.12.2 の `docs/system-specs`・`docs/architecture`・`docs/guides` でも同様です。CHANGELOG の行番号は v0.12.2 のファイルでは 1346-1347行）
 
 ## 関連リンク
 

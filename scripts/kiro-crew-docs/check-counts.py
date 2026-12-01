@@ -44,10 +44,10 @@ LOCAL_ONLY = ("05_meta", "06_embedded-docs", "work_plans", "work_records")
 LEDGER_DIR = os.environ.get("KCD_LEDGER_DIR") or "scripts/kiro-crew-docs/ledgers"
 
 SSOT = {
-    "S1": {"value": 49, "label": "公式crewページ数"},
-    "S2": {"value": 429, "label": "docs/配下ファイル数"},  # v0.11.1タグ実測（v0.9.0タグは349）
-    "S4": {"value": 18, "label": "安定版リリース数"},  # v0.11.1対応時点（2026-11-01）。版タグ vX.Y.Z のみ
-    "S5": {"value": 106, "label": "総リリース数"},  # 2026-11-01取得時点（プレリリース87。版タグでないReleaseが1件）
+    "S1": {"value": 54, "label": "公式crewページ数"},
+    "S2": {"value": 508, "label": "docs/配下ファイル数"},  # v0.12.2タグ実測（v0.11.1タグは429、v0.9.0タグは349）
+    "S4": {"value": 22, "label": "安定版リリース数"},  # v0.12.2対応時点（2026-11-17）。版タグ vX.Y.Z のみ
+    "S5": {"value": 123, "label": "総リリース数"},  # 2026-11-17取得時点（プレリリース100。版タグでないReleaseが1件）
     "S11": {"value": 137, "label": "拒否コマンドルール件数"},
     "S12": {"value": 24, "label": "builtin App数"},
     "S13": {"value": 7, "label": "メッセージングチャネル数"},

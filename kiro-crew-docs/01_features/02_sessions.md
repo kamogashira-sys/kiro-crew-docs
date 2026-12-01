@@ -15,6 +15,8 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.10.0・v0.11.0・v0.11.1での変更・サイドバーの並び順・ターン時間の上限・`_STATELESS_PREFIXES` の訂正）: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-10-20）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**（v0.12.2 での再検証・Bot への改称・ターン時間の上限・RSS リサイクルの既定値・Chat on a crew・Ultra Mode）: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-12）、<https://kiro.dev/docs/crew/features/multi-instance/>（Page updated 2026-11-11）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -25,6 +27,7 @@
 - [Warm Pool](#warm-pool)
 - [Session Resume](#session-resume)
 - [Circuit Breaker](#circuit-breaker)
+- [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
 - [v0.8.0での変更](#v080での変更)
@@ -51,7 +54,7 @@
 | `secretary:` | （内部用途） |
 | `wf-author:` | ワークフローのオーサリング（オーサリング試行ごとに明示的に破棄される） |
 | `wf-pool:` | ワークフローのプールされたワーカー（実行ごとにクリーンなセッションを渡す） |
-| `thread:` | Mate（v0.10.0 以前・公式ページでは crewmate）のチャットのメッセージへの返信スレッド（`session.md` で `_STATELESS_PREFIXES` に含まれると確認。機能は設定キー `dashboard.crewmate_threads` の背後で**既定 `false`**。設定キーは v0.11.1 でも `crewmate` の綴りのままです。詳細は「[v0.9.0での変更](#v090での変更)」） |
+| `thread:` | Bot（v0.12.0 で Mate から改称。v0.10.0 以前・公式ページの一部では crewmate）のチャットのメッセージへの返信スレッド（`session.md` で `_STATELESS_PREFIXES` に含まれると確認。機能は設定キー `dashboard.crewmate_threads` の背後で**既定 `false`**。設定キーは v0.12.2 でも `crewmate` の綴りのままです（`history.md` 3252行）。詳細は「[v0.9.0での変更](#v090での変更)」） |
 
 **ステートレスなセッション**（cron・subagent・taskrunner・channel・secretary・side・heartbeat/background・`wf-author:`・`wf-pool:`・`thread:`）は `SessionMap`（`session_key → kiro_session_id` の永続マッピング）の対象外です。**長寿命の対話的セッションのみ**がマッピングされます。
 
@@ -108,6 +111,71 @@ v0.9.0 の `session.md` 2018-2034行（`99e6253`）で、上記の内容（`thre
 
 1セッションで5回連続失敗すると、リセットが強制されます。
 
+## v0.12.0 以降の変更
+
+v0.12.0〜v0.12.2 の CHANGELOG（v0.11.2 は CHANGELOG に版節がありません）と v0.12.2 の仕様書・公式ページで確認できた、セッション運用に関わる変更です。
+
+### 呼称: Mate から Bot へ（v0.12.0）
+
+CHANGELOG.md v0.12.0節 198行（`b659923`）は、**Mates が Bots に改称され、画面・プロンプト・言語のすべてで Bots と呼ばれる**と記載しています。Bots の行・`/members` ページ・コマンドバーの Bot の行は常に表示され、プレビューのスイッチは不要になりました（194行も「Bots (the new name for Mates)」と記載）。本ページでは、v0.12.0 以降の説明を **Bot**（v0.12.0 で Mate から改称）と書きます。設定キー・識別子・API パス（`dashboard.crewmate_threads`、`mate` を含む名前など）は一次情報どおりの綴りのままです。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（呼称）
+> - **CHANGELOG v0.12.0**（194行・198行）: Bots が新しい名前です
+> - **公式 `bots/`**（Page updated 2026-11-11）は「Kiro bots」と記述する一方、導入の手順（46行）は **Settings → Developer → Feature Previews → Crewmates** と **Crewmates** ページ、「Mate」という最初の Bot に言及しています
+> - **公式 `capabilities/agents/`**（Page updated 2026-11-11）の導入の手順（86行）は「In Kiro Crew 0.11, enable **Settings → Developer → Feature Previews → Mates**」と記述し、本文は crewmate の語を使います
+> - **公式 `chat/sessions/`**（Page updated 2026-11-11）の Crew Mode の節（62行）は **Crewmates** を有効にする手順です
+> - **仕様書**（`b659923`）は、`session.md` 3150行が「a reply thread on a mate chat message」と書き、`history.md` 3252行は設定キー `dashboard.crewmate_threads`（既定 `False`）と書くなど、mate／crewmate の語を残しています
+
+Bot が開いたチャットとフォルダは、Bot の名前のサイドバーフォルダにまとまり、Bot はリポジトリごとに自分の git worktree で作業します。Bot 自身のスレッドは **Bots** から開きます（CHANGELOG.md v0.12.0節 199-203行。公式 `bots/how-bots-work/` 30行）。
+
+### ターン時間の上限（公式ページが対応を明記）
+
+公式 `chat/message-controls/`（Page updated 2026-11-12）の「Turn time limit」は、**Settings → Chat → Advanced → Turn Time Limit (seconds)** が全セッションの上限を決め、既定は `14400`（4時間）、範囲は `300`〜`86400`（24時間）で、無効にはできないと記述しています。`config.json` の `agent.chat_turn_timeout_secs` キーが同じ値を持つとも記述しています。1つのセッションだけの上限は、タイムアウトのカードの **Change turn time limit**、またはセッションメニューの **Turn time limit** で、`30m`・`1h`・`2h`・`4h`・`8h`・`12h`・`24h` のいずれか、または **Same as all sessions** を選びます。セッションごとの上限は次のターンから有効です。（v0.11.1 までは、画面の名称とキーの対応を明記した一次情報がありませんでした。）
+
+**出典**: <https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-12）
+
+### RSS リサイクルの既定値の変更（仕様書にだけ記述がある）
+
+`session.watchdog_rss_max_mb` の既定は、v0.12.2 では **4096**（MiB。`0` で無効）です（`config.md` 3391行の `DEFAULT_WATCHDOG_RSS_MAX_MB`、`session.md` 2411行、`config.md` 741行の既定値変更表「1536 -> 4096」）。v0.11.1 の仕様書は既定を `0`（無効）と記述していました（`session.md` 1856行、`config.md` 720行）。実行中のターンがあるセッションと、サブエージェントが実行中・待機中の親は、リサイクルされません（`config.md` 3391行）。4096 は v0.12.0 タグの `config.md` 3345行が初出で、v0.11.2 タグは `0` です。CHANGELOG の v0.12.0〜v0.12.2 の版節に、この既定値の変更を告知する項目は見つかりません。
+
+**出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+### Chat on a crew（Preview。旧 Remote crew sessions）
+
+公式 `features/multi-instance/`（Page updated 2026-11-11）は、`instances.enabled` を `true` にして Gateway を再起動し、**Settings → Remote Crew** で crew を接続したうえで、**Settings → Developer → Feature Previews → Chat on a crew** を有効にすると記述しています。Kiro Crew 0.10.0 以降は、この1つのスイッチが作成メニューに **New chat on crew** を加え、接続した各 crew のセッションを **Sessions** の一覧に表示します。v0.9 の別のスイッチ **Remote crew sessions** はなくなり、以前のスイッチをオンにしていたマシンは、**Chat on a crew** をオフにするまで機能が続きます。`history.md` 643行も「Chat on a crew preview」と記述しています。この名称の変更を告知する CHANGELOG の項目（v0.10.0 以降）は見つかりません。
+
+**出典**: <https://kiro.dev/docs/crew/features/multi-instance/>（Page updated 2026-11-11）
+
+### 再起動後の再開・キュー・送信
+
+- **計画再起動後の再開**: 計画された再起動で中断されたチャットが再開します。キューのメッセージは、そのカードのエディタが開いている間は待ち、実行の直前に再確認されます。セッション自身のメッセージは、サブエージェントの後ろで待たされません（CHANGELOG.md v0.12.1節 53-56行）
+- **中断されたセッションの一括再開**: 再起動やスリープで中断されたセッションがあるとき、サイドバーの検索ドックに「N interrupted sessions」と **Resume N sessions** が出ます（CHANGELOG.md v0.12.0節 256行）。`feature-map/README.md` 131行（feature-map のみ）は、5件を超えると確認が出ること、サーバーは同時に最大4ターンを再開することを記述しています
+- **何も実行中でないときの送信**: メッセージはキューに入り、「thinking」のまま固まりません（CHANGELOG.md v0.12.0節 326行）
+- **steer の取り消し**: 実行中のターンがまだ読んでいない steer は、取り消し・コンポーザでの編集・キューへの変更ができます（Kiro CLI ハーネスのみ。同 238行）
+- **ゲートウェイの更新**: Kiro Crew は、実行中のゲートウェイを更新のために再起動しません。新しい版はバックグラウンドでダウンロードされ、**Update** は次の起動への印を付けるだけで、デスクトップアプリは終了時にインストールします（CHANGELOG.md v0.12.2節 11行）
+
+### 通知（v0.12.0）
+
+**Settings → Notifications** に、**Push notifications** の「Notify me even when Kiro Crew is closed」（インストール済みの PWA。iOS はホーム画面に追加した後）、**Custom sounds**（MP3・WAV・OGG）が加わりました。期限が切れて未回答のままの承認は bell に通知が残り、対応が必要なエラーで止まったチャットは「Chat errors」の bell の項目になります（CHANGELOG.md v0.12.0節 266-270行）。
+
+### Preview 機能（v0.12.0）
+
+いずれも **Settings → Developer → Feature Previews** のスイッチで有効にする Preview です（CHANGELOG.md v0.12.0節 314-324行）。
+
+- **Ultra Mode**: 新しいチャット、または進行中の通常のチャットで、conductor が各タスクを専用のワーカーチャットへ渡します。サイドパネルの **Board** タブが、必要な対応・停滞・実行中で crew を表示します。上の「[未確認事項](#未確認事項)」の Crew Mode の食い違いと関係します
+- **Remote dispatch**: Ultra Mode のチャットが、Remote Crew に接続したマシンでタスクを実行できます。マシンに30分間到達できないタスクは解放され、再送の対象として表示されます
+- **Session Environments**: **Settings → Session Environments** で Coder・Fly.io Sprites・boxd のワークスペースへ接続します。ゲートウェイに `KIROCREW_DEV_MODE` の設定も必要です
+- **Shared Crew**: オーナー専用で、ゲートウェイの再起動後に有効になります。Tailscale 経由でこのマシンを共有します
+
+### サイドバー・セッションメニュー（v0.12.0）
+
+行メニューに **Copy session ID**・**Reference in chat**・**Move to folder → New folder**、Filter メニューに **Group by kind**・**Not in progress**、**Clean up sessions** に 14日・30日の期間が加わりました。セッションの色がチャットのヘッダーに反映され、Settings → Display → Sidebar に Categorical パレット（12色）が加わり、セッションタブはドラッグで並べ替えられます。フォルダのヘッダーメニューに **Pin folder**、セッションのヘッダーメニューに **Initial prompt**（最初のメッセージの表示・コピー・同じエージェント／プロジェクト／フォルダでの新規セッション下書き）が加わりました。Cmd+O（Windows・Linux は Ctrl+O）で現在のセッションを別ウィンドウに出せます。別のセッションから送られたメッセージは、送信者名つきのカードで表示され、送信側のチャットには **Sent to @name** のカードが出ます（CHANGELOG.md v0.12.0節 245-258行）。
+
+公式 `chat/sessions/`（Page updated 2026-11-11）は、**Settings → Chat → Collapse dormant sessions**（既定 7日、**Never** も選べる）による休眠セッションの折りたたみも記述しています。前回の固定時点の公式ページ本文が保存されていないため、この項目が v0.12.x で加わったかどうかは判定できません。
+
+出典: CHANGELOG.md v0.12.0節 194-203行・238行・245-258行・266-270行・314-326行、v0.12.1節 53-56行、v0.12.2節 11行（`b659923`）。
+
 ## v0.11.1での変更
 
 v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認できた、セッション運用に関わる変更です。v0.11.1 の CHANGELOG（5-54行）で本ページに関わるのは、バックグラウンド処理の項目（下記）とツール承認の項目（「アクセス制御」節）です。
@@ -146,8 +214,8 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 
 ### ターンの時間の上限と回復（v0.10.0）
 
-- **ターン時間の上限**: **Settings → Chat → Advanced → Turn Time Limit (seconds)** が、1ターンが走れる最長の時間を決めます。タイムアウトのカードから、1つのセッションだけを別の上限で走らせられます（CHANGELOG.md v0.10.0節 286-288行）。仕様書の設定キー `agent.chat_turn_timeout_secs`（既定14400秒、ロード時クランプ 300〜86400）は v0.11.1 でも同じです（`config.md` 2979行・3543行）。設定画面の名称 **Turn Time Limit (seconds)** がこのキーに対応するかは、一次情報に明記がありません（「[未確認事項](#未確認事項)」参照）
-- **セッションごとの上限（feature-map のみ）**: セッション行の ⋯ メニュー（または右クリック）の **Turn time limit** でプリセットを選ぶか **Same as all sessions** に戻します。範囲は全体設定と同じ 300〜86,400 秒で、次のターンから有効です（`feature-map/README.md` 109行。CHANGELOG・Release 本文に説明なし）
+- **ターン時間の上限**: **Settings → Chat → Advanced → Turn Time Limit (seconds)** が、1ターンが走れる最長の時間を決めます。タイムアウトのカードから、1つのセッションだけを別の上限で走らせられます（CHANGELOG.md v0.10.0節 286-288行）。仕様書の設定キー `agent.chat_turn_timeout_secs`（既定14400秒、ロード時クランプ 300〜86400）は v0.11.1 でも同じです（`config.md` 2979行・3543行）。設定画面の名称 **Turn Time Limit (seconds)** とこのキーの対応は、v0.11.1 の一次情報には明記がありませんでした。v0.12.2 時点の公式 `chat/message-controls/` が対応を明記しています（「[v0.12.0 以降の変更](#v0120-以降の変更)」参照）
+- **セッションごとの上限（feature-map のみ。v0.12.2 の選択肢は「[v0.12.0 以降の変更](#v0120-以降の変更)」参照）**: セッション行の ⋯ メニュー（または右クリック）の **Turn time limit** でプリセットを選ぶか **Same as all sessions** に戻します。範囲は全体設定と同じ 300〜86,400 秒で、次のターンから有効です（`feature-map/README.md` 109行。CHANGELOG・Release 本文に説明なし）
 - **ネットワーク断**: モデル提供元への短いネットワーク断は、ターンを失敗させず待ちます（CHANGELOG.md v0.10.0節 289-290行）
 - **満杯の会話**: 続けられないほど満杯の会話は、再試行を繰り返さず、新しいセッションを提案します（同 291-293行）
 
@@ -161,18 +229,18 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - **v0.11.0**: owner gate が、セッションの履歴・knowledge の読み取り・タスクの操作を覆います。各ハーネス自身の権限ファイルは書き込み保護されます（CHANGELOG.md v0.11.0節 222-224行）
 - **v0.11.1**: バックグラウンドのツール承認ごとに個別の id が付き、1つの回答が別の承認を決着させません（CHANGELOG.md v0.11.1節 29-31行）
 
-### 呼称の変更: crewmate から Mate へ
+### 呼称の変更: crewmate から Mate へ（v0.11.0。v0.12.0 で Bot に改称）
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（v0.11.1 時点の記述）
 > - **CHANGELOG v0.11.0**（59行・74-75行）: 「crewmate」は見える場所すべてで「Mate」と表示されます。Mates ページ・roster・ダイアログ・設定の行・チャットのヘッダーが Mate と表示します（`fe6f5be`）
-> - **公式ページ**（Sessions・Agents は Page updated 2026-10-20）: 「Crewmates」のままです。Crew Mode の有効化の手順は **Settings → Developer → Feature Previews → Crewmates**（公式 Sessions ページ）、Agents ページも「Crewmates」と記載しています
+> - **公式ページ**（Sessions・Agents は Page updated 2026-10-20）: 「Crewmates」のままです
 > - **仕様書**（`fe6f5be`）: 読み手に見える箇所は「Mate」「the Mates page」ですが（`session.md` 2518-2519行・`crew-mode.md` 48行）、設定キー `dashboard.crewmate_threads` のように識別子は `crewmate` の綴りのままです（`history.md` 2679行）
 
-本ページは、v0.11.0 以降の UI と CHANGELOG の呼称に合わせて **Mate**（v0.10.0 以前・公式ページでは crewmate）と書き、設定キー・コード識別子・API パスは元の綴りのまま書きます。Settings → Developer → Feature Previews のカード名は、v0.10.0 の CHANGELOG（236行）が「Crewmates」と記載しており、v0.11.0 以降のカード名は一次情報で確認できません。
+v0.12.0 で呼称がさらに変わりました。v0.12.2 の記述は「[v0.12.0 以降の変更](#v0120-以降の変更)」の「呼称: Mate から Bot へ」を参照してください。本節以下の v0.11.1 の節では、当時の呼称に合わせて Mate と書いています。
 
 ### Remote crew sessions（v0.10.0）
 
-- Remote Crew の行と crew のウィンドウのヘッダーは、crew が古いビルドで動いているときにそれを示し、更新を提案します。オーナーは1つのリモート crew を個別に無効にできます（CHANGELOG.md v0.10.0節 346-348行）。Remote crew sessions を Feature Preview として使う点（「[v0.9.0での変更](#v090での変更)」）が v0.11.1 でも同じかどうかは、一次情報で確認できません
+- Remote Crew の行と crew のウィンドウのヘッダーは、crew が古いビルドで動いているときにそれを示し、更新を提案します。オーナーは1つのリモート crew を個別に無効にできます（CHANGELOG.md v0.10.0節 346-348行）。Remote crew sessions を Feature Preview として使う点（「[v0.9.0での変更](#v090での変更)」）が v0.11.1 でも同じかどうかは、v0.11.1 の一次情報では確認できませんでした（v0.12.2 時点のスイッチ名は「[v0.12.0 以降の変更](#v0120-以降の変更)」参照）
 
 ### v0.9.0 の記述が v0.11.1 でも成り立つことの再確認
 
@@ -182,8 +250,8 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - Session Resume の `reset()`・`remove()`・`destroy()`・`destroy_if()` の扱い、`wf-author:`・`wf-pool:`・`side:`・`thread:` がステートレスである点: `session.md` 2498-2521行
 - Crew log が既定で記録される（`KIROCREW_CREW_LOG` 既定 on）: `crew-log-core.md` 179行。`dashboard.folder_sort`（既定 `custom`）: `config.md` 3124行。`dashboard.title_refresh_every_turns`（既定 0）: `learn-cron-dashboard.md` 5033行
 - `dashboard.crewmate_threads`（既定 false、オフのとき `404 slot_not_found`）: `history.md` 2679-2686行
-- セッション起動は低速なホストで90秒待ちます: `acp-client.md` 3154行。Feature Previews は Developer Mode の背後にない: `learn-cron-dashboard.md` 5025行
-- 公式 Sessions ページ（Page updated 2026-10-20）の Crew Mode・Memory modes・Steer／Queue の説明は v0.9.0 時点から変化なし
+- セッション起動は低速なホストで90秒待ちます: `acp-client.md` 3154行。Feature Previews は Developer Mode の背後にない: `learn-cron-dashboard.md` 5025行（v0.12.0 で Developer Mode 自体が廃止されました）
+- 公式 Sessions ページ（v0.11.1 の固定時点では Page updated 2026-10-20）の Crew Mode・Memory modes・Steer／Queue の説明は、v0.9.0 時点から変化なしでした（v0.12.2 時点の同ページは Page updated 2026-11-11 で、現行本文は Memory modes・Typing ahead・Crew Mode の記述と一致しています）
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/history.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-log-core.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
@@ -215,6 +283,8 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 
 ### Remote crew sessions（Preview）
 
+> v0.10.0 以降は **Chat on a crew** の1つのスイッチに統合され、v0.9 の **Remote crew sessions** のスイッチはなくなりました（「[v0.12.0 以降の変更](#v0120-以降の変更)」）。以下は v0.9.0 時点の記述です。
+
 **Preview** です。**Settings → Developer → Feature Previews → Remote crew sessions** を有効にすると、接続した peer crew のセッションが、その crew 自身のトランスクリプト・実行状態・承認への窓として開きます。**New chat on crew** は peer 側にセッションを作り、このマシンには保存されません（公式は、メモリ上のキャッシュ以外はこのマシンに保存されないと記載しています）。
 
 - 前提は、`instances.enabled` を `true` にして Gateway を再起動し、**Settings → Remote Crew** で crew を接続しておくことです（`instances.enabled` は既定オフ）
@@ -227,7 +297,7 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 
 ### `session.idle_exempt_keys` と返信スレッド
 
-- **`session.idle_exempt_keys`**（既定 `[]`）: アイドル時計で失効させないセッションキーの一覧です。最大 10 件（`POOL_SIZE_MAX` と同じ）、各キー 512 文字以下で、超過したキーは切り詰めずに破棄され、1回警告が記録されます。ダッシュボードやcronに結び付いたセッションは、そのタブが閉じたときの回収と RSS リサイクル（有効な場合）の対象のままです（`config.md` 2691行、`99e6253`）
+- **`session.idle_exempt_keys`**（既定 `[]`）: アイドル時計で失効させないセッションキーの一覧です。最大 10 件（`POOL_SIZE_MAX` と同じ）、各キー 512 文字以下で、超過したキーは切り詰めずに破棄され、1回警告が記録されます。ダッシュボードやcronに結び付いたセッションは、そのタブが閉じたときの回収と RSS リサイクル（`session.watchdog_rss_max_mb`。v0.12.2 の既定は 4096 MiB で、`0` で無効。v0.11.1 までの既定は `0`＝無効。「[v0.12.0 以降の変更](#v0120-以降の変更)」参照）の対象のままです（`config.md` 2691行、`99e6253`）
 - **`thread:`（Mate〈v0.10.0 以前・公式ページでは crewmate〉のチャットの返信スレッド）**: `session.md` 2031-2034行が `_STATELESS_PREFIXES` に含まれると記述しています（`side:` と同じ理由として、コールドセッションでは `build_thread_message` が封筒全体を再構築する、と記載されています）。機能は `dashboard.crewmate_threads`（**既定 `false`**）の背後にあり、オフのときは3つのルートが 404 `slot_not_found` を返します（`history.md` 1863-1876行、`99e6253`）
 
 > 本節の2項目は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません。
@@ -309,23 +379,24 @@ v0.8.0 から、チャットごとの redact 済みの記録（Crew log）が**�
 
 ## 未確認事項
 
-- Crew Mode の扱い（下の食い違い。v0.11.1 でも継続）
-- Feature Previews のカード名が **Crew Members** から **Crewmates** に変わった版、および v0.11.0 以降のカード名。v0.8.0 の CHANGELOG 338行（`99e6253`。v0.11.1 のファイルでは 739行）は「Crew Members preview」、v0.10.0 の CHANGELOG 236行（`fe6f5be`）は **Settings → Developer → Feature Previews → Crewmates** と記載しています。v0.11.0 の CHANGELOG はカード名に触れず、呼称だけを Mate に改めています（59行・74-75行）。公式 Sessions ページ・Agents ページ（いずれも Page updated 2026-10-20）は「Crewmates」と記載しています。カード名の変更を告知した CHANGELOG の項目は確認できません
-- Settings の **Turn Time Limit (seconds)** と `agent.chat_turn_timeout_secs` が同じ設定かどうか。範囲（300〜86,400 秒）は一致しますが、キー名の対応はどの一次情報にも明記がありません
-- Remote crew sessions を Feature Preview として使う点（「[v0.9.0での変更](#v090での変更)」）が v0.10.0〜v0.11.1 でも同じかどうか。v0.10.0 の CHANGELOG（343-348行）に追加の記述がありますが、矛盾は見つからず、Feature Preview としての状態の変更も一次情報には書かれていません
+- Crew Mode の扱い（下の食い違い。v0.12.2 でも継続）
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
-> - **公式 Sessions ページ**（Page updated 2026-10-20）: Crew Mode を、1つのチャットで独立した複数の話題をサブセッションで並行して進める機能として説明し、**Settings → Developer → Feature Previews → Crewmates** を有効にして使うと記載しています
-> - **`modules/crew-mode.md`**（v0.7.2・v0.9.0・v0.11.1。v0.11.1 は 5-13行・4477行の「Retired: Crew Mode」、`fe6f5be`。v0.9.0 は 5-13行・1924-1935行、`99e6253`）: Crew Mode（`"crew"` スロットモード）は Crew Members ページに置き換えられて廃止された（retired）と記述しています
+> - **公式 Sessions ページ**（Page updated 2026-11-11）: Crew Mode を、1つのチャットで独立した複数の話題をサブセッションで並行して進める機能として説明し、**Settings → Developer → Feature Previews → Crewmates** を有効にして使うと記載しています（58-62行）
+> - **`modules/crew-mode.md`**（v0.12.2）: 旧 Crew Mode（`"crew"` スロットモード）は Crew Members ページに置き換えられて廃止（retired）されたと記述しています（1-9行・5345行）。同じ名前が別のものを指すようになったとも記述し、**Crew Mode** は、ダッシュボードのチャットを conductor テンプレート（`agent.crew_mode_agent`、既定 `kirocrew-conductor`）で動かすコンポーザのスイッチだとしています（14-19行）。このスイッチは Feature Preview で既定オフ、Settings → Developer → Feature Previews の **Ultra Mode** カードです（5391行）
+> - **CHANGELOG.md v0.12.0節**（314行）: 「Ultra Mode」チップが、新しいチャット（または進行中の通常のチャット）を、各タスクを専用のワーカーチャットへ渡す conductor で動かすと記載しています。公式 Sessions ページの Crew Mode（サブセッションでの並行処理）と、この Ultra Mode が同じ機能かどうかは、一次情報から判断できません
 > - **v0.8.0 の CHANGELOG** 338行（v0.11.1 のファイルでは 739行）は、同じプレビューを「Crew Members preview」と呼んでいます
->
-> 公式 Sessions ページの Crew Mode と、リポジトリで廃止とされる Crew Mode が同じ機能か、Crewmates プレビューの別名かは、一次情報から判断できません。
 
-> **解消済み（Developer Mode の要否）**: 以前は、v0.6.0 の CHANGELOG 784-786行（`c67c506`）が「Developer Mode を有効にしてから Feature Previews」と記載する一方、仕様書は Developer Mode の背後にないと記述していました。v0.9.0 の `learn-cron-dashboard.md` 4265行（`99e6253`。v0.11.1 では 5025行、`fe6f5be`）は Feature Previews の節が「NOT behind Developer Mode」と記述し、v0.9.0 時点の公式 Sessions・Agents・Configuration ページも Developer Mode に触れず Feature Previews の手順だけを記載しています。v0.6.0 の CHANGELOG の文面自体は過去版の記述として残っています。
+> **解消済み（Developer Mode の要否）**: 以前は、v0.6.0 の CHANGELOG 784-786行（`c67c506`）が「Developer Mode を有効にしてから Feature Previews」と記載する一方、仕様書は Developer Mode の背後にないと記述していました。v0.12.0 で Developer Mode 自体が廃止され、Settings → Developer は Feature Previews・Logs・System・Telemetry・Storage・Memory・Config・Debug tools・Archive を常に表示します。Feature Previews のスイッチはゲートウェイに保存され、どのブラウザでもデスクトップアプリでも同じになります（CHANGELOG.md v0.12.0節 232行、`b659923`）。v0.6.0 の CHANGELOG の文面自体は過去版の記述として残っています。
+
+> **解消済み（Feature Previews のカード名・Turn Time Limit の対応・Remote crew sessions のスイッチ名）**: 以前の未確認事項のうち、次の3点は v0.12.2 の一次情報で解消しました。詳細は「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照してください。
+> - Bot（旧 Mate）にはプレビューのスイッチがなくなり、Crew Mode の相当物は **Ultra Mode** カードです（CHANGELOG.md v0.12.0節 198行・314行）
+> - **Turn Time Limit (seconds)** と `agent.chat_turn_timeout_secs` は同じ値です（公式 `chat/message-controls/`）
+> - 公式 `features/multi-instance/` が、**Remote crew sessions** のスイッチは **Chat on a crew** に統合されたと記述しています
 
 > **解消済み**: `session_key` の形式は当初Zenn記事のみを出典としていました（要検証扱い）が、`modules/session.md` で `_STATELESS_PREFIXES` の実装として確認済みです。
 
-> **解消済み**: `session.pool_size` の既定値の食い違い（`overview.md` は0、`config.md` は2）は **v0.6.0 実測で解消**しました（両出典が `0`）。v0.9.0 の `config.md` 2695行・`overview.md` 285行（`99e6253`）でも既定は `0` で、v0.11.1 でも `config.md` 3017行・`overview.md` 285行（`fe6f5be`）で `0` です。上記「Warm Pool」節を参照してください。
+> **解消済み**: `session.pool_size` の既定値の食い違い（`overview.md` は0、`config.md` は2）は **v0.6.0 実測で解消**しました（両出典が `0`）。v0.9.0 の `config.md` 2695行・`overview.md` 285行（`99e6253`）でも既定は `0` で、v0.11.1 でも `config.md` 3017行・`overview.md` 285行（`fe6f5be`）で `0` です。v0.12.2 でも `config.md` 3389行・`overview.md` 285行（`b659923`）で `0` です。上記「Warm Pool」節を参照してください。
 
 ## 関連リンク
 

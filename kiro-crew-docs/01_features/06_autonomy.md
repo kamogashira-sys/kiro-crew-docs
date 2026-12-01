@@ -28,6 +28,11 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.10.0〜v0.11.1での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**: <https://kiro.dev/docs/crew/features/cron/>・<https://kiro.dev/docs/crew/chat/sessions/>・<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
+**出典**（v0.12.0 以降の変更・Cron のタイムゾーンの再確認・Heartbeat の再確認・Task Runner・Mate の Heartbeat の解消判定）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{learn-cron-dashboard,cli,heartbeat,taskrunner,crew-mode,config,subagent,taskq}.md>・<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/resource-protection.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
@@ -56,13 +61,13 @@ README が整理する、Crew がユーザーの入力なしで動く5つの起�
 
 > **Autopilot はこの分類には含まれません**。詳細は [03_chat.md](03_chat.md) を参照してください。
 >
-> - 公式ドキュメント（Sessions ページ Page updated 2026-10-20）は、Autopilot をセキュリティゲートを通過したツール呼び出しを個別の確認なしに進める、セッション単位のトグルと説明しています
+> - 公式ドキュメント（Sessions ページ Page updated 2026-11-11。2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません）は、Autopilot をセキュリティゲートを通過したツール呼び出しを個別の確認なしに進める、セッション単位のトグルと説明しています
 > - v0.7.2 以前のリポジトリ仕様書 `modules/autopilot.md` は、Autopilot を、モデルが段階プランを提示し、承認後に Python 制御のステージループが実行する Chat の per-slot モード（`mode == "orchestrator"`）と記述していました
-> - v0.9.0 のリポジトリにはこのファイルがありません。`modules/taskq.md` 464行と `modules/subagent.md` 3401-3402行は、これを「retired chat Autopilot」と呼んでいます（`99e6253`）。CHANGELOG の v0.8.0・v0.9.0 節にこの件の告知は見つかっていません
+> - v0.9.0 のリポジトリにはこのファイルがありません。`modules/taskq.md` 464行と `modules/subagent.md` 3401-3402行は、これを「retired chat Autopilot」と呼んでいます（`99e6253`。v0.12.2 の `modules/taskq.md` では 539行）。CHANGELOG の v0.8.0・v0.9.0 節にこの件の告知は見つかっていません。v0.12.2 の `docs/system-specs/modules/` にも `autopilot.md` はなく、CHANGELOG v0.12.0〜v0.12.2 にも告知は見つかっていません
 >
 > v0.9.0 のリポジトリで plan／approve／stage loop としての Autopilot がどう扱われるかは確認できていません（[未確認事項](#未確認事項)）。
 >
-> 出典: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-10-20）、`modules/taskq.md`・`modules/subagent.md`（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）。
+> 出典: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）、`modules/taskq.md`・`modules/subagent.md`（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）、`modules/taskq.md` 539行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ## Scheduled: Cron
 
@@ -72,8 +77,8 @@ README が整理する、Crew がユーザーの入力なしで動く5つの起�
 |-----------|------|
 | `--cron "<expr>"` | 標準cron式（`--every`・`--at` と排他） |
 | `--every <secs>` | 秒単位の間隔（`--cron`・`--at` と排他） |
-| `--at "<time>"` | ワンショットの実行時刻（公式 cron ページの例は `"tomorrow 9am"`）。`--cron`・`--every` と排他 |
-| `--timezone "<tz>"` | ジョブ単位のタイムゾーン（IANA名）。`--cron` と `--at` に適用され、`--every` と併用すると拒否される（`modules/cli.md` 226行）。既定の記述は[下記](#タイムゾーンの既定)を参照 |
+| `--at "<time>"` | ワンショットの実行時刻（公式 cron ページの例は `"tomorrow 9am"`）。`--cron`・`--every` と排他。v0.12.0 以降は「in 2 days」「in 1 week」のような日・週の相対表現も受け付けます（CHANGELOG v0.12.0節 287行。[v0.12.0 以降の変更](#v0120-以降の変更cronスケジュールジョブ)） |
+| `--timezone "<tz>"` | ジョブ単位のタイムゾーン（IANA名）。`--cron` と `--at` に適用され、`--every` と併用すると拒否される（`modules/cli.md` 226行。v0.12.2 では 358行）。既定の記述は[下記](#タイムゾーンの既定)を参照 |
 | `--skip-dates "YYYY-MM-DD,..."` | 特定日を除外 |
 | `--timeout-secs <n>`（`--timeout`） | ジョブごとのタイムアウト（既定1800秒、最大24時間）。`modules/cli.md` 226行は `--timeout` と `--timeout-secs` の両方を挙げる |
 | `--agent <name>` | 実行するエージェント |
@@ -87,14 +92,34 @@ README が整理する、Crew がユーザーの入力なしで動く5つの起�
 | `--silent` | ジョブが明示的に通知を送らない限り何も配信しない（公式 cron ページ） |
 | `--strict-schedule` | 実行時刻のジッタを無効にする（公式 cron ページ） |
 | `--managed-by <key>` | ツールがジョブを所有するためのキー（[v0.9.0での変更](#v090での変更cronスケジュールジョブ)） |
+| `--alert-after <N>` | 連続して N 回失敗するまで失敗メッセージを送らない（既定 1。ベルは毎回記録する）。`cron update` にもある（v0.12.0。`modules/cli.md` 358行） |
+| `--project-path <dir>` | ジョブのエージェントセッションを動かすプロジェクトのディレクトリ。`cron update --project-path ''` で解除。`cron list` が表示する（v0.12.0。`modules/cli.md` 358行） |
 
 推論を伴わないCronのScript／Commandは**ACPを経由しません**。
 
-出典: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-10-20）、`modules/cli.md` 226行（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）。
+出典: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-10-20）、`modules/cli.md` 226行（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）、`modules/cli.md` 358行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。226行・343行から移動）。
+
+### v0.12.0 以降の変更（Cron・スケジュールジョブ）
+
+本節は v0.11.2・v0.12.0・v0.12.1・v0.12.2 の変更です。CHANGELOG の日付は v0.12.0=2026-11-05、v0.12.1=2026-11-09、v0.12.2=2026-11-11 です（v0.11.2 に CHANGELOG の版節はありません）。この版の UI・CHANGELOG は、Mate を **Bot** と呼びます（CHANGELOG v0.12.0節 194行）。コード識別子・設定キー・API パスは crewmate のままです。
+
+- **失敗メッセージを控える `--alert-after N`（v0.12.0）**: 連続して N 回失敗するまで失敗メッセージを送りません（既定 1）。それまでの失敗はベルにだけ記録されます。ジョブのダイアログでは「Send the failure message after N failures in a row」で、`cron update` にもあります（`modules/cli.md` 358行、`modules/learn-cron-dashboard.md` 784-806行、CHANGELOG v0.12.0節 286行）。セキュリティゲートが一部を拒否した実行は「Partial」と表示されます（同 286行）
+- **`--project-path <dir>`（v0.12.0）**: ジョブのエージェントセッションをそのディレクトリで動かし、リポジトリのステアリングファイルを読み込みます（CHANGELOG v0.12.0節 287行、`modules/learn-cron-dashboard.md` 1123-1137行）。仕様書（同 1135行）は、MCP の `cron_add`・`cron_update` とダッシュボードの Schedule フォームがこの値をまだ取らないと記述します
+- **`--at` の相対表現（v0.12.0）**: 「in 2 days」「in 1 week」のように日・週を指定できます。日・週は暦日として扱われ、夏時間をまたいでも時刻を保ちます（CHANGELOG v0.12.0節 287行、`modules/learn-cron-dashboard.md` 813行）。`add --every 0` と空の `--cron` は、理由つきで拒否されます（`modules/cli.md` 358行）
+- **ゾーン未設定のジョブ（v0.12.0）**: 既定のタイムゾーン設定に従い、画面では「Local」（コンピュータの現在のゾーン。検出できないときは「Local (zone not detected, runs in UTC)」）と表示されます（CHANGELOG v0.12.0節 287行）。詳細と公式ページとの差は[タイムゾーンの既定](#タイムゾーンの既定)に書いています
+- **資格情報の失敗（v0.12.2）**: 認証の期限切れによる失敗は、失敗として数えられますが自動停止を起こしません。既定の閾値を超えた後は、自動停止しないジョブの失敗バックオフ（5 回目の失敗から 300 秒、倍々、最大 3600 秒。この数値は、自動停止を無効にしたジョブ、または上限を既定より大きくしたジョブについての記述です）が適用されます。失敗メッセージの出し方は `alert_after_failures` だけで決まります（`modules/learn-cron-dashboard.md` 1508行・580行、CHANGELOG v0.12.2節 25行）
+- **ほかの修正（v0.12.1）**: 各ジョブは実行トランスクリプトを新しい 20 件だけ保持します。スケジュール実行のコマンドはエージェントセッションと同じ `PATH` を持ちます。エージェントの名前変更・アンインストールで実行できなくなったジョブは failed と表示されます。夏時間をまたいでも壁時計の時刻を保ち、プレビューは skip date を除きます。スケジュールから実行した `kirocrew snapshot --keep` は古いスナップショットを削除します（CHANGELOG v0.12.1節 102-108行）
+- **ほかの修正（v0.12.2）**: 再起動で中断された実行はそのように報告されます。`crons.json` の深い入れ子の値で全保存が止まらなくなりました。アプリのトークン由来のスケジュールの承認モード `auto` は拒否されます（CHANGELOG v0.12.2節 25行）
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 公式 cron ページ（Page updated 2026-11-11）の「Runs as」は、v0.11.0 から引き続き「Custom agent or a Mate」の呼称です。CHANGELOG v0.12.0節 194行は、全画面で Mates が Bots に改称されたと記述します。公式 cron ページの記述が改称後の画面を指すかどうかは、一次情報に記述がありません。
+
+> 公式 cron ページ（Page updated 2026-11-11）は、HEARTBEAT.md による Heartbeats（60 秒ごと）、Webhooks（**Feature Preview**。Settings → Developer → Feature Previews で有効化し、Settings に Webhooks タブが現れる）、Autonudge の各節を記載しています。Page updated 2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません。Webhooks と Autonudge の詳細は本ページの対象外で、Heartbeat は[下記](#heartbeat分類外実在する第6の仕組み)に書いています。
+
+出典: CHANGELOG.md v0.12.0節 286-287行・194行、v0.12.1節 102-108行、v0.12.2節 25行、`modules/cli.md` 358行、`modules/learn-cron-dashboard.md` 784-806行・813行・1123-1137行・1508行、<https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-11）（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ### v0.11.1での変更（Cron・スケジュールジョブ）
 
-本節は v0.10.0・v0.11.0・v0.11.1 の変更です。CHANGELOG の日付は v0.10.0=2026-10-15、v0.11.0=2026-10-24、v0.11.1=2026-10-31 です。Mate は v0.10.0 以前と公式ページでは crewmate と呼ばれていました（CHANGELOG v0.11.0節 74-75行）。
+本節は v0.10.0・v0.11.0・v0.11.1 の変更です。CHANGELOG の日付は v0.10.0=2026-10-15、v0.11.0=2026-10-24、v0.11.1=2026-10-31 です。Mate は v0.10.0 以前と公式ページでは crewmate と呼ばれていました（CHANGELOG v0.11.0節 74-75行）。v0.12.0 で UI の呼称は Mate から Bot に変わっています。
 
 **`--hide-in-chat` の挙動（v0.9.0 の本文の誤りの訂正）**
 
@@ -120,7 +145,7 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 **ほかの変更（CHANGELOG の記述）**
 
 - **`strict_schedule`（v0.11.0）**: `app.json` の cron は `strict_schedule` を指定して、分の頭に開始できます（CHANGELOG v0.11.0節 128-132行、`learn-cron-dashboard.md` 691行）
-- **Runs as（v0.11.0）**: ジョブフォームの Runs as スイッチで Custom agent か Mate を選べます。Mate のジョブは「Mate」として一覧され、Mate での絞り込みがあります（CHANGELOG v0.11.0節 128-132行）。仕様書に Runs as スイッチと絞り込みの記述は見つかっていません（Mate のスケジュールの `member_id` の記述はあります。`learn-cron-dashboard.md` 353-363行）
+- **Runs as（v0.11.0）**: ジョブフォームの Runs as スイッチで Custom agent か Mate（v0.12.0 で Bot に改称）を選べます。Mate のジョブは「Mate」として一覧され、Mate での絞り込みがあります（CHANGELOG v0.11.0節 128-132行）。仕様書に Runs as スイッチと絞り込みの記述は見つかっていません（Mate のスケジュールの `member_id` の記述はあります。`learn-cron-dashboard.md` 353-363行）
 - **スケジュールの修正（v0.10.0・v0.11.0・v0.11.1）**: 保存に失敗した cron の変更はロールバックされ、期限に達した実行はアラートを上げます（CHANGELOG v0.11.0節 208-210行）。失敗・タイムアウト・キャンセルした one-shot は消えずに保持（park）され、夏時間で飛ぶ時刻の one-shot は1回だけ実行され、各 agent cron の実行は先に Kiro のサインインを確認します（同 v0.10.0節 391-393行）。スケジュールの時刻ラベルは夏時間の切り替えでも壁時計の時を保ちます（同 v0.11.1節 32-34行）
 - **`kirocrew spawn run`（v0.11.0）**: `--model`・`--agent`・`--crew` を取り、タスクに短いラベルを付けられます。agent の作成・更新コマンドも `--model` を取ります（CHANGELOG v0.11.0節 133-137行）。`cli.md` 344行の説明にはこれらがなく、CHANGELOG の記述だけです
 
@@ -163,21 +188,28 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 
 #### タイムゾーンの既定
 
-公式 cron ページ（Page updated 2026-10-20）は `--timezone` の既定を「defaults to global config timezone, then UTC」（グローバル設定のタイムゾーン、未設定ならUTC）と記述し、壁時計の時刻を指定するジョブには常に明示的に `--timezone` を指定するよう案内しています。2026-08-31 更新時点の同ページは「defaults to UTC」と記述していました。
+公式 cron ページ（Page updated 2026-11-11）は `--timezone` の既定を「defaults to global config timezone, then UTC」（グローバル設定のタイムゾーン、未設定ならUTC）と記述し、壁時計の時刻を指定するジョブには常に明示的に `--timezone` を指定するよう案内しています。同ページは「Without one, the cron expression uses the global configuration timezone and falls back to UTC only when no global timezone is configured」とも記述します。2026-08-31 更新時点の同ページは「defaults to UTC」と記述していました。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
 > | 出典 | ジョブ自身のタイムゾーンがない場合 |
 > |---|---|
-> | 公式 cron ページ（Page updated 2026-10-20。v0.7.2 時点の 2026-09-25 から記述に変更なし） | グローバル設定のタイムゾーン、未設定ならUTC |
-> | `learn-cron-dashboard.md` 519行（v0.9.0、`99e6253`。v0.7.2 では 282行） | 「A job without its own timezone retains the published server-timezone fallback」（サーバのタイムゾーンへのフォールバックを維持） |
-> | `learn-cron-dashboard.md` 521行（v0.9.0、`99e6253`） | ワンショットの壁時計（`"9am"`・`"tomorrow 17:30"` など）は、呼び出し側がジョブのタイムゾーンを渡した場合はそのタイムゾーン、渡さない場合は「published config timezone」で解決される。夏時間でスキップされる時刻は移動されずに拒否される |
+> | 公式 cron ページ（Page updated 2026-11-11） | グローバル設定のタイムゾーン、未設定ならUTC |
+> | `learn-cron-dashboard.md` 817行（v0.12.2、`b659923`） | ジョブの `timezone`、次に設定の `timezone`（published config timezone）の順に読み、結果が空または `local` ならホストのゾーン（published host zone）になる。ホストのゾーンが検出できないときは空文字になり、呼び出し側は UTC として読む |
+> | `learn-cron-dashboard.md` 813行（v0.12.2、`b659923`） | ワンショットの壁時計は、呼び出し側がジョブのタイムゾーンを渡した場合はそのタイムゾーン（`local` はホストの現在のゾーン）、渡さない場合は既定のゾーン（`get_local_tz`: 設定のタイムゾーン、なければホストのゾーン）で解決される。夏時間でスキップされる時刻は移動されずに拒否される |
+> | CHANGELOG v0.12.0節 287行 | ゾーン未設定の cron ジョブは既定のタイムゾーン設定に従う。画面では「Local」（コンピュータの現在のゾーン）、検出できないときは「Local (zone not detected, runs in UTC)」 |
 >
-> 「グローバル設定のタイムゾーン」「サーバのタイムゾーン」「published config timezone」が同じものを指すかどうかは確認できていません。
+> 設定のタイムゾーンもないとき、公式ページは UTC、仕様書と CHANGELOG はコンピュータのゾーン（`local`）と記述しています。
+>
+> v0.11.1 以前の `learn-cron-dashboard.md` が使っていた「published server-timezone fallback」の語は、v0.12.2 の記述にはありません。同ファイル 817行は、設定の `timezone`（published config timezone）とホストのゾーン（published host zone）を別項目として定義します。
+
+仕様書（同 823行）は、旧ストアの「ゾーン未設定のジョブ」を、設定のタイムゾーンが未設定または `local` のときだけ UTC として固定する移行（Store version 3、`zone_default_migration`）を記述します。CHANGELOG にこの移行の説明は見つかっていません（仕様書のみ）。
+
+出典: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-11）、`learn-cron-dashboard.md`（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。v0.9.0 の記述（519行・521行）は `99e6253`、v0.7.2 の記述（282行）は `c67c506`。
 
 #### Persistent／Fresh セッションの既定
 
-**出典間の食い違いは v0.9.0 で解消しました。** `kirocrew cron add` が使う `CronService.add_job` の既定は `persistent_session=True` です（`modules/cli.md` 226行、`99e6253`）。公式 cron ページ（Page updated 2026-10-20）も、`--persistent-session` の説明で「persistent is the stored default」、セッションの節で「**Persistent** (default)」と記述しており、リポジトリと公式の現行の記述が一致しています。
+**出典間の食い違いは v0.9.0 で解消しました。** `kirocrew cron add` が使う `CronService.add_job` の既定は `persistent_session=True` です（`modules/cli.md` 226行、`99e6253`）。公式 cron ページ（Page updated 2026-10-20。2026-11-11 でも同じ記述）も、`--persistent-session` の説明で「persistent is the stored default」、セッションの節で「**Persistent** (default)」と記述しており、リポジトリと公式の現行の記述が一致しています。
 
 - Fresh（実行ごとに別のセッション）にするには、ダッシュボードか MCP ツールで `persistent_session: false` を設定するか、CLI で `--no-persistent-session` を指定します
 - 履歴: 2026-08-31 更新時点の公式 cron ページは Fresh を既定と記述していました。v0.7.2 時点のリポジトリ仕様書（`learn-cron-dashboard.md`）には既定の明記が見つかっていませんでした
@@ -194,7 +226,7 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 
 > **Cron自体の最小間隔（v0.3.0で確認、v0.9.0・v0.11.1で再確認）**: `docs/system-specs/modules/learn-cron-dashboard.md` の「## Cron Service (`cron.py`)」節（236行、v0.9.0、`99e6253`）が、3種のスケジュール方式を「`every` (interval, **min 60s**), `at` (one-shot timestamp), `cron` (5-field expression)」と定義しています（379行。v0.7.2 では 173行（`c67c506`）、v0.3.0（`21584ea`）時点では59行）。あわせて、他エージェントからインポートしたスケジュールにも「整数秒かつ60秒以上」の検証ルールがあります（同ファイル1204行。v0.7.2 では 910-911行、`21584ea` 時点では299行）。
 >
-> `kirocrew cron add --every` の下限そのものを明記した記述は、`modules/cli.md` 226行と公式 cron ページ（Page updated 2026-10-20）には見つかっていません。Cron Service の最小60秒は仕様書にあり（v0.11.1 でも 455行・1437行、`fe6f5be`）、`cron add --every` 自体にこの下限が適用されるかは一次情報に記述がありません（未確認）。
+> `kirocrew cron add --every` の下限そのものを明記した記述は、`modules/cli.md` 226行と公式 cron ページ（Page updated 2026-10-20）には見つかっていません。Cron Service の最小60秒は仕様書にあり（v0.11.1 でも 455行・1437行、`fe6f5be`。v0.12.2 では 565行、`b659923`）、`cron add --every` 自体にこの下限が適用されるかは一次情報に記述がありません（未確認）。
 
 ## Heartbeat（分類外・実在する第6の仕組み）
 
@@ -202,11 +234,23 @@ README の起動モード5分類には無いが、`modules/heartbeat.md` に実�
 
 - `kiro_crew/heartbeat.py` が既定60秒間隔で周期的なバックグラウンドタスクを実行
 - `~/.kiro/crew/workspace/HEARTBEAT.md` を読み、空でないタスクをエージェントに送信
-- タスク1行につき1つ（複数行非対応）。`#` で始まる行・空行・HTMLコメントは無視
+- タスク1行につき1つ（複数行非対応）。`#` で始まる行・空行は無視
+- HTML コメント: 閉じたコメント（`-->` または `--!>` で終わる）は中身だけを隠し、複数行にまたがってもよい。同じ行の `<!--` の前や `-->` の後の文字はタスクとして残る。閉じられない `<!--` はその行の残りだけを隠し、行番号つきの警告をログに出す（後続の行は隠さない）（`modules/heartbeat.md` 29-31行、v0.12.2）
+- 行頭のリスト記号（`-`・`*`・`+`・`1.`・`1)`）とチェックボックス（`[ ]`・`[x]`・`[X]`）は、エージェントに渡すタスクの文から取り除かれる（同 32行）
+- 完了したタスクの行だけを書き換え、ほかの行（見出し・コメント・保持するタスク・改行）はバイト単位で保つ（同 33行）
 - エージェントの応答に `HEARTBEAT_KEEP` が含まれていれば未完了として次のtickまで保持、無ければ完了として削除
 - 例外が発生したタスクは自動的に保持（再試行）
 - 15tickごとにFTSインデックスを再構築（既定間隔で約15分ごと）
 - 無人ターンのため、1タスクあたり1800秒（30分）のタイムアウトがCronの `_JOB_TIMEOUT_SECS` と同じ形で適用される
+
+### v0.12.0 以降の変更（Heartbeat）
+
+- **解析規則（v0.12.2 の仕様書）**: 上記の HTML コメント・リスト記号・チェックボックス・書き戻しの規則は `modules/heartbeat.md` 27-34行の記述です。**CHANGELOG に説明が見つかっているのは、BOM つきで保存した `HEARTBEAT.md` も読める点だけです**（CHANGELOG v0.12.2節 25行）
+- **タスク処理の切り離し**: タスク処理は tick から切り離した独立のタスク（`_process_task`）として動き、1パスが `HEARTBEAT_TASK_TIMEOUT_SECS` まで続いても、FTS 再構築・日次の掃除・アイドルの consolidation は tick の周期を保ちます。前のパスが続いている tick はファイルを読まずに飛ばします（`modules/heartbeat.md` 61-62行。仕様書の差分のみ）
+- 既定間隔 60 秒・15 tick の FTS 再構築・`HEARTBEAT_KEEP`・1800 秒のタイムアウトは変わっていません
+- 公式 cron ページ（Page updated 2026-11-11）は、HEARTBEAT.md を 60 秒ごとに読む Heartbeat を「Heartbeats — reactive monitoring」の節で説明します（成功時はタスクを消し、失敗時は書き戻して次の tick で再試行し、配送先は設定済みの面）。本ページの記述と照合して食い違いは見つかっていません
+
+出典: `modules/heartbeat.md` 27-34行・61-64行、CHANGELOG.md v0.12.2節 25行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ### v0.11.1での変更（Heartbeat）
 
@@ -218,7 +262,7 @@ README の起動モード5分類には無いが、`modules/heartbeat.md` に実�
 
 出典: `modules/heartbeat.md`（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）。
 
-> **Mate の Heartbeat check-in（v0.11.0）**: CHANGELOG v0.11.0節 76-77行は、Goals タブの opt-in の Heartbeat check-in が Mate を 30・60・120・240 分ごとに起こすと記述します。`HEARTBEAT.md` を読む本節の Heartbeat と同じ仕組みかどうかは、仕様書（`modules/heartbeat.md` に Mate の記述なし）から判定できていません（未確認）。
+> **Bot（v0.11.0 時点の呼称は Mate）の Heartbeat check-in（v0.11.0）**: CHANGELOG v0.11.0節 76-77行は、Goals タブの opt-in の Heartbeat check-in が Mate を 30・60・120・240 分ごとに起こすと記述します。**本節の `HEARTBEAT.md` の Heartbeat とは別の仕組みとして、仕様書に記述があります。** `modules/crew-mode.md` 3067-3085行（v0.12.2。v0.11.1 では 2578行付近）は、Goals の記録の第4の cadence（`member_goals.CADENCE_HEARTBEAT`、既定オフ）で、間隔は 30・60・120・240 分、スケジュールは `goal-heartbeat:<slug>` のゲートウェイスケジュール（cron 式 `*/30 * * * *`・`0 * * * *`・`0 */2 * * *`・`0 */4 * * *`）、各 wake はその Bot の文脈全体への1回のモデルターンと記述します。同ファイルに `HEARTBEAT.md` を読む記述は見つかっておらず、`modules/heartbeat.md` は Bot（Mate）を記述しません。以前の本文の「判定できていません」は、`crew-mode.md` を調べていなかったことによるものでした。
 
 ### v0.9.0での変更（Heartbeat）
 
@@ -239,6 +283,17 @@ README の起動モード5分類には無いが、`modules/heartbeat.md` に実�
 主な機能: 複数タスクの同時実行・対話的なツール承認・ステップごとのセッション分離（全メモリ注入込み）・git連携のステップコミット／リバート・実差分による独立レビュー・循環検出・再起動をまたぐディスク永続化・活動監視ベースの停滞検出・リソース枯渇を防ぐバッチ並列実行。
 
 内部は `taskrunner.py`（オーケストレータ）＋4つのヘルパーモジュール（`task_models.py`／`task_planner.py`／`task_executor.py`／`task_reporter.py`）に分割されています。
+
+### v0.12.0 以降の変更（Task Runner）
+
+本節の内容は v0.12.2 の仕様書で確認したものです。**CHANGELOG に説明があるのは、再起動をまたぐ再開（v0.12.1節 98行）と、キャンセルされたステップ・Task Runner を無効にしたときの保存済み task plan（v0.12.2節 37行）だけです。** それ以外は仕様書の差分にだけあり、CHANGELOG・Release 本文に説明は見つかっていません。`taskrunner.test_command`・`taskrunner.require_verification`・`taskrunner.max_parallel_steps` の値は変わっていません（`modules/taskrunner.md` 884-895行、`modules/config.md` 3397-3400行。v0.11.1 の節の行番号はこの版でずれています）。
+
+- **run がエージェントを持つ**: `Project.agent` に保存され、`runs.json` に永続化されます。ステップ・レビュー・分解・replan・lesson の各セッションは、その run のエージェントで開きます。`execute_plan` の `agent` は未開始（`planned`）の run にだけ効き、一時停止・キャンセル・失敗した run は元のエージェントで再開します（`modules/taskrunner.md` 453行・635行）
+- **gateway の停止・再起動**: グレースフルな停止・再起動は、クラッシュと同じ扱いで active な run を終わらせます（`_shutdown` が先に `TaskRunner.begin_shutdown()` を呼びます）。gateway の停止で run が打ち切られたとき、run が所有する worktree は再開のために保持されます（同 652行・1011行）。CHANGELOG v0.12.1節 98行は「the task runner keeps an active run resumable across a graceful restart」と記述します
+- **キャンセルされたステップ・無効化（v0.12.2）**: キャンセルされたステップは、ワークフローと Task Runner の並列グループで失敗として扱われます。Task Runner を無効にしている間は、保存済みの task plan 形式のワークフローが拒否されます（CHANGELOG v0.12.2節 37行）。仕様書（同 827-838行）は、`POST /api/workflows/definitions/{ref}/run` が 409 `app_disabled`、`/workflow <name>` が同じ文面で拒否し、`workflow_run` MCP ツールが拒否を中継し、保存済みの Python ワークフローはこのスイッチを読まないと記述します
+- **データホームを分けた構成**: `KIROCREW_HOME` を上書きしたデータホームは、レジストリを `runs-<data_home_id>.json` にします（既定のホームと、既定のワークスペースルートの外の work dir は `runs.json`）。初回起動時に `_adopt_home_rows` が、共有の `runs.json` から自分のホームのセッション履歴に属する行だけをコピーします（`modules/taskrunner.md` 748-777行）。ユーザーへの影響は、データホームを分けた構成に限られます
+
+出典: `modules/taskrunner.md`・`modules/config.md`、CHANGELOG.md v0.12.1節 98行・v0.12.2節 37行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ### v0.11.1での変更（Task Runner のテスト検証）
 
@@ -288,7 +343,7 @@ run の投影は `~/.kiro/crew/tasks/` 配下に、共有のスケジューリ�
 
 ### v0.6.0での変更（無人 auto-run plan の時間上限）
 
-> **v0.9.0 時点の確認状況**: 本節の出典 `modules/autopilot.md` は v0.8.0 のリポジトリには存在しますが、v0.9.0 のリポジトリには存在しません。`orchestrator.max_plan_duration_seconds`・`orchestrator.stage_timeout_seconds` は、v0.9.0 の `modules/config.md` など `docs/system-specs/` の仕様書に記述が見つかっていません。一方、公式 Configuration ページ（Page updated 2026-10-20）は `orchestrator.max_plan_duration_seconds`（`7200`、「Whole-plan limit for unattended auto-run plans; `0` removes it」）を設定表に記載しており、CHANGELOG v0.6.0節 1409-1411行（`99e6253`）は無人の auto-run plan が2時間で停止すると記述しています。**v0.9.0 でこの上限が有効かどうかは確認できていません（未確認）。** 以下の表は v0.6.0・v0.7.2 時点の記述です。`orchestrator.stage_timeout_seconds` を記述する出典は削除された `autopilot.md` のみで、公式 Configuration ページにも記載がなく、v0.9.0 では未確認です。
+> **v0.9.0 時点の確認状況**: 本節の出典 `modules/autopilot.md` は v0.8.0 のリポジトリには存在しますが、v0.9.0 のリポジトリには存在しません。`orchestrator.max_plan_duration_seconds`・`orchestrator.stage_timeout_seconds` は、v0.9.0 の `modules/config.md` など `docs/system-specs/` の仕様書に記述が見つかっていません。一方、公式 Configuration ページ（Page updated 2026-10-20）は `orchestrator.max_plan_duration_seconds`（`7200`、「Whole-plan limit for unattended auto-run plans; `0` removes it」）を設定表に記載しており（Page updated 2026-11-11 の設定表にも同じ記載があります）、CHANGELOG v0.6.0節 1409-1411行（`99e6253`）は無人の auto-run plan が2時間で停止すると記述しています。**v0.9.0 でこの上限が有効かどうかは確認できていません（未確認）。** 以下の表は v0.6.0・v0.7.2 時点の記述です。`orchestrator.stage_timeout_seconds` を記述する出典は削除された `autopilot.md` のみで、公式 Configuration ページにも記載がなく、v0.9.0 では未確認です。
 >
 > 出典: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-10-20）、CHANGELOG.md v0.6.0節 1409-1411行（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）。
 
@@ -335,6 +390,26 @@ run の投影は `~/.kiro/crew/tasks/` 配下に、共有のスケジューリ�
 - 下限3（自動上限の下限、固定上限の下限）。**サブエージェントからさらにサブエージェントを起動できるかは確認できていません**（未確認）。`modules/subagent.md` 126行は `_SYSTEM_PREFIX` を「Injected before task text to prevent spawn recursion」と記述する一方、同 573-581行・2864行と `modules/config.md` 2672行（`agent.child_reserve`）は、ネストした起動（nested task）を前提にした記述を持ちます。両者の関係は精査できていません
 - 空きメモリの admission gate（`agent.spawn_min_memory_gb`）は、Linux では cgroup の余裕量、macOS と Windows ではネイティブのメモリ読み取りを使います。**ホストのメモリも有限の cgroup 上限も読み取れないときに限って fails open**（チェックをスキップして起動を許可）します（`subagent.md` 238-242行、`99e6253`）。**v0.6.0 では `/proc/meminfo` を読むため Linux のみ有効で、非Linuxでは fails open** でした（v0.6.0 `subagent.md` 52-55行、`8575209`）。本内容は v0.7.0 以降のタグの仕様書で確認したもので、CHANGELOG には記載が見つかっていません。**`agent.spawn_min_memory_gb` の既定は `2.0`（GiB）** です（[v0.8.0での変更](#v080での変更subagentメモリ委任)）
 
+### v0.12.2 での再確認（Subagent）
+
+v0.12.2 の仕様書で、本節の値は変わっていないことを確認しました。公式 Subagents ページ（Page updated 2026-09-30）にも変更はありません。仕様書の行番号は v0.12.2 で次のようにずれています。
+
+| 項目 | 値 | v0.12.2 の出典（`b659923`） |
+|---|---|---|
+| `agent.max_subagents`・`agent.subagent_auto_max`・`SUBAGENT_AUTO_MAX_CEILING` | 0（自動）・32・64 | `config.md` 3345-3346行・3942行 |
+| `agent.subagent_max_turns`・`agent.subagent_timeout_secs` | 1000（`[1, 1000]`）・10800（ロード時 60〜86400） | `config.md` 3347-3348行・3943-3944行、`subagent.md` 224行 |
+| `agent.child_reserve` | 1 | `config.md` 3366行 |
+| `agent.spawn_min_memory_gb`（旧既定 4.0 から 2.0） | 2.0 | `config.md` 728行、`subagent.md` 214行 |
+| `agent.subagent_queue_max_wait_secs`・`agent.subagent_spawn_stagger_secs` | 1800・0.25 | `config.md` 3358行・740行 |
+| `_ON_DONE_TIMEOUT`・`INJECTION_TIMEOUT`・`_STALL_IDLE_SECS` | 1200・900・120 | `subagent.md` 221-222行・225行 |
+| `SPAWN_BATCH_MEMBERS_MAX` | 128 | `subagent.md` 3897行・4248行 |
+| `agent.subagent_timeout_secs` がダッシュボードから設定できない点 | 継続 | `resource-protection.md` 637-641行 |
+| 1タスクの委任（`operation="spawn.solo"`） | 許可のみの SEL 記録 | `subagent.md` 3925-3927行 |
+
+CHANGELOG v0.12.1節 95-97行は「Nested sub-agent runs show in the root chat's sub-agents panel and inherit its trust」と記述します。ネストした sub-agent の run の存在を示す記述ですが、`subagent.md` 226行の `_SYSTEM_PREFIX`（「prevent spawn recursion」）との関係の説明は見つかっていません（[未確認事項](#未確認事項)）。
+
+出典: `modules/config.md`・`modules/subagent.md`、`docs/architecture/resource-protection.md`、CHANGELOG.md v0.12.1節 95-97行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
+
 ### v0.11.1での変更（Subagent）
 
 本節は v0.10.0 以降の変更です。**CHANGELOG に説明があるのは、タスクごとのバックエンド指定だけです。それ以外の項目は仕様書の差分にだけあり、CHANGELOG・Release 本文に説明は見つかっていません。** 公式 Subagents ページ（Page updated 2026-09-30）に変更はありません。
@@ -346,7 +421,7 @@ run の投影は `~/.kiro/crew/tasks/` 配下に、共有のスケジューリ�
 - **メモリ保留の待機時計**: 待機は、保留が始まった時刻と、同じレーン（親セッション）が最後に root を起動した時刻の遅いほうから数えます。`agent.subagent_queue_max_wait_secs`（既定 1800 秒）は、同じレーンが進んでいない時間に対する上限として働きます。上限を超えると従来どおり終了します（`modules/subagent.md` 742-769行）
 - **`agent.lane_weights`**: レーンごとの重みの上書きで、キーは root セッションキーまたは `system` です。未記載のレーンの重みは 1、各値は `[1, 64]` にクランプされます。重みは選ばれる割合と、メモリを待つ間の専用 Subagent の実行数の割合を決め、ハードな上限ではありません（`modules/config.md` 2993行）
 - **適応的並行の「制限がかかっている」表示**: 実行上限が起動時の値を下回っている間、チャットのヘッダーに1つのチップが出て、上限とキューの件数を示します。`GET /api/spawn/adaptive` は `throttle` を返します。制限が解除されると、gateway のログに `adaptive concurrency restored: …` が1行出ます。`fixed` モードと適応的並行を無効にした場合は `{"cut": false}` です（`modules/adaptive-concurrency.md` 429行・462-480行）
-- **再確認**: `agent.subagent_timeout_secs` がダッシュボードの config PUT の許可リストにない点（CLI か `config.json` の編集が必要）は、v0.11.1 の `resource-protection.md` 521-526行でも同じです。CHANGELOG v0.9.0節 150-153行が記述する Subagent Settings の移動先 Settings → Agent Harness に、このキーの項目があるかは確認できていません（未確認）
+- **再確認**: `agent.subagent_timeout_secs` がダッシュボードの config PUT の許可リストにない点（CLI か `config.json` の編集が必要）は、v0.11.1 の `resource-protection.md` 521-526行でも、v0.12.2 の同 637-641行でも同じです。CHANGELOG v0.9.0節 150-153行が記述する Subagent Settings の移動先 Settings → Agent Harness に、このキーの項目があるかは確認できていません（未確認）
 
 出典: `modules/subagent.md`・`modules/config.md`・`modules/adaptive-concurrency.md`、`docs/architecture/resource-protection.md`（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）、CHANGELOG.md v0.10.0節 266-267行（`fe6f5be`）。
 
@@ -438,19 +513,20 @@ v0.7.2 の仕様書（`taskq.md` 9-10行・`subagent.md` 308-311行、`c67c506`�
 
 ## 未確認事項
 
-- v0.9.0 のリポジトリで Autopilot（plan／approve／stage loop）がどう扱われるか（v0.9.0 の仕様書は「retired chat Autopilot」と呼ぶだけで、CHANGELOG の v0.8.0・v0.9.0 節に告知が見つかっていない。v0.11.1 の仕様書にも `modules/autopilot.md` はなく、CHANGELOG v0.10.0〜v0.11.1 節にも告知は見つかっていない。公式 docs はセッション単位のツール自動承認トグルとして記述している。[起動モード5分類](#起動モード5分類)の注記を参照）
+- v0.9.0 のリポジトリで Autopilot（plan／approve／stage loop）がどう扱われるか（v0.9.0 の仕様書は「retired chat Autopilot」と呼ぶだけで、CHANGELOG の v0.8.0・v0.9.0 節に告知が見つかっていない。v0.12.2 までの仕様書にも `modules/autopilot.md` はなく、CHANGELOG v0.10.0〜v0.12.2 節にも告知は見つかっていない。公式 docs はセッション単位のツール自動承認トグルとして記述している。[起動モード5分類](#起動モード5分類)の注記を参照）
 - `orchestrator.max_plan_duration_seconds` が v0.9.0 で有効かどうか（公式 Configuration ページ（Page updated 2026-10-20）は設定表に記載しているが、v0.9.0 の仕様書に記述が見つかっていない。[v0.6.0での変更](#v060での変更無人-auto-run-plan-の時間上限)の注記を参照）と、`orchestrator.stage_timeout_seconds`（記述する出典は削除された `autopilot.md` のみ）
-- `spawn_min_memory_gb` の旧既定の食い違い（`modules/config.md` 623行は `4.0`、CHANGELOG v0.8.0節 673-675行は 4.5 GB の空きを要求していたと記述。両ファイルは違いを説明していない。v0.11.1 でも `modules/config.md` 709行が `4.0` から `2.0` への変更を、CHANGELOG v0.8.0節 1075行が 4.5 GB を記述し、違いの説明は見つかっていない）
-- サブエージェントからさらにサブエージェントを起動できるか（上記 [Subagents](#subagents) の「下限3」の項を参照。`modules/subagent.md` の `_SYSTEM_PREFIX` の記述とネストした起動を前提にした記述の関係を精査できていない。v0.11.1 でも 211行の `_SYSTEM_PREFIX` と、3445-3454行・`modules/config.md` 2994行（`agent.child_reserve`）の記述が併存し、関係の説明は見つかっていない）
+- `spawn_min_memory_gb` の旧既定の食い違い（`modules/config.md` 623行は `4.0`、CHANGELOG v0.8.0節 673-675行は 4.5 GB の空きを要求していたと記述。両ファイルは違いを説明していない。v0.12.2 でも `modules/config.md` 728行が `4.0` から `2.0` への変更を、CHANGELOG v0.8.0節 1416行（v0.12.2 のファイルの行番号）が 4.5 GB を記述し、違いの説明は見つかっていない）
+- サブエージェントからさらにサブエージェントを起動できるか（上記 [Subagents](#subagents) の「下限3」の項を参照。`modules/subagent.md` の `_SYSTEM_PREFIX` の記述とネストした起動を前提にした記述の関係を精査できていない。v0.12.2 でも `modules/subagent.md` 226行の `_SYSTEM_PREFIX` と、`modules/config.md` 3366行（`agent.child_reserve`）の記述が併存し、CHANGELOG v0.12.1節 95-97行がネストした sub-agent の run に触れるが、関係の説明は見つかっていない）
 - 公式 Task Runner ページの並列バッチ（`_MAX_PARALLEL_TASKS`）と `taskrunner.max_parallel_steps` の関係、および `_MAX_CONCURRENT_TASKS` と同時実行 run 数の関係（[v0.8.0での変更（並列ステップ数）](#v080での変更並列ステップ数)参照）
-- Cron のタイムゾーン既定（公式 cron ページとリポジトリの `learn-cron-dashboard.md` の食い違いは継続。[タイムゾーンの既定](#タイムゾーンの既定)参照）
+- Cron のタイムゾーン既定（設定のタイムゾーンもないときの公式 cron ページ（UTC）と、リポジトリの `learn-cron-dashboard.md`・CHANGELOG（コンピュータのゾーン）の食い違いは継続。[タイムゾーンの既定](#タイムゾーンの既定)参照）
 - メモリ逼迫時の spawn が拒否か延期か（公式 Subagents ページとリポジトリの仕様書の食い違いは継続。[v0.7.0での変更（Subagent）](#v070での変更subagent永続タスクキュー適応的並行)の表を参照）
 - 1タスクの委任の拒否（Delegation gate）が実行時にあるか（公式 Subagents ページとリポジトリ・CHANGELOG の食い違い。[v0.8.0での変更（Subagent・メモリ・委任）](#v080での変更subagentメモリ委任)の表を参照）
 - 自動サイジングの根拠（公式 Subagents ページは「ホストのメモリと CPU から決める」、`modules/subagent.md` 144-163行は「ホストメモリから算出しない」）
-- `--every` の下限 60 秒が `kirocrew cron add` にも適用されるか（上記「Cron自体の最小間隔」の注記を参照）
+- `--every` の下限 60 秒が `kirocrew cron add` にも適用されるか（上記「Cron自体の最小間隔」の注記を参照。v0.12.2 の `modules/cli.md` 358行は `--every 0` の拒否だけを記述し、`learn-cron-dashboard.md` 565行は Cron Service の `every` を min 60s と記述する）
 
 > **解消済み**:
 >
+> - 「Mate（v0.12.0 以降は Bot）の Heartbeat check-in と `HEARTBEAT.md` の Heartbeat が同じ仕組みか」: `modules/crew-mode.md` 3067-3085行が、Goals の記録の第4の cadence（`goal-heartbeat:<slug>` のゲートウェイスケジュール）として記述しており、`HEARTBEAT.md` を読む記述は見つかっていません。`modules/heartbeat.md` は Bot（Mate）を記述しません（上記「Heartbeat」節の注記参照）
 > - `--hide-in-chat` の挙動: 仕様書 `learn-cron-dashboard.md` 826-828行（`fe6f5be`。v0.9.0 の 635-637行にも同じ節があった）に説明があり、v0.9.0 までの本文の「見つからない」は誤りでした（上記「[v0.11.1での変更（Cron・スケジュールジョブ）](#v0111での変更cronスケジュールジョブ)」参照）
 > - 「Cron自体（`--every`）の最小間隔」: `21584ea`の`learn-cron-dashboard.md` 59行で**60秒**と確認できたため未確認事項から除きました（上記「Scheduled: Cron」節参照）。v0.7.2（`c67c506`）・v0.9.0（`99e6253`、379行）でも同じ記述です
 > - `agent.max_subagents`（`0`）・`agent.subagent_auto_max`（`32`）の既定値の食い違い（S15）: v0.9.0 の `modules/config.md` と `modules/subagent.md` が一致しました（v0.8.0 タグで既に一致）

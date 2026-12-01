@@ -5,6 +5,8 @@
 - **出典**: `src/kiro_crew/apps/builtins/*/app.json`（v0.11.1 タグの `src/` を依頼者の承認（`SRC_ANALYSIS: APPROVED`）のうえで別に clone し、全件を機械抽出）
 - **検証コマンド**: `python3` で `json.load` し `displayName` / `defaultEnabled` を抽出（本ファイル下部に再現コマンドを記載）
 
+> **v0.12.2 時点は未実測（2026-11-17）**: v0.12.2 対応では `src/` を解析していません（依頼者は `SRC_ANALYSIS:` の行を返しておらず、承認として扱っていません）。このため、v0.12.2 の builtin App 数と `defaultEnabled` は確認できていません。下の24件の一覧と数値は v0.11.1（`fe6f5be`）の実測値のままです。v0.12.2 の件数として引用しないでください（`ssot-status.md` の S12 は `[要検証]`）。
+>
 > **v0.11.1での再測定（2026-11-01・`fe6f5be`）**: v0.3.0 以後で初めて `src/` を再測定しました。`ls -d src/kiro_crew/apps/builtins/*/` の実測は**24件**で、台帳記録24行と一致します（S12）。v0.3.0 時点の20件に対し、**追加4件・消滅0件・改名0件**です。追加は `aws_control`（AWS Control）・`command_bar`（Command Bar）・`design_tweak`（Design Tweak）・`project_scaffolder`（Create Folders From Project）です。旧20件の `displayName` と `description` 先頭50文字は、台帳の旧記録と全件一致しました。**`defaultEnabled` は24件すべての `app.json` にキーがあり**、`true` は **`command_bar` と `projects` の2件**、`false` は22件です（仕様書 `app-kit-platform.md` 1762-1765行とも一致）。
 >
 > **導入版は判定していません**: 追加4件がどの版で builtin になったかは、v0.9.0・v0.10.0・v0.11.0 の `src/` を取得していない（clone は履歴1件の shallow）ため確認できません。CHANGELOG の言及（Design Tweak=v0.4.0節、AWS Control=v0.5.0節・v0.6.0節、Create Folders From Project=v0.6.0節、Command Bar=v0.7.0節）は機能への言及であり、builtin 化の時期の根拠にしません。v0.9.0・v0.10.0・v0.11.0 時点の個別の件数は未実測です。`app.json` の `version`（参考）は `aws_control` 0.1.0・`command_bar` 0.1.0・`design_tweak` 0.10.0・`project_scaffolder` 0.1.0 です。

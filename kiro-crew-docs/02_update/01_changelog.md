@@ -3,14 +3,18 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**: <https://github.com/kirodotdev/KiroCrew/releases>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
 ---
 
 ## 📑 このページの内容
 
+- [v0.12.2](#v0122)
+- [v0.12.1](#v0121)
+- [v0.12.0](#v0120)
+- [v0.11.2](#v0112)
 - [v0.11.1](#v0111)
 - [v0.11.0](#v0110)
 - [v0.10.0](#v0100)
@@ -32,7 +36,181 @@
 
 ---
 
-> このページは **v0.1.2〜v0.11.1** をCHANGELOG.mdに版節があるものから要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+> このページは **v0.1.2〜v0.12.2** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+
+### v0.12.2
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-11 |
+| GitHub Release 公開日 | 2026-11-12 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.12.2>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0122---2026-11-11>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+v0.12.2 は v0.12.0 への2回目のホットパッチです（CHANGELOG.md v0.12.2節 5-7行）。節は「Updates」と「Notable fixes」で、「**Before you upgrade**」節はありません。2系統の日付は1日ずれています。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **更新の入れ方**: 実行中の Gateway を更新のために再起動しなくなりました。新しい版はバックグラウンドで取得され、Update のクリックは次回起動への印付けだけを行い、デスクトップアプリは終了時にインストールします。中断されたインストールは次のアプリ起動時、Gateway の起動前に完了します。エージェントは更新を有効にする記録を書けません（CHANGELOG.md 9-11行）
+  → 詳細は [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更restartstopservice-install更新) / [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0122での変更)
+- **チャットとセッション**: 古い承認の回答が後のツールを承認しなくなりました。停止に失敗しても承認カードは回答できます。送信が遅れて失敗してもストリーミング中のターンは続きます。再投入されたメッセージは重複せず自分の行で実行され、compaction の前にストリームされた返信は保持されます（CHANGELOG.md 15行）
+  → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0120-以降の変更) / [01_features/02_sessions.md](../01_features/02_sessions.md#v0120-以降の変更)
+- **KAS エンジンと他のハーネス**: kiro-cli のエージェント spec の `allowedCommands` パターンと読み取りの `allowedPaths` が Crew のゲートで尊重されます。`mcp.json` の `tools` allowlist と `useLegacyMcpJson` を読みます。Claude・Codex などのハーネスの起動失敗・サインイン失敗の報告も改善しました（CHANGELOG.md 17-19行）
+  → 詳細は [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0120-以降の変更) / [01_features/09_security.md](../01_features/09_security.md#v0122での変更)
+- **MCP サーバー**: コロンを含む名前の MCP サーバーが既定のエージェント spec に残ります。KAS の MCP サインインは KAS のチャットが読む場所に保存されます。リモートサーバーのサインイン設定は常にエンジンに届きます（CHANGELOG.md 21行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0122での変更) / [04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md#v0122でのmcp関連の変更)
+- **Bot とスケジュール**: Bot のエディタ・エージェントピッカー・名簿の4件の修正、`.kirobot` ファイルの BOM 付きインポート、資格情報の失敗がジョブの自動停止にカウントされない変更、承認モード auto のスケジュールをアプリトークン由来のときに拒否する変更など（CHANGELOG.md 23-25行）
+  → 詳細は [01_features/06_autonomy.md](../01_features/06_autonomy.md) / [01_features/02_sessions.md](../01_features/02_sessions.md#v0120-以降の変更)
+- **セキュリティ**: Windows とダッシュボードのファイル・リンク・権限の検査を厳しくしました（junction・途中のリンクフォルダ・ファイル検索の範囲など）。データホームが設定されていても `localhost` の 3000 番ポートを信頼しなくなり、`boot.allow_terminal` がダッシュボードのターミナルを拒否します。長い capability メッセージの資格情報はマスクされます（CHANGELOG.md 27行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0122での変更) / [03_deployment/04_security-hardening.md](../03_deployment/04_security-hardening.md#v0122での変更)
+- **チャネル**: Slack・Teams・Telegram・Discord が各ターンの返信を正しい位置に保ちます。Slack は投稿・承認が失敗したレビュー下書きを保持します（CHANGELOG.md 29行）
+  → 詳細は [01_features/11_interfaces.md](../01_features/11_interfaces.md#v0120-以降の変更)
+- **クラウド・Pod・リモート crew**: ホストポリシーの無いアカウントへのクラウド起動を拒否し、拒否時に操作と IAM ポリシーを示します。リモート crew はすべての pane ポートを転送します（CHANGELOG.md 31行）
+  → 詳細は [01_features/16_aws-control.md](../01_features/16_aws-control.md#v0122での確認) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更restartstopservice-install更新)
+- **メモリ・Knowledge・スキル**: Knowledge フォルダが、スキャンで見えなかったファイルを保持します。Bedrock Knowledge Base は ID を1回だけ上限に数えます（CHANGELOG.md 35行）
+  → 詳細は [01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md#v0120v0122での変更) / [01_features/04_memory-and-learning.md](../01_features/04_memory-and-learning.md#v0120v0122での変更)
+- **監視とワークフロー**: 100 件を超える成功チェックのある GitHub PR を review ready と数えます。キャンセルされたステップはワークフローと Task Runner の並列グループで失敗扱いになります。Task Runner が無効のとき、保存済みタスク計画は拒否されます（CHANGELOG.md 37行）
+  → 詳細は [01_features/17_workflows.md](../01_features/17_workflows.md#pr-watchv0121v0122)
+- **Decisions のモデルカード**: SageMaker endpoint の選択肢（endpoint 名とリージョン）が加わりました（CHANGELOG.md 41行）。この項目だけを扱う専用の解説ページは本サイトにありません
+- **ダッシュボード・キーボード・言語、Gateway・更新確認・デスクトップアプリ**: CHANGELOG.md 33行・39行の修正群（フォーカス保持、更新確認の取消処理、デスクトップアプリの起動ログの上限など）です。個別の項目は転記しません
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG.md に開発者向け変更として区分された節はありません: 0件
+
+### v0.12.1
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-09 |
+| GitHub Release 公開日 | 2026-11-10 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.12.1>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0121---2026-11-09>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+v0.12.1 は v0.12.0 へのホットパッチです（CHANGELOG.md v0.12.1節 43-49行）。節は「Notable fixes」だけで、「**Before you upgrade**」節はありません。2系統の日付は1日ずれています。経由版 v0.12.1 のタグは commit `8591f3d` です。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **チャットとセッション**: 計画された再起動で切れたチャットが再開します。カードのエディタを開いている間、キューのメッセージは待ち、実行の直前に再確認されます。バックエンドがモデル容量で拒否したターンは Resume を出さず通知で終わります。分割ビューや Bot チャットの未送信テキストは再読込後も残ります（CHANGELOG.md 53-61行）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0120-以降の変更) / [01_features/03_chat.md](../01_features/03_chat.md#v0120-以降の変更)
+- **KAS エンジンと Claude ハーネス**: KAS が kiro-cli のエージェント spec（ツールの別名・`allowedTools` の glob・許可するシェルコマンドとパス）、spec の hooks、kiro-cli の `mcp.json` を kiro-cli に近い形で扱います。Claude バックエンドはワークスペースの steering と `AGENTS.md` を読み込み、compaction 後にも戻します。`/context`・`/knowledge`・`/code`・`/hooks` に KAS が答えます（CHANGELOG.md 63-81行）
+  → 詳細は [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0120-以降の変更) / [01_features/07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md#v0120v0122での変更)
+- **MCP サーバーと Connections**: 拒否されたサインインを10分後ではなくすぐ報告します。Connections のバッジが KAS が保持するサインインを認識します。読み取れないグローバル `mcp.json` は「壊れている」ではなく「読めない」と報告されます（CHANGELOG.md 83-91行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0122での変更)
+- **Bot とサブエージェント**: Bot のワーカーセッションの実行中は Bot が作業中と表示されます。会議役（conductor）を閉じると管理するワーカーも閉じます。ネストしたサブエージェントの実行はルートチャットのサブエージェントパネルに表示され、そのトラストを引き継ぎます（CHANGELOG.md 92-101行）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0120-以降の変更) / [01_features/06_autonomy.md](../01_features/06_autonomy.md)
+- **スケジュール**: スケジュール実行のタブがエージェントのワークスペースで開きます。各ジョブは新しい20件の実行トランスクリプトだけを保持します。スケジュールからの `kirocrew snapshot --keep` が古いスナップショットを削除します（CHANGELOG.md 102-109行）
+  → 詳細は [01_features/06_autonomy.md](../01_features/06_autonomy.md) / [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0122での変更)
+- **セキュリティ**: 端末から起動されないゲートウェイ（サービスマネージャ経由など）はダッシュボードのサインインリンクをログに書きません（`kirocrew token` で取得）。デスクトップアプリのライブログはダッシュボードのトークンを記録しません。KAS は PowerShell のプロセス制御を自動承認から外します。読み取れないサインアウト・トークン更新の記録は上書きされず、安全側に失敗します（CHANGELOG.md 110-121行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0122での変更) / [03_deployment/04_security-hardening.md](../03_deployment/04_security-hardening.md#v0122での変更)
+- **承認とサンドボックス**: 各承認モードが、確認なしで実行するものを説明します。`max_memory_mb` が Node・GraalVM のツールの起動を止めなくなり、新しい opt-in の `max_address_space_mb` がその上限を設定します（CHANGELOG.md 122-129行）
+  → 詳細は [03_deployment/04_security-hardening.md](../03_deployment/04_security-hardening.md#max_memory_mb-と-max_address_space_mbv0121) / [01_features/09_security.md](../01_features/09_security.md#v0122での変更)
+- **Gateway・インストール・doctor**: `kirocrew restart` は停止中のインストール済みサービスに対して実行を拒否します。使用中のポートの保持者が示されます。`kirocrew doctor` は選択中のバックエンドに kiro-cli または Claude のコンポーネントが無いと失敗し、任意の音声エクストラや ffmpeg が無くても失敗しなくなりました（CHANGELOG.md 130-142行）
+  → 詳細は [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0122での変更) / [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0122での変更)
+- **メモリ・Knowledge・artifact**: lessons ファイルの1行が読めなくても全 lesson が壊れません。メモリエントリの削除前に確認を求めます。SVG artifact は自分のスタイルを保ち、ダッシュボードを装飾し直しません（CHANGELOG.md 143-151行）
+  → 詳細は [01_features/04_memory-and-learning.md](../01_features/04_memory-and-learning.md#v0120v0122での変更) / [01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md#v0120v0122での変更) / [01_features/12_artifacts.md](../01_features/12_artifacts.md#v0122での変更)
+- **チャネル**: Slack が1つの回答行を保ち、Teams が承認カードの下に回答を投稿します。Telegram が送信者ごとのメッセージを自分のターンに保ちます。WhatsApp が音声メモ・ステッカー・ビデオノートへの引用を数えます（CHANGELOG.md 152-161行）
+  → 詳細は [01_features/11_interfaces.md](../01_features/11_interfaces.md#v0120-以降の変更)
+- **リモート crew・Pod・Windows・デスクトップ・組み込み App**: リモート crew が全 pane ポートを転送する ssh 1行を示し、切れたトンネルを最長1時間再試行します。Windows で Gateway と spec の hooks がコンソールウィンドウなしで起動します。App ページはダッシュボード経由で読み込まれ、App の更新があなたの編集を保ちます（CHANGELOG.md 162-175行・186-190行）
+  → 詳細は [03_deployment/02_windows.md](../03_deployment/02_windows.md#v0122での変更) / [01_features/10_apps.md](../01_features/10_apps.md#v0122での変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更restartstopservice-install更新)
+- **ダッシュボード・キーボード・言語**: ボタンのキーボードフォーカス保持、スクリーンリーダー向けの状態表明、翻訳の拡充など（CHANGELOG.md 176-185行）。個別の項目は転記しません
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG.md に開発者向け変更として区分された節はありません: 0件
+
+### v0.12.0
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-05 |
+| GitHub Release 公開日 | 2026-11-05 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.12.0>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0120---2026-11-05>
+（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+
+v0.12.0 は機能追加を含む版です（CHANGELOG.md v0.12.0節 192-194行）。CHANGELOG.md の節には「**Before you upgrade**」節がありません。2系統の日付は一致しています。経由版 v0.12.0 のタグは commit `f315771` です。節の見出しに **Preview** と付く項目（Ultra Mode・Explore・Agent harness per Bot・Session Environments・Shared Crew・Remote dispatch）は、Settings > Developer > Feature Previews で有効にするプレビューです（CHANGELOG.md 312-322行）。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **Mates が Bots に改称（Preview スイッチなし）**: すべての画面・プロンプト・言語で Mate が Bot という名前になり、Bots の行・`/members` ページ・コマンドバーの Bot の行が常に表示されます。Bot は専用のサイドバーフォルダとリポジトリごとの git worktree を持ちます。Bot のプロフィールカードの「Export as file」が `.kirobot` ファイルを書き出し、Bots > Import from file で読み込みます（従来の `.crewjam`・`.crewmate` も読み込めます）。Bot の作業台帳・承認の集約・復帰時のカッチアップカードも加わりました（CHANGELOG.md 194-206行）。識別子・設定キー・パスは mate／crewmate のままです
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#呼称-mate-から-bot-へv0120) / [01_features/09_security.md](../01_features/09_security.md#v0122での変更)
+- **ブラウザのライブ操作**: エージェントがブラウザを使うと、チャットにライブ表示され、いつでも引き継げます。サインインシートは秘密情報をエージェントに見せずに入力します。Settings > Browser が使うブラウザ・ライブ表示・録画を制御し、従来のブラウザツールは廃止されました（CHANGELOG.md 208-212行）
+  → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0120-以降の変更)
+- **ハーネスの追加**: Settings > Agent Harness に Strands と GitHub Copilot CLI が加わりました。KAS はあなたの Kiro Crew のサインインを使い、kiro-cli が無いときは Crew 組み込みのエンジンで動きます（CHANGELOG.md 214-218行）
+  → 詳細は [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0120-以降の変更)
+- **Connections とサインイン**: Connections ページに Gmail・Google Drive・Calendar・Sheets・Docs・Slides の項目が加わります（自分の Google OAuth アプリを使います）。KAS では、Atlassian・Notion・Figma などのリモート MCP サインインがセッションをまたいで保持されます（`agent.kas_persist_mcp_sign_in` で無効化）。Add Skill・Add Server のダイアログは Popular リストから開きます（CHANGELOG.md 220-224行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#google-workspace-の接続v0120) / [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md#v0122での変更)
+- **Bedrock Knowledge Base**: Capabilities > Knowledge > Sources の「Add Knowledge Base」で既存の Amazon Bedrock Knowledge Base を登録し、ライブで検索して Knowledge 検索に統合します（検索ごとに AWS が課金。ゲートウェイの所有者だけが追加でき、任意の `bedrock` エクストラが必要）（CHANGELOG.md 226-228行）
+  → 詳細は [01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md#bedrock-knowledge-base-ソースv0120)
+- **Developer Mode の廃止と設定**: Developer Mode がなくなり、Settings > Developer は常に Feature Previews・Logs・System・Telemetry・Storage・Memory・Config・Debug tools・Archive を表示します。Feature Previews のスイッチは Gateway に保存されます。テーマ（Color-blind safe・Amethyst OLED）と Auto-compact threshold の Custom（5〜90%）も加わりました（CHANGELOG.md 230-234行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#developer-mode-の廃止と-mcp-management-の場所v0120) / [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120)
+- **チャット・サイドバー・ファイル・通知**: 送信済みの steer の取り消し、コードブロックの Wrap lines・Copy quote、HEIC 写真の添付、`/workflow ` メニュー、Cmd+O によるポップアウト、セッションメッセージのカード表示、サイドバーの Group by kind・Pin folder・interrupted sessions の一括 Resume、Files パネルへのアップロード、閉じているときのプッシュ通知、カスタムサウンドなど（CHANGELOG.md 236-270行）
+  → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0120-以降の変更) / [01_features/02_sessions.md](../01_features/02_sessions.md#サイドバーセッションメニューv0120) / [01_features/02_sessions.md](../01_features/02_sessions.md#通知v0120)
+- **Slack ほかのチャネル**: `slack.code_channels`（**既定オフ**。Slack のコードチャネル機能・更新したアプリマニフェスト・再インストールが必要）、Feishu の `/stop`（別名 `/cancel`）・`/help`、Discord の長い選択肢の全文回答（CHANGELOG.md 272-276行）
+  → 詳細は [01_features/11_interfaces.md](../01_features/11_interfaces.md#v0120-以降の変更)
+- **Hooks とエージェントの権限**: Kiro の hooks フォルダのファイルが KAS のターンで動き、終了コード 2 の pre-tool hook がツールをブロックします。除去された資格情報を所有者が Show・Copy・Hide でき、すべての表示が監査されます。`hooks.batch_write_guard`（**既定オフ**）が、同じ並列バッチ内の読み取りと組になった書き込みを拒否します（CHANGELOG.md 278-282行）
+  → 詳細は [01_features/07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md#hooksv0120) / [01_features/09_security.md](../01_features/09_security.md#除去された認証情報の表示v0120)
+- **スケジュールと App**: 「N 回連続の失敗後に失敗メッセージを送る」（`kirocrew cron add --alert-after N`）、`--at` の「in 2 days」形式、`--project-path <dir>`、タイムゾーンの指定がないジョブが既定のタイムゾーン設定に従う変更、App を別ウィンドウで開く操作、チャットに手を伸ばす App（`+` メニュー・メッセージ操作・選択テキスト）（CHANGELOG.md 284-294行）
+  → 詳細は [01_features/06_autonomy.md](../01_features/06_autonomy.md) / [01_features/10_apps.md](../01_features/10_apps.md#v0122での変更)
+- **デスクトップと CLI**: デスクトップアプリの「閉じた後もバックグラウンドで実行」を切れます。`kirocrew://chat?sid=<key>` と `kirocrew open` がセッションをデスクトップアプリで開きます。`kirocrew app update <name> --source <dir>`、`kirocrew knowledge stats`・`dedup` などの終了コード、ダッシュボードのビルドが失敗したときに再起動前に止まる更新が加わりました（CHANGELOG.md 296-306行）
+  → 詳細は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0122での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0122での変更)
+- **プレビュー（Settings > Developer > Feature Previews。Preview）**: Ultra Mode（会議役が各タスクを専用のワーカーチャットに渡す）、Explore、Bot ごとのエージェントハーネス、Session Environments（`KIROCREW_DEV_MODE` も必要）、Shared Crew（所有者のみ。Gateway の再起動後に適用）、Remote dispatch（CHANGELOG.md 312-322行）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120) / [01_features/17_workflows.md](../01_features/17_workflows.md#v0120-以降の変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更通知shared-crew)
+- **性能**: ダッシュボードが多数のセッションのストリーム中も応答し、最初のメッセージの開始が早まりました。エンティティグラフと上限付きのトランスクリプトキャッシュでメモリ使用が減りました（CHANGELOG.md 308-310行）
+
+#### 既定値が変わったもの
+
+`docs/system-specs/modules/config.md` の「Auto-adoption, and the line it does not cross」節の表（古い既定値を持つキーの一覧。`adopts` は保存済みの旧既定値を一度だけ書き換える行、`reports` は報告だけの行）で確認できた変更です。CHANGELOG.md の v0.12.0節の説明があるのは `agent.kas_persist_mcp_sign_in` だけで、他の2件は CHANGELOG.md と Release 本文に説明がありません。
+
+- **`session.watchdog_rss_max_mb`**: 既定が 0（無効）から 4096 になりました（v0.11.1 までは 0。v0.11.2 タグの `config.md` 3023行は 0、v0.12.0 タグの `config.md` 3345行は 4096）。**CHANGELOG.md と Release 本文に説明はありません**（`config.md` 741行・3391行。v0.12.2）。同表の行は「1536 -> 4096」で、`reports`（報告だけで、保存済みの値は自動では書き換えない）の扱いです
+- **`agent.kas_persist_mcp_sign_in`**: 既定が false から true になりました。変更はリモート MCP のサインイン保持で、CHANGELOG.md v0.12.0節 223行と v0.11.2 の Release 本文に説明があります（`config.md` 729行。同表で `adopts` の行です。一度限りの採用の後に `false` へ戻した値は無効化として保たれると、同行に書かれています）
+- **Windows の `agent.sandbox_allow_unsandboxed_exec`**: Windows（Pod の外）で保存済みの `false` が一度だけ `true` に採用されます（`config.md` 730行の `adopts` の行。v0.12.0 タグの `config.md` 728行に記載。v0.11.2 タグの表には無い）。**CHANGELOG.md と Release 本文に説明はありません**
+
+詳細は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md#v0122での変更) / [04_reference/05_limits.md](../04_reference/05_limits.md) / [03_deployment/02_windows.md](../03_deployment/02_windows.md#v0122での変更) を参照してください。
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG.md に開発者向け変更として区分された節はありません: 0件
+
+### v0.11.2
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-03 |
+| GitHub Release 公開日 | 2026-11-04 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.11.2>
+（参照: 2026-11-17 / commit `31ee6e4` / 版 v0.11.2）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/v0.11.2/CHANGELOG.md>（v0.11.2 タグ 5行 `## [0.11.2] - 2026-11-03`）
+（参照: 2026-11-17 / commit `31ee6e4` / 版 v0.11.2）
+
+v0.11.2 は v0.11.1 へのホットパッチです。**v0.12.0・v0.12.1・v0.12.2 の各タグの CHANGELOG.md に v0.11.2 の版節はありません**（版節があるのは v0.11.2 タグ自身の CHANGELOG.md だけです。本サイトが CHANGELOG の版節数として数える 19 版には含めません）。Release 本文と v0.11.2 タグの CHANGELOG.md の記述は「Notable fixes」だけで、「**Before you upgrade**」節はありません。2系統の日付は1日ずれています。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **KAS と MCP サーバー**: 環境値やリモートヘッダを必要とする MCP サーバーが KAS で起動・接続します。Crew 自身のサーバーが先に起動するため、遅いサーバーの後ろでセッションが待たなくなりました。リモート MCP のサインインは既定でセッションをまたいで保持され、サーバー名を指定したときだけ提示されます（`agent.kas_persist_mcp_sign_in` の既定が false から true に変わったもの。下の「既定値が変わったもの」参照）。閉じたセッションの起動ファイルはシャットダウン時に削除されます
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0122での変更) / [04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md#v0122でのmcp関連の変更)
+- **KAS のエージェント spec**: 文字クラス・グループ・引用符付きの括弧で書かれた許可シェルコマンドが kiro-cli と同じように照合されます。長いルールは拒否されず分割されます。`use_subagent` がエンジンのサブエージェントツールをマウントします。spec の hooks が `KIRO_SESSION_ID` を受け取ります
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0122での変更) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0120-以降の変更)
+- **MCP 設定と起動**: 解析できないグローバル `mcp.json` は置き換えられず拒否されます。UTF-8 でないものは、他のサーバーを隠さずにスキップされます。`.EXE` で終わる Windows の絶対パスのコマンドが再び起動します。空の版を指定した `kirocrew kas remove` は全エンジンを削除せず拒否します
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0122での変更) / [03_deployment/02_windows.md](../03_deployment/02_windows.md#v0122での変更)
+
+#### 既定値が変わったもの
+
+- **`agent.kas_persist_mcp_sign_in`**: 既定が false から true になりました。v0.11.2 の Release 本文は「リモート MCP のサインインは既定で保持される」と書いています。Release 本文にキー名の記載はなく、既定値の変更は `config.md` の同表（v0.11.2 タグの 710行）に載っています
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG.md の版節としては区分がありません: 0件。Release 本文の「What's Changed」には PR が7件列挙されています（`chore(release)` 3件・`ci` 1件・`build(docker)` 1件・`fix(security)` 1件・`fix(mcp-gateway)` 1件）。`fix(security)` と `fix(mcp-gateway)` の2件は PR タイトルだけを確認しており、PR の内容は未確認です
 
 ### v0.11.1
 
@@ -193,7 +371,7 @@ v0.11.1 は v0.11.0 へのホットパッチです（CHANGELOG.md v0.11.1節 5-9
   → 詳細は [01_features/03_chat.md](../01_features/03_chat.md)
 - **Agent Capabilities が Customize に改称**（CHANGELOG.md v0.9.0節 150-152行）。公式の一部ページは「Agent Capabilities」のままで、出典間で表記が異なります
   → 詳細は [01_features/07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md)
-- **`session.watchdog_rss_max_mb` の既定が 0（無効）に戻りました**（v0.7.0〜v0.8.0 は 1536）。CHANGELOG.md と Release 本文に説明はありません（`config.md` 634行・仕様書で確認）
+- **`session.watchdog_rss_max_mb` の既定が 0（無効）に戻りました**（v0.7.0〜v0.8.0 は 1536）。CHANGELOG.md と Release 本文に説明はありません（`config.md` 634行・仕様書で確認）。**v0.12.0 以降の既定は 4096 です**（[v0.12.0 の「既定値が変わったもの」](#v0120)参照）
   → 詳細は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md)
 
 #### 新機能・変更（利用者に影響するもの・抜粋）
@@ -635,8 +813,11 @@ CHANGELOG.mdに版節が存在しません（**最古の節はv0.1.2**）。Rele
 ## 未確認事項
 
 - v0.1.0・v0.1.1のRelease本文の詳細な要約（本ページでは版とリンクのみを記載）
-- v0.10.0 の CHANGELOG.md の日付（2026-10-15）と GitHub Release 公開日（2026-10-25）、v0.11.0 の CHANGELOG.md の日付（2026-10-24）と Release 公開日（2026-10-30）が異なる理由（一次情報に記述なし。v0.11.1 は2系統とも 2026-10-31 で一致）
+- v0.10.0 の CHANGELOG.md の日付（2026-10-15）と GitHub Release 公開日（2026-10-25）、v0.11.0 の CHANGELOG.md の日付（2026-10-24）と Release 公開日（2026-10-30）が異なる理由（一次情報に記述なし。v0.11.1 は2系統とも 2026-10-31、v0.12.0 は2系統とも 2026-11-05 で一致。v0.11.2・v0.12.1・v0.12.2 は1日ずれ）
+- CHANGELOG.md に版節を持つ19版のうち、2系統の日付が一致するのは v0.12.0 と v0.11.1 の2版で、17版は一致しません（[02_release-policy.md](02_release-policy.md)の表と同じ）。v0.1.0・v0.1.1 は版節がなく、v0.11.2 は v0.12.x タグの CHANGELOG.md に版節がありません
 - v0.10.0 の Release 一覧には `-insider.1` の Release が存在しない（`-insider.2`〜`-insider.5` と `-rc.1` が存在）。欠番の理由は一次情報に記述なし。プレリリースの扱いは [02_release-policy.md](02_release-policy.md) を参照
+- v0.11.2 の変更点は、v0.11.2 タグの CHANGELOG.md と Release 本文を一次情報としています。v0.12.0 以降のタグには版節がありません（版節がない理由は未確認）
+- v0.12.0〜v0.12.2 の CHANGELOG.md に「Before you upgrade」節はありません。`session.watchdog_rss_max_mb`（0→4096）と Windows の `agent.sandbox_allow_unsandboxed_exec` の一度限りの採用は、CHANGELOG.md と Release 本文に説明がありません（`config.md` で確認）
 - v0.11.0 の既定ハーネスの変更（KAS）と公式 Agent Backends ページ（Page updated 2026-10-12）の記述（Kiro CLI が既定）の食い違い。本ページは裁定せず、v0.11.0 の節に両方を示した
 
 ## 関連リンク

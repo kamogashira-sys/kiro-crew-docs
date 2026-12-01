@@ -1,7 +1,7 @@
 # `docs/system-specs/` 全108ファイル 扱う／扱わない台帳
 
-- **取得日**: 2026-11-17
-- **commit SHA**: `b659923`（版 v0.12.2）
+- **取得日**: 2026-12-01
+- **commit SHA**: `648afb5`（版 v0.14.0）
 - **数え方**: `find docs/system-specs -type f` の**全ファイル**（Markdown 105件＋`modules/examples/workflows/*.py` 3件＝**108件**（v0.12.2）。v0.9.0・v0.11.1 は104＋3＝107件、v0.7.2 は 101＋3＝104件、v0.6.0 は 85＋3＝88件）。`.md` のみを数えると105件（v0.12.2）になるため、件数を引用する際は数え方を明示すること
 - **判定基準**: 冒頭500バイトに `removed` / `no longer exist` / `legacy` / `deprecated` の断りがあるものを「出典にしない（削除済み・移行専用）」の候補とし、**ファイル全体の文脈を人手で確認**して最終判定する（機械検出だけでは `acp-client.md`・`config.md` のように内部に部分的な legacy 言及があるだけのファイルを誤って除外するため）
 - **検証**: `check-coverage.py` の入力データ。合計欄が実測と一致し、判定漏れが0件であることを機械検証する
@@ -16,6 +16,8 @@
 
 > **v0.11.1再確認（2026-11-01・`fe6f5be`）**: 実測**107件**（直下3・common 8・modules 92・modules/examples/workflows 4）。v0.9.0（`99e6253`）とファイルの集合が**同一**です（**追加0件・削除0件**）。内容が変わったファイルは93件（`cmp` で比較）で、扱い区分の判定は変更していません。合計107を維持します。
 
+> **v0.14.0再確認（2026-12-01・`648afb5`）**: 実測**108件**（直下3・common 9・modules 92＋examples 4＝96）。v0.12.2（`b659923`）との差分は**新規3件・消滅3件**（108＋3−3＝108。合計が同じため `check-coverage.py` の合計一致では入れ替えを検出できません）。新規は `common/testing-sweep-findings.md`（開発者向け）・`modules/agent-plugins.md`（扱う）・`modules/route-access.md`（開発者向け）。消滅は `modules/connector-conformance.md`・`modules/meetings.md`・`modules/pptx-maker.md`（v0.14.0 に無い。CHANGELOG 147行は Meetings・PPTX Maker などが own repositories から更新されると記述）。内容が変わったファイルは100件です。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルは、v0.12.2 の5件に加えて `common/testing-sweep-findings.md`（後の変更で名称が変わったヘルパーの注記）と `modules/command-bar.md`（「legacy command palette」を置き換えるという記述）が機械検出されますが、どちらも削除済み仕様書の断りではありません。`modules/command-bar.md` の冒頭の性質は v0.12.2（builtin App Store app）から v0.14.0（backend なし・`dashboard.command_bar_enabled`）に変わりました。
+>
 > **v0.12.2再確認（2026-11-17・`b659923`）**: 実測**108件**（直下3・common 8・modules 93＋examples 4＝97）。v0.11.1（`fe6f5be`）との差分は**新規1件・消滅0件**（107＋1−0＝108）。新規は `modules/shared-crew.md`（冒頭の見出しは「Shared Crew」。Preview・既定オフ）。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルは、v0.11.1 と同じ集合です（新規ファイルは該当なし）。扱い区分の判定は既存ファイルについて変更していません。
 
 ## 直下（3ファイル）
@@ -26,7 +28,7 @@
 | `oss-fork-boundaries.md` | 開発者向け・出典にしない | 実装規約・開発者向けの手順 **【v0.6.0新規】** |
 | `post-launch-removals.md` | 移行専用・出典にしない | 「ローンチ後に削除予定のコード」の台帳。旧データホーム `~/.kirocrew` の記述を含むため誤記の危険がある。**唯一の例外**: 「旧パス `~/.kirocrew` は現行では使わない」の出典としてのみ `04_reference/03_directory-layout.md` で言及（S20） |
 
-## common（8ファイル）
+## common（9ファイル）
 
 | ファイル | 扱い | 担当ページ / 理由 |
 |---------|------|------------------|
@@ -37,13 +39,15 @@
 | `common/model-selection.md` | 開発者向け・出典にしない | 実装規約・開発者向けの手順 **【v0.6.0新規】** |
 | `common/platform-compat.md` | 開発者向け・出典にしない | 実装規約・開発者向けの手順 **【v0.6.0新規】** |
 | `common/testing-conventions.md` | 開発者向け・出典にしない | 出典にしない |
+| `common/testing-sweep-findings.md` | 開発者向け・出典にしない | テスト測定の記録（Crew 開発者向け）。冒頭500バイトの `removed` は、後の変更で名称が変わった・削除されたヘルパーの注記で、削除済み仕様書の断りではない **【v0.14.0新規】** |
 | `common/take-away-changes.md` | 開発者向け・出典にしない | 何かを取り除く変更のレビュー規約（Crew 開発者向け） **【v0.9.0新規】** |
 
-## modules（93ファイル。examples 4件は下の別表）
+## modules（92ファイル。examples 4件は下の別表）
 
 | ファイル | 扱い | 担当ページ / 理由 |
 |---------|------|------------------|
 | `modules/acp-client.md` | 扱う（機能解説の出典） | `01_architecture.md`（ACP・多重化・Warm Pool）※内部に "legacy per-session client" の言及があるが、ファイル自体は現行アーキテクチャの説明であり削除済みではない |
+| `modules/agent-plugins.md` | 扱う（機能解説の出典） | Agent Plugins 1.0.0 の client。インストール済みの Kiro Powers の発見と検証だけを行い、有効化しない（冒頭 1-18行）→ `01_features/07_agents-skills-steering.md` **【v0.14.0新規】** |
 | `modules/adaptive-concurrency.md` | 扱う（機能解説の出典） | 適応的な並行数制御 → `01_features/06_autonomy.md` **【v0.7.x新規】** |
 | `modules/agent-host-contract.md` | 開発者向け・出典にしない | 実装規約・開発者向けの手順 **【v0.6.0新規】** |
 | `modules/agent-interrupt-controller.md` | 扱う（機能解説の出典） | `kiro_crew.irq`。ポーリング監視を wake-on-change 割り込みに変える → `01_features/17_workflows.md` **【v0.6.0新規】** |
@@ -58,12 +62,11 @@
 | `modules/claude-code-provider.md` | 扱う（機能解説の出典） | **v0.6.0でタイトルが `# Claude Code provider — a selectable ACP harness` に変わり、削除済み機能の記録ではなく現行機能の仕様書になった** → `01_features/15_agent-backends.md` **【v0.6.0で `features/` から移動】** |
 | `modules/cli.md` | 扱う（機能解説の出典） | `04_reference/01_cli-commands.md` |
 | `modules/cloud.md` | 未割当・扱わない | クラウド関連の内部仕様だが、CLI・README・公式ページに `cloud` サブコマンドとして現れない。**扱わない**理由: 利用者向けの公開インターフェースとして確認できないため |
-| `modules/command-bar.md` | 扱う（機能解説の出典） | Command Bar（Cmd+K）。v0.6.0で `contributes.commands` により App が行を追加できる → `01_features/10_apps.md` |
+| `modules/command-bar.md` | 扱う（機能解説の出典） | Command Bar（Cmd+K）。v0.6.0で `contributes.commands` により App が行を追加できる。v0.14.0 では builtin App ではなく dashboard の機能（`dashboard.command_bar_enabled`）として記述 → `01_features/10_apps.md` |
 | `modules/computer-use.md` | 扱う（機能解説の出典） | `13_computer-and-browser.md`（Computer Use） |
 | `modules/config.md` | 扱う（機能解説の出典） | `04_reference/02_configuration-keys.md` ※内部に "migrated from the older ... " の言及があるが、ファイル自体は現行の設定キー仕様であり削除済みではない |
 | `modules/connections.md` | 扱う（機能解説の出典） | 接続の管理（Disconnect時のOAuth grant revoke を含む） → `01_features/09_security.md`・`11_interfaces.md` **【v0.6.0新規】** |
 | `modules/connector-capability-manifest.md` | 開発者向け・出典にしない | コネクタ実装キャンペーンのスキーマと作業DAG（"documentation only"） **【v0.7.x新規】** |
-| `modules/connector-conformance.md` | 開発者向け・出典にしない | コネクタ実装キャンペーンの適合性の責務一覧 **【v0.7.x新規】** |
 | `modules/connector-github.md` | 開発者向け・出典にしない | GitHub コネクタの内部データとパース **【v0.7.x新規】** |
 | `modules/connector-zoom.md` | 開発者向け・出典にしない | Zoom コネクタの契約セマンティクス（ネットワークなしの部品） **【v0.7.x新規】** |
 | `modules/crew-log-core.md` | 扱う（機能解説の出典） | Crew log（`KIROCREW_CREW_LOG`・既定オフ）→ `01_features/08_mcp-integration.md`・`01_features/02_sessions.md` **【v0.7.x新規】** |
@@ -93,7 +96,6 @@
 | `modules/mcp-probe-quarantine.md` | 扱う（機能解説の出典） | MCPサーバのprobe失敗カウンタ（無言劣化の解消） → `01_features/08_mcp-integration.md` **【v0.6.0新規】** |
 | `modules/mcp-shareability.md` | 扱う（機能解説の出典） | `08_mcp-integration.md`（MCP設定の共有範囲） |
 | `modules/md-notebook.md` | 扱う（builtin App の説明として） | `10_apps.md`（builtin App「Notes」の説明として） |
-| `modules/meetings.md` | 扱う（builtin App の説明として） | `10_apps.md`（builtin App「Meetings」の説明として） |
 | `modules/member-event-log.md` | 開発者向け・出典にしない | Crew member のイベントログの内部実装 **【v0.7.x新規】** |
 | `modules/memory-skills-hooks.md` | 扱う（機能解説の出典） | `04_memory-and-learning.md`・`07_agents-skills-steering.md`（メモリ・スキル・フックの主要出典） |
 | `modules/messaging.md` | 扱う（機能解説の出典） | `11_interfaces.md`（メッセージングチャネル） |
@@ -109,10 +111,10 @@
 | `modules/pipeline-conductor.md` | 扱う（機能解説の出典） | conductor（目標の分解・セッション起動・受入基準の検査） → `01_features/17_workflows.md` **【v0.6.0新規】** |
 | `modules/platform-context.md` | 開発者向け・出典にしない | 出典にしない（OS判定等の内部実装） |
 | `modules/plugin-import.md` | 扱う（機能解説の出典） | `kirocrew app import` → `01_features/10_apps.md` **【v0.7.x新規】** |
-| `modules/pptx-maker.md` | 扱う（builtin App の説明として） | `10_apps.md`（builtin App「PPTX Maker」の説明として） |
 | `modules/prompt-optimizer.md` | 扱う（機能解説の出典） | `03_chat.md`（Prompt Optimizer） **【v0.6.0で `features/` から移動】** |
 | `modules/providers.md` | 扱う（機能解説の出典） | `01_architecture.md`（`agent.provider` が `acp` 固定・削除済みプロバイダ） |
 | `modules/README.md` | 索引・出典にしない | `modules` の索引 |
+| `modules/route-access.md` | 開発者向け・出典にしない | HTTP ルートの action 名と tier ラベルの記録。冒頭に「Few routes are labelled yet」とあり、利用者向けの機能解説ではない **【v0.14.0新規】** |
 | `modules/runtime-ownership.md` | 開発者向け・出典にしない | エージェントランタイムのプロセス所有権の設計（lease と tenancy）。実装者向けの内部設計 **【v0.9.0新規】** |
 | `modules/security.md` | 扱う（機能解説の出典） | `09_security.md`・`03_deployment/04_security-hardening.md` |
 | `modules/sel.md` | 扱う（機能解説の出典） | `09_security.md`（SEL・HMACチェーン） |
@@ -149,10 +151,10 @@
 
 | 区分 | 件数 |
 |------|------|
-| 扱う（機能解説の出典） | 63 |
-| 扱う（builtin App の説明として） | 10 |
+| 扱う（機能解説の出典） | 64 |
+| 扱う（builtin App の説明として） | 8 |
 | 索引・出典にしない | 4 |
-| 開発者向け・出典にしない | 22 |
+| 開発者向け・出典にしない | 23 |
 | UI詳細・粒度超過で出典にしない | 2 |
 | サンプルコード・出典にしない | 3 |
 | 移行専用・出典にしない | 1 |

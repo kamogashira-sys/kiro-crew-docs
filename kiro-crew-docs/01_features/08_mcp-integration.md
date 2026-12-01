@@ -5,6 +5,8 @@
 **出典**: <https://kiro.dev/docs/crew/capabilities/mcp-tools/>（Page updated 2026-11-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・管理対象 MCP サーバ数の一致・ツール数）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/agent-mcp-and-skill-reach.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/enterprise-mcp-governance.md>、<https://kiro.dev/docs/crew/capabilities/mcp-tools/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -14,6 +16,7 @@
 - [管理対象のMCPサーバ](#管理対象のmcpサーバ)
 - [設定ファイルの分離](#設定ファイルの分離)
 - [マージの優先順位](#マージの優先順位)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -39,19 +42,21 @@ Gatewayが所有する管理対象サーバです（`agent._MANAGED_MCP_SERVERS`
 | `kirocrew-core` | 常時有効 | `spawn_run`（サブエージェント起動）・`learn_add`（レッスン追加）・`task_run`（タスク実行）等。ブラウザの `browser` ツールもここにあります（下記） |
 | `kirocrew-cron` | 常時有効 | cronスケジューリング関連ツール（9ツール） |
 | `kirocrew-guide` | 常時有効 | ダッシュボードの設定や操作を案内・提案する 12 ツール（下記「[追加された 2 サーバ](#追加された-2-サーバkirocrew-guidekirocrew-mate)」） |
-| `kirocrew-mate` | 常時有効 | 呼び出した Bot（v0.12.0 で Mate から改称）自身の記録を扱う 11 ツール（同上） |
+| `kirocrew-mate` | 常時有効 | 呼び出した Bot（v0.12.0 で Mate から改称）自身の記録を扱う 15 ツール（v0.14.0。v0.12.2 は 11）（同上） |
 | `kirocrew-computer` | 条件付き（gated） | Computer Use（デスクトップGUI自動化）のシム。出典間で区分の書き方が異なります（下記の ⚠） |
-| `kirocrew-dashboard` | オプトイン | チャットフォルダ（`chat_folder_*`）・ボードタグ（`chat_tag_*`）・他セッションの操作（`session_*`）。**38 ツール**（v0.11.1 は 37、v0.9.0 は 31。[04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md#管理対象サーバ)） |
+| `kirocrew-dashboard` | オプトイン | チャットフォルダ（`chat_folder_*`）・ボードタグ（`chat_tag_*`）・他セッションの操作（`session_*`）。**42 ツール**（v0.14.0。v0.12.2 は 38、v0.11.1 は 37、v0.9.0 は 31。[04_reference/04_mcp-tools.md](../04_reference/04_mcp-tools.md#管理対象サーバ)） |
 | `kirocrew-work` | オプトイン | conductor と worker の作業台帳（`work_brief`・`work_report`・`work_ledger_read`・`work_ledger_record`・`work_ledger_rebuild`） |
 | `kirocrew-crew-log` | オプトイン | セッションの Crew log の読み取り専用（`crew_log_*`） |
 | `kirocrew-debug` | オプトイン | 動作中の Gateway に関する読み取り専用の 5 ツール（`debug_*`）。下記「[`kirocrew-debug`](#kirocrew-debug)」 |
-| `kirocrew-panel` | オプトイン | `panel_publish`・`panel_templates` に加え、Bot が自分のダッシュボードページを書く `dashboard_*` の 8 ツール、計 10 ツール（v0.9.0 は 2）。crew member の DM セッション用 |
+| `kirocrew-panel` | オプトイン | `panel_publish`・`panel_templates` に加え、Bot が自分のダッシュボードページを書く `dashboard_*` の 9 ツール、計 11 ツール（v0.14.0。v0.12.2 は計 10、v0.9.0 は 2）。crew member の DM セッション用 |
 | `kirocrew-secrets` | オプトイン（目録表・`agent-mcp-and-skill-reach.md` の記述）／割り当て制（`enterprise-mcp-governance.md` の記述） | `call_api_with_secret` の 1 ツール。エージェントが値を見ない Custom secret を使う API 書き込み。起動プロセスは `kirocrew mcp-secrets`（`mcp.md` 2319行）。本文の説明は `mcp.md` にはなく、目録表だけにある項目です |
 
 「Bot」は v0.12.0 以降の UI と CHANGELOG の呼称です（v0.12.0 で Mate から改称。CHANGELOG.md v0.12.0節 194-198行）。v0.11.0〜v0.11.1 の UI は Mate、v0.10.0 以前は crewmate でした。公式ページは `capabilities/agents` が crewmate を使い、`bots/` ページ群が追加されています。仕様書（`mcp.md`）は本文で Mate／crewmate を使います。**MCP サーバ名 `kirocrew-mate`、ツール名、`kirocrew-mate-worker`（エージェント名）、コード識別子・設定キー・API パスは、改称後も crewmate／mate のままです**（`mcp.md` 2318行。CHANGELOG は識別子の扱いを書いていません）。本ページは以下、版ごとの呼称に合わせて書きます。
 
 オプトインのサーバは、既定のエージェントには追加されません。`opt_in` の印が付いていて、エージェントの設定が `mcpServers` のエントリと `tools` の `@<server>` 参照を持つときだけ読み込まれます（v0.11.1 の `mcp.md` 3791-3796行。オプトインの数は、v0.11.1 の記述では 5、v0.12.2 の `agent-mcp-and-skill-reach.md` 58-66行の記述では `kirocrew-secrets` を加えた 6 です）。`kirocrew-panel` はセッション単位の `mcpServers` エントリとして付与され、Capabilities エディタや spec からは付与できません。運用者側の上限は `agent.crew_panel` です（v0.11.1 の同 2331-2338行）。一方 `kirocrew-guide` と `kirocrew-mate` は、常時送出され `opt_in` ではありません（v0.12.2 の `mcp.md` 2321-2354行付近）。
 
+> **v0.14.0 で解消しました**: v0.14.0 は `architecture/mcp.md` 324行（本文「holds the eleven servers」。常時4・gated 1・オプトイン6）、`architecture/agent-mcp-and-skill-reach.md` 62-66行、`guides/enterprise-mcp-governance.md` 106行（「eleven servers」）、`modules/mcp-shareability.md` 339行（「All eleven managed servers」。v0.12.2 は44行で「All nine」）の4つがすべて **11** で一致します。以下は v0.12.2 までの食い違いの記録です。
+>
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。** 管理対象サーバの数について、v0.12.2 の出典は次のとおり分かれます。
 >
 > - **10 サーバ**: `architecture/mcp.md` 211-216行（本文。`kirocrew-secrets` を含めない）
@@ -155,6 +160,22 @@ Kiro Crew は、自身が管理する全エージェント（主エージェン�
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。72-125・164-208行。36-50行は v0.11.1 の記述: commit `fe6f5be`）
+
+## v0.14.0での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+- **管理対象サーバ数は 11 で一致しました**: 上の「管理対象のMCPサーバ」の ⚠ は、v0.14.0 で解消しました（4つの出典が11）。区分の書き方の差は継続しています（`mcp.md` 326行は `kirocrew-computer` を gated、`enterprise-mcp-governance.md` 108-123行は「Emitted for every agent」の表に置き、Computer Use をオンにするまで spec には入らないと添える）
+- **ツール数の更新**（`mcp.md` 3124-3134行の目録）: `kirocrew-dashboard` 42（追加 `session_queue`・`session_run_queued`・`session_set_note`・`work_dispatch`）、`kirocrew-work` 7（追加 `work_ask_record`・`accept_eval`）、`kirocrew-panel` 11（追加 `dashboard_save`）、`kirocrew-mate` 15（追加 `set_check_ins`・`offer_dashboard_page`・`memory_list`・`propose_memory_changes`）。`kirocrew-guide` 12・`kirocrew-cron` 9・`kirocrew-computer` 11・`kirocrew-crew-log` 3・`kirocrew-debug` 5・`kirocrew-secrets` 1 は変わりません。`kirocrew-core` の権威ある一覧は `build_tool_list()`（`src/` 側）で、本サイトは解析していません。`chat_folder_file_self` は v0.14.0 の目録にも無く、理由の記述も見つかっていません（未確認）。`work_dispatch` は v0.14.0 の目録で `kirocrew-dashboard` の行に載ります
+- **画面の導線**: 公式 `capabilities/mcp-tools/`（15行。Page updated 2026-11-18）は「0.13.0 以降は **Customize → MCP Servers**、それ以前は Agent Capabilities → Integrations (MCP)」と記述します（CHANGELOG 0.13.0節 388行）。0.13.0 以降は各ツールに **Always allow** のトグルがあります（公式 105行・CHANGELOG 0.13.0節 391行）。仕様書 `mcp.md` 1284行は「The Connections page's MCP panel」のままで、仕様書内の呼び名の差は残ります
+- **共有 MCP サーバー**: `mcp_gateway.enabled`（Share MCP Backends）の既定が、CHANGELOG 0.14.0節 139-141行では v0.14.0 の変更として「既定オン」と記述されています。すでに共有をオフにしていた環境はオフのままです。
+
+  > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** `config.md` 948行は同じ設定の `false -> true` の変更を「0.15.0」と記述しています。CHANGELOG は v0.14.0、仕様書は 0.15.0 と、変更の版が異なります。
+- **プローブ失敗の隔離**: `mcp-probe-quarantine.md` 30行は、除外は時間ではなく変更で解除されると記述します。起動内容が変わったとき、`POST /api/mcp/quarantine/clear` が記録を消したときなどです。しきい値の既定値は、v0.14.0 でも `mcp-probe-quarantine.md`・`config.md` に値が見つかっていません（未確認）
+- `mcp.honour_auto_approve` の食い違いは継続しています（公式 `configuration/` 116行は既定 `true`・再起動が必要、`config.md` 2255行・`mcp.md` 582行の記述は異なります）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 
@@ -404,7 +425,7 @@ MCP サーバのランチャーが見つからないときに使う、絶対パ�
 - `agent.mcp_quarantine_after_failures` の既定値（仕様書は「three transient failures」と例示するだけで、既定値を明記する箇所を確認できない）
 - `mcp.extra_path_dirs` が macOS 以外で効果を持つかどうか
 - v0.7.2 の `mcp.md` の目録にあった `browse_outline`・`browse_search` は、v0.8.0 以降の `mcp.md` と全 docs・CHANGELOG に記述がなく、廃止か改名か、単に列挙から外れたのかを一次情報から確認できない（本ページでは扱わない）
-- 管理対象サーバの数: v0.7.2 時点の食い違い（3／7サーバ）は v0.9.0 で一致しましたが、v0.11.1 では 9／10 サーバ、v0.12.2 では 9／10／11 サーバと出典間で分かれています（v0.12.2 は `mcp.md` 本文 10、同目録表・`agent-mcp-and-skill-reach.md`・`enterprise-mcp-governance.md` 11、`mcp-shareability.md` 9。「[管理対象のMCPサーバ](#管理対象のmcpサーバ)」参照）
+- 解消済み（v0.14.0 で4つの出典が11に一致）。旧記述: 管理対象サーバの数: v0.7.2 時点の食い違い（3／7サーバ）は v0.9.0 で一致しましたが、v0.11.1 では 9／10 サーバ、v0.12.2 では 9／10／11 サーバと出典間で分かれています（v0.12.2 は `mcp.md` 本文 10、同目録表・`agent-mcp-and-skill-reach.md`・`enterprise-mcp-governance.md` 11、`mcp-shareability.md` 9。「[管理対象のMCPサーバ](#管理対象のmcpサーバ)」参照）
 - 公式 `capabilities/mcp-tools`（Page updated 2026-11-11）が記述しない `kirocrew-guide`・`kirocrew-mate` の常時有効の扱い（仕様書にだけ記述があります）
 - `kirocrew-secrets` の説明: `mcp.md` は目録表（2319行）にだけ記載し、本文の説明を持ちません。CLI の `mcp-secrets` サブコマンドは `modules/cli.md` に記述が見つかりません
 - `kirocrew-dashboard` から v0.11.1 の目録にあった `chat_folder_file_self` が消えた理由: v0.12.2 の目録表（2312行）に名前がなく、CHANGELOG と仕様書に説明がありません

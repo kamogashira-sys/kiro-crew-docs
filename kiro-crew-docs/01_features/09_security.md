@@ -7,6 +7,8 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/resource-protection.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**（v0.14.0 での再検証・既知ギャップ・サンドボックス・SSH agent・秘匿化・拒否ルール）: <https://kiro.dev/docs/crew/security/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -21,6 +23,7 @@
 - [ガバナンス（POLICY ∩ PROFILE）](#ガバナンスpolicy--profile)
 - [Audit（SEL）](#auditsel)
 - [Run制御の所有権スコープ](#run制御の所有権スコープ)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -69,7 +72,7 @@ Crew はAIエージェントに実際のツールアクセス（ファイル読�
 
 > **重要**: リポジトリのアーキテクチャ文書は番号付きの層（Layer 0〜5）として整理したうえで、全層にまたがるものとして4項目を挙げています。request auth（dashboard tokens・CSRF・Host allowlist）、Slack owner lock と workspace origin check、governance ceiling（Policy ∩ Profile）、SEL audit です。一方で**公式ドキュメントは層数を数値で示していません**（"defense-in-depth: multiple independent layers" という表現のみ）。したがって本ページでは**公式の8機構リスト**（上記）を正としつつ、「公式が何層と述べている」という表現は使いません。
 >
-> **全層を貫く制御の数の修正**: 本サイトは v0.7.2 以前、「全層を貫く2つの制御」と記載していました。この数に対応する記述は、v0.7.2 タグ・v0.9.0 タグ・v0.11.1 タグ・v0.12.2 タグのいずれの `security-deep-dive.md` にもありません（同ファイルの図は、いずれの版でも上記の4項目を挙げています）。v0.3.0 時点の記述は未確認です。
+> **全層を貫く制御の数の修正**: 本サイトは v0.7.2 以前、「全層を貫く2つの制御」と記載していました。この数に対応する記述は、v0.7.2 タグ・v0.9.0 タグ・v0.11.1 タグ・v0.12.2 タグのいずれの `security-deep-dive.md` にもありません（同ファイルの図は、いずれの版でも上記の4項目を挙げています。v0.14.0 タグの同ファイル 76-78行の図も、request auth・Slack owner lock と workspace origin check・governance ceiling・SEL audit の4項目です）。v0.3.0 時点の記述は未確認です。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>（66-79行。v0.12.2 でも同じ行に同じ 4 項目）
 > （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）／同ファイル 66-79行（`99e6253`、v0.9.0）／同ファイル 66-79行（`c67c506`、v0.7.2）
@@ -265,6 +268,59 @@ CLIから確認できます: `kirocrew security events` / `kirocrew security aud
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>（3476-3492行。v0.11.1 の 2856-2872行と同一）
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
+## v0.14.0での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と v0.14.0 の仕様書・公式ページで確認できた変更です。「既定値が変わりました」と書いた項目は、利用者に影響する既定値の変更です。
+
+### 既知のギャップ: 9点から11点へ（S10）
+
+`security-deep-dive.md` 743-890行の「Known gaps」は、リソース上限（803行。別枠）を除き**11点**です（v0.12.2 は9点＋別枠）。層は変わらず、Layer 0〜5 の6層と、全層を貫く4項目（request auth・Slack owner lock + workspace origin check・governance ceiling・SEL audit）です（67-80行）。
+
+- **新規**「A connected computer runs whatever turn its chat runs」（766行）: プレビュー `connected_computers`。オーナーの計算機に束ねたチャットの後続のターンは送信者を再検査しないため、Shared Crew の共同作業者・App のエージェント・チャネルのメッセージが、同じ承認ゲートを通って計算機の共有フォルダに届く
+- **新規**「A sandboxed command's detached descendants are not bound to its lifetime」（881行）: Linux のランチャーは user と mount の namespace だけを分離し、PID namespace を追加しません。ビルドデーモンなどが、コマンドの終了後も起動時の閉じ込めの下で動き続けます
+- **置き換え**: 旧「接頭辞もラベルもない 40文字の秘密鍵らしき文字列の判定は推測にすぎない」は、789行「A credential no table row reads stays as written」（表が知らない形式のラベルなしの秘密は、そのまま出力に到達する）に置き換わりました。旧「Base64認証情報検出には下限がある」は 785行「Encoded credential detection has a floor」に改称されています
+- **追記**: DNS rebinding（840行）に WebSocket にも同じ窓があることが加わりました
+
+下の「既知のギャップは 9 点になりました」は v0.11.1 時点の履歴で、番号付きの項目は現在11点です。
+
+### サンドボックス
+
+- `agent.sandbox` の変更の適用時点: v0.14.0 の `config.md` 3860行は「a stricter value restarts each running session under it at its next turn, a looser one applies to sessions started after the change」と記述します（より厳しい値は実行中のセッションを次のターンで再起動して適用し、より緩い値は新しいセッションから）。v0.12.2 の記述は「変更後に開始したセッションに適用」だけでした。CHANGELOG に対応する説明は見つかっていません。値域（`auto`・`strict`・`off`）・既定 `auto`・`strict` の隠蔽対象（`.aws`・`.ssh`・`.kube`・`.config/gh`・`.midway`。`security.md` 3065行）は変わりません
+- **`agent.sandbox_readonly_paths`**（既定 `[]`。0.13.0 以降）・`agent.sandbox_readonly_exceptions`（既定 `[]`）: サンドボックスのエージェントが読めるが書けない絶対パスのフォルダを指定します（公式 `security/` 40行、`security.md` 1042行）
+- Windows の非サンドボックス実行の既定の食い違いは継続しています（公式 `security/` 42行・公式 `configuration/` 105行は `agent.sandbox_allow_unsandboxed_exec` 既定 `false`。`security.md` 3121行は「allow on Windows, fail-closed everywhere else」）
+
+### SSH agent の転送
+
+Settings → Security に **SSH agent** カードが加わりました（CHANGELOG 0.14.0節 72行）。**Allow SSH agent** で、セッションが git over SSH とコミット署名に SSH 鍵を使えます。**Stop allowing SSH agent** で取り消します。`security-deep-dive.md` 219-225行は、owner がダッシュボードで Allow を押し、owner 限定の `POST /api/ssh-agent/consent` が同意ファイルを書くと記述します。ターミナルから `{"enabled": true}` を書く方法も同じ効果です。共有 MCP ゲートウェイの backend は、同意ファイルの `mcp_gateway_backends` に名前を書かない限り転送を受けません。公式 `security/`（224-234行）は同意ファイルの手順だけを書き、「エージェント向けの設定や CLI トグルはない」と記述します。ダッシュボードの Allow ボタンの記述は公式 `security/` にありません。
+
+### 秘匿化（redaction）
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（秘匿化トグルの既定と範囲）
+> - **公式 `security/`**（138-140行）: 「Redact credentials in files the dashboard opens for you」は既定でオン。適用範囲は Chat の Files タブと、Library・Artifacts のプレビュー
+> - **`security.md` 3906行・`security-deep-dive.md`**: owner の秘匿化設定（`redaction_switch.DEFAULT_REDACTION_ENABLED`）は **Default OFF**。オフが適用されるのは owner だけが見るもの（owner 自身のダッシュボードのセッションなど）で、チャット・保存済みトランスクリプト・チャネルの egress・ログは対象に含まれない旨の記述
+
+仕様書の変更は v0.13.0 です（v0.12.2 の `security.md` は「default ON, OWNER-VIEW scoped」）。CHANGELOG に説明は見つかっていません。ガバナンスの scope は `capabilities.credential_redaction_off`（opt-in）で、旧 scope `capabilities.credential_redaction_seams_off` は廃止されました。`redact_credentials()` は、v0.12.2 の「4段」の記述に代えて、rule table（`security/redaction_structured/`）が決める認証情報を秘匿化します（`security-deep-dive.md` 454-479行）。外向き URL は URL 全体を置き換えず、URL 内の認証情報の値だけを秘匿化します。
+
+### 拒否コマンドと自己保護
+
+- v0.14.0 は **Settings → Security → Denied Commands** に組み込みルールを3件追加しました: `aws configure export-credentials`、秘密鍵やセッショントークンの `aws configure get`、`ada credentials print` を拒否します（CHANGELOG 0.14.0節 71行）。総数ではありません。ルール件数（S11）は、`security.md` 7498-7509行が現在値を文書に書かず `GET /api/security/posture` で導出するとしているため、未確認のままです
+- `agent.deny_override`（既定 `true`。`config.md` 3873行。0.13.0 以降）: 拒否ルールの override カードを出すかを決めます。リクエストごとに読まれ、再起動は不要です
+- カタログのカテゴリ（9種）は変わりません（`security.md` 4147-4149行）。自己保護 floor だけの5件（`self-protection-restart`・`-update`・`-gateway-restart`・`-cloud`・`-skills-authority-retire`）も変わりません（4116行）
+- v0.13.1 は誤拒否を減らす変更を含みます（CHANGELOG 0.13.1節 253行）。ルールの ID と件数は仕様書から特定できません（未確認）
+
+### 時限の承認と再起動
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（再起動をまたぐ許可）
+> - **`security.md` 7109-7115行**（2026-11-18 の決定）: ad-hoc の YOLO と、owner がダッシュボードのチャットに付けた Trust・Trust reads は、再起動・クラッシュ・ホストの再起動などをまたいで保持され、時限の許可は元の絶対時刻の期限を保つ
+> - **`security-deep-dive.md` 672-675行・公式 `security/` 66行**: 時限の許可はそのチャットだけに効き、再起動で消える（公式は再起動で外れた場合に通知すると記述）
+
+### owner 限定のルート
+
+CHANGELOG 0.14.0節 217行は、より多くのダッシュボードルート・承認・lesson・スケジュール・Slack のチャンネル一覧・Kiro のサインイン状態が、owner と承認済みの Shared Crew の共同作業者に限定されると記述します。Slack の信頼境界は、`security-deep-dive.md` 58行が「owner と、owner が有効にした `slack.shared_access` のユーザー（既定オフ。owner として動く）」と記述しています。公式 `security/` 170行は `KIROCREW_OWNER_ID`（単一 owner）のままです。
+
+**出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.2での変更
 
 CHANGELOG v0.12.0節・v0.12.1節・v0.12.2節のうち本ページの範囲に関わるものと、v0.11.1 から v0.12.2 までの仕様書の差分で確認できたものです。v0.12.0・v0.12.1・v0.12.2 の CHANGELOG に「Before you upgrade」節はありません。v0.11.2 は CHANGELOG に版節がなく、Release 本文（Release 公開日 2026-11-04）が出典です。仕様書の行番号は v0.12.2 の行です。
@@ -341,7 +397,7 @@ v0.12.2 の `agent-host-contract.md`（820行）は、spec の hooks の扱い�
 
 ### ガバナンスの新しい scope（v0.12.2 の `governance.md`）
 
-v0.11.1 の `governance.md` に見当たらない scope として、`bind_address`・`dashboard_origins`（「Remote access」節。3505-3509行）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（「Extensions, app versions and developer mode」節。3683行〜）があります。computer use は、v0.11.1 の「統制しない（意図的）」から「on/off の 1 行を持つ（意図的）」の節（4148行）に変わっています。同ファイル 162行は、`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`）と記述し、エンタープライズビルドでは組み込みの基準ポリシーが応えると記述しています。ビルドの種別は `kiro_crew.edition`（ビルド時に固定）で決まります。各 scope が公開ビルドでどう動くかは、`src/` を解析していないため未確認です。
+v0.11.1 の `governance.md` に見当たらない scope として、`bind_address`・`dashboard_origins`（「Remote access」節。3505-3509行）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（「Extensions, app versions and developer mode」節。3683行〜）があります。computer use は、v0.11.1 の「統制しない（意図的）」から「on/off の 1 行を持つ（意図的）」の節（4148行）に変わっています。同ファイル 162行（v0.14.0 では 177行。同行は LTS ビルドでは組み込みのベースラインポリシーが答えると記述し、`BASELINE_UNGATED` は 181行）は、`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`）と記述し、エンタープライズビルドでは組み込みの基準ポリシーが応えると記述しています。ビルドの種別は `kiro_crew.edition`（ビルド時に固定）で決まります。各 scope が公開ビルドでどう動くかは、`src/` を解析していないため未確認です。
 
 ### その他の追記（低優先度）
 
@@ -429,7 +485,7 @@ CHANGELOG v0.10.0節・v0.11.0節・v0.11.1節のうち本ページの範囲に�
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/auto-improvement.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/dev-fleet.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/followup-suggestions-trust-model.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）／CHANGELOG.md v0.9.0節 575-579行（`fe6f5be`）
 
-### 既知のギャップは 9 点になりました
+### 既知のギャップは 9 点になりました（v0.11.1 時点。v0.14.0 は11点）
 
 `security-deep-dive.md`「Known gaps」節に、「接頭辞もラベルもない 40 文字の秘密鍵らしき文字列の判定は推測にすぎない」が加わり（v0.11.0 タグで確認でき、v0.10.0 タグにはありません）、番号付きの項目は 9 点（＋別枠のリソース上限依存）になりました。詳細は「[既知のギャップ](#既知のギャップリポジトリのアーキテクチャ文書が明記)」の 6 を参照してください。CHANGELOG に対応する記述はありません（`security-deep-dive.md` 709-713行）。
 

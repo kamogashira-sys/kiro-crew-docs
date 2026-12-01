@@ -420,7 +420,7 @@ PR 本文を一次記録にします（作業記録の代わり）。公開リ�
 |---|---|---|
 | A メモリ・Knowledge・スキル | `01_features/04_memory-and-learning.md`・`01_features/05_knowledge-library.md`・`01_features/07_agents-skills-steering.md` | S9・S16・S18・S19・S24 |
 | B セキュリティ | `01_features/09_security.md`・`03_deployment/04_security-hardening.md`・`03_deployment/06_telemetry-and-privacy.md` | S10・S11・S22・S23 |
-| C チャット・セッション・インターフェース | `01_features/02_sessions.md`・`01_features/03_chat.md`・`01_features/11_interfaces.md`・`01_features/13_computer-and-browser.md` | S13・S29 |
+| C チャット・セッション・インターフェース・Bots | `01_features/02_sessions.md`・`01_features/03_chat.md`・`01_features/11_interfaces.md`・`01_features/13_computer-and-browser.md`・`01_features/18_bots.md` | S13・S29（Bots は公式 `bots/` 配下の4ページ） |
 | D 自律実行・Agent Backends・AWS Control・Workflows | `01_features/06_autonomy.md`・`01_features/15_agent-backends.md`・`01_features/16_aws-control.md`・`01_features/17_workflows.md` | S15・S17・S26・S27 |
 | E Apps・MCP・Artifacts・移行・アーキテクチャ | `01_features/01_architecture.md`・`01_features/08_mcp-integration.md`・`01_features/10_apps.md`・`01_features/12_artifacts.md`・`01_features/14_migration-import.md`・`04_reference/04_mcp-tools.md` | S12・S14・builtin App 台帳 |
 | F デプロイ・リファレンス | `03_deployment/01_installation.md`・`03_deployment/02_windows.md`・`03_deployment/03_running-24-7.md`・`03_deployment/05_troubleshooting.md`・`04_reference/01_cli-commands.md`・`04_reference/02_configuration-keys.md`・`04_reference/03_directory-layout.md` | S8・S20・S25・CLI 台帳 |

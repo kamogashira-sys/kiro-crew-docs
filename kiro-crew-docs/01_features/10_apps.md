@@ -5,17 +5,18 @@
 **出典**: <https://kiro.dev/docs/crew/apps/>（配下の各ページ、Page updated 表記あり）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**: `src/kiro_crew/apps/builtins/*/app.json`（全24件を機械抽出）
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
+**出典**: `src/kiro_crew/apps/builtins/*/app.json`（v0.14.0 は16件を機械抽出。`displayName`・`defaultEnabled` のみ解析）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0。v0.11.1 の24件は `fe6f5be`）
 **出典**（v0.3.0 時点の20件）: 同上（全20件を機械抽出。参照: 2026-08-22 / commit `21584ea` / 版 v0.3.0）
 
 ---
 
 ## 📑 このページの内容
 
-- [builtin App 24件](#builtin-app-24件)
+- [builtin App 16件](#builtin-app-16件)
 - [App SDKとマニフェスト](#app-sdkとマニフェスト)
 - [権限モデル（一部のみ強制）](#権限モデル一部のみ強制)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -27,53 +28,47 @@
 
 ---
 
-## builtin App 24件
+## builtin App 16件
 
-`src/kiro_crew/apps/builtins/` の v0.11.1 の実測で**24件**確認されています。`defaultEnabled: true` は **Command Bar（ディレクトリ名 `command_bar`）と Task Runner（`projects`）の2件**で、他22件は `defaultEnabled: false` の App Store で opt-in するアプリです。24件すべての `app.json` に `defaultEnabled` のキーがあります。
+`src/kiro_crew/apps/builtins/` の v0.14.0 の実測（commit `648afb5`）で**16件**確認されています。**`defaultEnabled: true` は0件**で、16件すべての `app.json` に `defaultEnabled: false` が明記されています（App Store で opt-in するアプリです）。v0.11.1 の実測は24件で、`command_bar`（Command Bar）と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件は `agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects` です。残る16件の表示名は v0.11.1 の記録と全件一致しました（追加0件・改名0件）。
 
-v0.11.1 の実測と、v0.12.2 の仕様書の記述が一致します。`modules/app-kit-platform.md` 2193-2196行（v0.12.2。v0.11.1 では 1762-1765行）は、既定有効の builtin を `manager._DEFAULT_ON_BUILTINS` として `projects`（Task Runner）と `command-bar`（Command Bar。サイドバーの項目を足さず、クイック検索の操作を置き換える）の 2 件と記述します。`modules/command-bar.md` 1-14行は、Command Bar は `defaultEnabled` が TRUE で、機能の設定キーはなく、App の有効状態がスイッチだと記述します。
+仕様書 `modules/app-kit-platform.md` は、v0.14.0 では次のように記述します（裁定しません）。
 
-> **v0.12.2 の件数は未確認です**（`src/` の解析が必要。本サイトは v0.12.2 の `src/` を解析していません）。v0.12.2 の仕様書（`modules/app-kit-platform.md` 707-712行）は、`builtin` は「閉じた集合で、空にしていく途中」にあり、新しい名前は加わらず、パッケージに残る built-in は同じ形で外部リポジトリへ移されると記述します（[v0.12.2での変更](#v0122での変更)）。v0.12.0〜v0.12.2 の CHANGELOG に、built-in の削除・移動の記述は見つかりません。
+- 2756-2759行: `manager._DEFAULT_ON_BUILTINS` は現在空で、`command-bar` と `projects`（Task Runner）は core の設定になった
+- 9093-9094行: `personal_shopper`・`project_scaffolder`・`meetings`・`pptx_maker`・`agent_worlds` の5件は、wheel にコピーを持たず pin 行だけを持つ app
+- 9639-9690行（「Folding a built-in into core」）: `command-bar`（`dashboard.command_bar_enabled`）・`projects`（Task Runner。`taskrunner.enabled`）・`channels`（`dashboard.channels_enabled`、既定オフ）は core の機能に統合され、App ではなくなった。Command Bar は `modules/command-bar.md` 1-12行で、バックエンドを持たないダッシュボードの quick-search ランチャーと記述される（スイッチは Settings > Display > View。v0.12.2 は builtin App Store app）
 
-> **件数の履歴**: v0.3.0（`21584ea`）の full clone での実測は20件で、既定有効は Task Runner の1件のみでした。**v0.11.1 の実測で、4件（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）が加わった24件になっています。この4件がどの版で加わったかは未確認です**（本サイトが `src/` を実測したのは v0.3.0 と v0.11.1 の2点で、間の版の `src/` は取得していません）。以前の本ページは、Command Bar と AWS Control が表の20件に含まれないと書いていました。v0.11.1 の実測では、両方とも24件に含まれます。
+CHANGELOG 0.14.0 節 147行（「Apps」）は、Notes・Code Review Sage・Agent Worlds・Ops Mission Control・Meetings・PPTX Maker が own repositories から更新されると記述します。このうち Notes（`md_notebook`）・Code Review Sage・Ops Mission Control は v0.14.0 の `builtins/` にまだあります。CHANGELOG の記述と `builtins/` の実測の関係は、一次情報から確定できません（未確認）。8件が `builtins/` から無くなった版と経緯も未確認です（`src/` の他の部分を解析していません）。
 
-**出典**（builtin App の実測）: KiroCrew v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json`（全24件を機械抽出。本サイトが `src/` を解析したのは、この builtin App の実測だけです）
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
-**出典**（既定有効の builtin）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/app-kit-platform.md>
-（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。2193-2196行）
-**出典**（Command Bar）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/command-bar.md>
-（参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1。1-14行）
+> **件数の履歴**: v0.3.0（`21584ea`）は20件（既定有効は Task Runner の1件）、v0.11.1（`fe6f5be`）は24件（既定有効は Command Bar と Task Runner の2件。追加4件の `aws_control`・`command_bar`・`design_tweak`・`project_scaffolder` の導入版は未確認）、v0.14.0（`648afb5`）は16件（既定有効は0件）です。v0.12.2 は `src/` を解析していません。
+
+**出典**（builtin App の実測）: KiroCrew v0.14.0 の `src/kiro_crew/apps/builtins/*/app.json`（16件を機械抽出。本サイトが `src/` を解析したのは、この builtin App の実測だけです）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（core への統合）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/app-kit-platform.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/command-bar.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 > **ディレクトリ名と表示名が異なるものがあります**: `projects`→**Task Runner**／`file_explorer`→**Files**／`md_notebook`→**Notes**／`auto_research`→**Research Lab**／`project_scaffolder`→**Create Folders From Project**
 
-> **概要欄の時点**: 下表の概要は v0.11.1 の `app.json` の `description` に基づきます。v0.3.0 時点の20件の表示名と `description` の先頭50文字は、v0.11.1 の `app.json` と全件一致しました。追加4件の概要は、`description` の要約です。
+> **概要欄の時点**: 下表は v0.14.0 の16件です。概要は v0.11.1 の `app.json` の `description` に基づきます。v0.3.0 時点の20件の表示名と `description` の先頭50文字は、v0.11.1 の `app.json` と全件一致しました。追加4件の概要は、`description` の要約です。
 
 | # | ディレクトリ名 | 表示名 | 既定有効 | 概要 |
 |---|--------------|-------|:---:|------|
-| 1 | `agent_worlds` | Agent Worlds | – | 稼働中のエージェントをアニメーションのピクセルワールドのキャラクターにする |
-| 2 | `auto_improvement` | Auto-Improvement | – | GitHubリポジトリを変更する前に測定する。measurement-firstの自己改善 |
-| 3 | `auto_research` | Research Lab | – | 複数サイクルの調査キャンペーンを実行し続ける |
-| 4 | **`aws_control`** | **AWS Control** | – | Kiro Crew が使える AWS アカウントを、アカウントごとの状態表示つきで一覧する。S3 を使ったクラウドドライブ（ファイル・クラウド artifact ライブラリ・バックアップ）と期限付きの共有リンクを備える。有料サービスは課金の前に確認を求める |
-| 5 | `channels` | Channels | – | 複数のエージェントが問題に取り組む共有ルーム |
-| 6 | `code_review_sage` | Code Review Sage | – | GitHubのPull Requestを深くレビューし、変更点を判定する |
-| 7 | **`command_bar`** | **Command Bar** | **✅ 有効** | クイック検索（Cmd+K / Ctrl+K）をランチャーに置き換える。有効な間は、知識・スキル・プロンプトの検索は使えない |
-| 8 | `crew_companion` | Crew Companion | – | 作業のペースを整えるデスクトップコンパニオン |
-| 9 | `design_critique` | Design Critique | – | 同僚に見せる前に実行できるデザイン批評 |
-| 10 | **`design_tweak`** | **Design Tweak** | – | ライブのアプリプレビュー上で要素を視覚的に選び、ソースに対応づけた編集依頼にしてエージェントに渡す |
-| 11 | `dev_fleet` | Dev Fleet | – | Kiro Crew自身の開発作業のためのコントロールパネル |
-| 12 | `file_explorer` | **Files** | – | Kiro Crewが動作するマシン上のファイルを閲覧・読み込み |
-| 13 | `issue_radar` | Issue Radar | – | 記憶するIssueトリアージアシスタント |
-| 14 | `md_notebook` | **Notes** | – | gitリポジトリに保存されるMarkdownノートブック |
-| 15 | `meetings` | Meetings | – | AI会議アシスタント。ライブ会議を文字起こし |
-| 16 | `mochi` | Mochi | – | 画面上に常駐するデスクトップコンパニオン |
-| 17 | `ops_mission_control` | Ops Mission Control | – | 自律的な運用初動対応者。アラーム・ページを監視 |
-| 18 | `papyrus` | Papyrus | – | ライブPDFプレビュー付きのLaTeX論文エディタ |
-| 19 | `personal_shopper` | Personal Shopper | – | 実店舗を調査するパーソナルアドバイザー |
-| 20 | `pptx_maker` | PPTX Maker | – | チャットで説明したデッキから実際の.pptxを生成 |
-| 21 | **`project_scaffolder`** | **Create Folders From Project** | – | プロジェクトのディレクトリを指すと、中のサブプロジェクトを見つけ、それぞれに対応するサイドバーのフォルダを作る。スキャンは読み取り専用で、作る前に一覧から選べる |
-| 22 | **`projects`** | **Task Runner** | **✅ 有効** | マルチステップの作業を渡し、無人で完了まで実行させる |
-| 23 | `spec_builder` | Spec Builder | – | Kiro Crew内での仕様駆動開発 |
-| 24 | `workflows` | Workflows | – | 動的ワークフロー（Pythonスクリプト等）の作成・実行・観察 |
+| 1 | `auto_improvement` | Auto-Improvement | – | GitHubリポジトリを変更する前に測定する。measurement-firstの自己改善 |
+| 2 | `auto_research` | Research Lab | – | 複数サイクルの調査キャンペーンを実行し続ける |
+| 3 | **`aws_control`** | **AWS Control** | – | Kiro Crew が使える AWS アカウントを、アカウントごとの状態表示つきで一覧する。S3 を使ったクラウドドライブ（ファイル・クラウド artifact ライブラリ・バックアップ）と期限付きの共有リンクを備える。有料サービスは課金の前に確認を求める |
+| 4 | `code_review_sage` | Code Review Sage | – | GitHubのPull Requestを深くレビューし、変更点を判定する |
+| 5 | `crew_companion` | Crew Companion | – | 作業のペースを整えるデスクトップコンパニオン |
+| 6 | `design_critique` | Design Critique | – | 同僚に見せる前に実行できるデザイン批評 |
+| 7 | **`design_tweak`** | **Design Tweak** | – | ライブのアプリプレビュー上で要素を視覚的に選び、ソースに対応づけた編集依頼にしてエージェントに渡す |
+| 8 | `dev_fleet` | Dev Fleet | – | Kiro Crew自身の開発作業のためのコントロールパネル |
+| 9 | `file_explorer` | **Files** | – | Kiro Crewが動作するマシン上のファイルを閲覧・読み込み |
+| 10 | `issue_radar` | Issue Radar | – | 記憶するIssueトリアージアシスタント |
+| 11 | `md_notebook` | **Notes** | – | gitリポジトリに保存されるMarkdownノートブック |
+| 12 | `mochi` | Mochi | – | 画面上に常駐するデスクトップコンパニオン |
+| 13 | `ops_mission_control` | Ops Mission Control | – | 自律的な運用初動対応者。アラーム・ページを監視 |
+| 14 | `papyrus` | Papyrus | – | ライブPDFプレビュー付きのLaTeX論文エディタ |
+| 15 | `spec_builder` | Spec Builder | – | Kiro Crew内での仕様駆動開発 |
+| 16 | `workflows` | Workflows | – | 動的ワークフロー（Pythonスクリプト等）の作成・実行・観察 |
 
 ## App SDKとマニフェスト
 
@@ -81,7 +76,7 @@ v0.11.1 の実測と、v0.12.2 の仕様書の記述が一致します。`module
 
 ## 権限モデル（一部のみ強制）
 
-> **重要**: v0.12.2 の `security.md` は、マニフェストの `permissions` について「`mcpTools` enforced on app agents, rest advisory」と記述し、状態を「Partly enforced」とします（961・4041-4043行）。強制されるのは、`permissions.mcpTools` が空でない App の**自身のエージェント**に対する `mcpTools` の絞り込みだけです。エージェントを組み立てるとき、App が宣言していないホスト管理（`kirocrew-*`）のツールを `managedToolPolicy.exclude` に書き、ツール名を読めない管理対象サーバは `managedToolPolicy.excludeServers` で丸ごと外します。制限は SEL の `app_mcp_tools_restricted` に記録されます（同 961行、`architecture/app-platform-trust-model.md` 19-27行）。
+> **重要**: v0.12.2 の `security.md` は、マニフェストの `permissions` について「`mcpTools` enforced on app agents, rest advisory」と記述し、状態を「Partly enforced」とします（961・4041-4043行。v0.14.0 の `security.md` では 2130行・7010行で、記述は同じです。`validate_permissions`／`format_permissions_summary` が配線されていない旨も 2130行に残っています）。強制されるのは、`permissions.mcpTools` が空でない App の**自身のエージェント**に対する `mcpTools` の絞り込みだけです。エージェントを組み立てるとき、App が宣言していないホスト管理（`kirocrew-*`）のツールを `managedToolPolicy.exclude` に書き、ツール名を読めない管理対象サーバは `managedToolPolicy.excludeServers` で丸ごと外します。制限は SEL の `app_mcp_tools_restricted` に記録されます（同 961行、`architecture/app-platform-trust-model.md` 19-27行）。
 >
 > 強制されないのは、ホストのデフォルトエージェントで動くセッション（`agent:` なしの cron）、空の `mcpTools`（無制限）、`network`、`memory`、Gateway 内の App コードです。`apps/permissions.py` の `validate_permissions`／`format_permissions_summary` は配線されていません（同）。`app-kit/manifest-reference.md` 1721-1722行も、Gateway 内で読み込まれる App コードについて「Most fields remain advisory」と記述します。
 >
@@ -105,6 +100,8 @@ v0.11.1 の実測と、v0.12.2 の仕様書の記述が一致します。`module
 - App Store から有効にするときは、その App だけを信頼するかを確認されます。**Settings → Security → Third-party apps** は付与の一覧と取り消し、全サードパーティ App を信頼するスイッチ（`agent.apps_allow_third_party`）を持ちます（`app-kit/publishing-guide.md` 301-306行・678-680行。v0.12.2）
 - per-app の信頼付与は CHANGELOG.md v0.2.0節（v0.9.0 のファイルでは 2576行）から存在します
 
+> **v0.14.0 で解消しました**（下の「v0.14.0での変更」）。以下は v0.12.2 までの食い違いの記録です。
+>
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 実行コードを持たない App（agent と skill だけの App）の `enable` について、`app-kit/getting-started.md` 156-161行（v0.12.2。v0.11.1 では 156-160行）は「Enable refuses every app that is not built in, even one that ships only an agent and a skill」と記述します。`app-kit/publishing-guide.md` 373-376行（v0.12.2。v0.11.1 では 365-368行、v0.9.0 では 351-354行）は、拒否されるのは実行コードの面で、agents・skills・MCP サーバ宣言・cron 定義・UI バンドルなどの非実行リソースは影響を受けないと記述します。
 
 ### 信頼の前提: App のコードは Gateway と同じ権限で動く
@@ -115,10 +112,10 @@ App の実行コードが承認され有効になると、その App のバッ�
 
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - **公式 `apps`**（Page updated 2026-10-12。v0.12.2 の固定時点でも sha256 が同じで本文は変わりません。128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行）
+> - **公式 `apps`**（Page updated 2026-10-12。v0.12.2 の固定時点でも sha256 が同じで本文は変わりません。128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行） 公式 `apps/manifest`（Page updated 2026-11-18）213行も「Advisory today, not fully enforced. Only `permissions.api` is enforced right now」と記述します（v0.14.0 の固定時点）。
 > - **`security.md` 961・4041-4043行**（v0.12.2）: 「`mcpTools` enforced on app agents, rest advisory」。`mcpTools` が空でない App の自身のエージェントについては強制される
 > - **`architecture/app-platform-trust-model.md` 17-29行**（v0.12.2）: `permissions.cron`・`events`・`spawn`・`storage`・`jobs` は `AppContext` に載る SDK オブジェクトだけを決める。空でない `permissions.mcpTools` は App 自身のエージェントを絞る。ツールの面の絞り込みで、プロセスの境界ではない。インポート・ファイルシステム・ネットワーク・サブプロセスの使用は、どちらの仕組みも制限しない
-> - **`app-kit/manifest-reference.md` 1721-1722行**（v0.12.2）: Gateway 内で読み込まれる App コードについて、ほとんどのフィールドは advisory のまま。`validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されておらず、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる
+> - **`app-kit/manifest-reference.md` 1721-1722行**（v0.12.2。v0.14.0 では 2243-2246行で同じ記述）: Gateway 内で読み込まれる App コードについて、ほとんどのフィールドは advisory のまま。`validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されておらず、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる
 >
 > 公式は `mcpTools` を advisory と書き、v0.12.2 の仕様書は App 自身のエージェントに対して強制されると書きます。v0.11.1 の `security.md` と `manifest-reference.md` の食い違い（「neither enforced nor even surfaced today」と `format_permissions_summary` の記述）は、v0.12.2 の `security.md` にその表現がなくなったため、同じ形では残っていません。
 
@@ -132,6 +129,22 @@ App の実行コードが承認され有効になると、その App のバッ�
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/publishing-guide.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。301-306・373-376・678-680行）
 
+## v0.14.0での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。builtin App の件数と既定は上の「[builtin App 16件](#builtin-app-16件)」を参照してください。
+
+- **App の更新**: Notes・Code Review Sage・Agent Worlds・Ops Mission Control・Meetings・PPTX Maker は、それぞれ専用のリポジトリから Kiro Crew とは別に更新される、と CHANGELOG 0.14.0節 147行が記述します。データ・付与済みの権限・cron は保たれます（`builtins/` の実測との関係は未確認です）
+- **App が使えるサイト**: インストール済み App の詳細ページに **Browsing sites** が加わり、App のエージェントがブラウザで使うサイトを追加・削除・オフにできます。App Store は、このコンピュータの `gh` のサインインで非公開の GitHub レジストリを読めます（同 148行）
+- **App 開発者向け**: `memory.provider.mode`（App が Crew のメモリをメモリプロバイダとして提供）、`permissions.kiroOperations`、`permissions.chatLaunch`、`kirocrew app startup <name>`（承認した起動時モジュール）、`agentReadOnlyDirs` など（CHANGELOG 0.14.0節 149行・0.13.0節 380-385行）。マニフェストの詳細は公式 `apps/manifest/`（Page updated 2026-11-18）を参照してください
+- **解消した食い違い（実行コードを持たない App の `enable`）**: v0.14.0 の `app-kit/getting-started.md` 170-174行と `app-kit/publishing-guide.md` 318-320行・390-399行は、どちらも「`enable` は built-in でない App を、信頼されるまで拒否する」と記述し、拒否の範囲は App 全体で、agents・skills・MCP サーバ宣言・cron 定義も登録されないと書いています。`architecture/app-platform-trust-model.md` 69-75行も同じ範囲を記述します。v0.12.2 は両文書が食い違っていました
+- **解消した食い違い（`kirocrew-client` の入手方法）**: 公式 `apps/sdk/`（Page updated 2026-11-25。16・60行）は、ソースのチェックアウトから `python -m pip install -e <KiroCrew>/packages/kirocrew-client-py` でインストールする手順を記述します。v0.12.2 の公式は `pip install kirocrew-client` でした
+- **MCP App がチャットへ送るメッセージの上限**: `mcp-apps.md` 121行は「a 16,384-character total-text cap」と記述し、公式 `apps/` 46行の16,384文字と数値・単位が一致します。3秒に1通・1つの App から20通の値は、仕様書では定数名（`_SpoolRateLimiter`・`_MESSAGE_MAX_PER_SPOOL`）で言及されるだけで、値が書かれていません
+- **署名ヘッダの名前の食い違いは継続**: 公式 `apps/` 101行は `X-Crew-Proxy`、`app-kit/api-reference.md` 3623・3644・3663行は `X-KiroCrew-Proxy`（v2 は 3678-3679行の `X-KiroCrew-Proxy-Nonce`・`X-KiroCrew-Proxy-V2`）です
+- **権限モデル**: 公式 `apps/manifest/`（213行）は「Advisory today, not fully enforced. Only `permissions.api` is enforced right now」、`security.md` 2130行・7010行は `mcpTools` が App 自身のエージェントに対して強制されると記述します。食い違いは継続しています
+
+**出典**: <https://kiro.dev/docs/crew/apps/>（Page updated 2026-10-12）、<https://kiro.dev/docs/crew/apps/sdk/>（Page updated 2026-11-25）、<https://kiro.dev/docs/crew/apps/manifest/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.2での変更
 
 v0.11.2・v0.12.0・v0.12.1・v0.12.2 の変更のうち、本ページの範囲のものです。**CHANGELOG に説明があるものは行を示します。それ以外は v0.12.2 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。
@@ -143,7 +156,7 @@ v0.11.2・v0.12.0・v0.12.1・v0.12.2 の変更のうち、本ページの範囲
 ### built-in App の方針
 
 - Kiro Crew は built-in App を新規に受け付けません。すべての App は、公式レジストリ（`kirodotdev/KiroCrewApps`）に載る専用の GitHub リポジトリに置かれます。パッケージに残る built-in は、利用者の記録・データ・有効状態を保ったまま、段階的に同じ形へ移されます（`app-kit/publishing-guide.md` 394-404行、`app-kit/getting-started.md` 417-420行、`app-kit/README.md` 3-7行、`modules/app-kit-platform.md` 707-712行）
-- 現在の built-in App の件数は、この記述では変わりません。v0.12.2 の件数は `src/` の解析が必要で、未確認です
+- built-in App の件数は、v0.14.0 の `src/` 実測で16件です（上の「[builtin App 16件](#builtin-app-16件)」）。v0.12.2 の件数は未実測です
 
 ### マニフェストの署名とリバースプロキシの署名
 
@@ -169,9 +182,9 @@ v0.11.2・v0.12.0・v0.12.1・v0.12.2 の変更のうち、本ページの範囲
 
 v0.10.0・v0.11.0・v0.11.1 の変更のうち、本ページの範囲のものです。CHANGELOG に説明があるものは行を示します。**それ以外は v0.11.1 タグの仕様書で確認したもので、CHANGELOG・Release 本文は説明していません**。
 
-### builtin App が24件になった
+### builtin App が24件になった（v0.11.1 時点。v0.14.0 は16件）
 
-上記「[builtin App 24件](#builtin-app-24件)」を参照してください。追加の4件（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版は未確認です。
+上記「[builtin App 16件](#builtin-app-16件)」を参照してください。追加の4件（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版は未確認です。
 
 ### App の信頼と権限
 
@@ -221,14 +234,16 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 
 ### App 向けリバースプロキシの上限
 
-`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行、v0.12.2 では 1748行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
+`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行、v0.12.2 では 1748行、v0.14.0 では 3614行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
 
 - SSE 以外の応答（仕様書の表現は「ordinary response」）は**合計 30 秒**で打ち切られます
 - `text/event-stream` の応答に合計時間の上限はありませんが、**60 秒以内にイベントまたは `:` コメントを出さないと切断**されます
-- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）（`app-kit/api-reference.md` の v0.12.2 では 1490・1762・1800行、v0.11.1 では 1178・1442・1473行）
+- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）（`app-kit/api-reference.md` の v0.14.0 では 3307・3628行、v0.12.2 では 1490・1762・1800行、v0.11.1 では 1178・1442・1473行）
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 署名ヘッダの名前について、公式 `apps`（Page updated 2026-10-12）101行は `X-Crew-Proxy: <timestamp>:<hmac-sha256>` と記述し、リポジトリの `app-kit/api-reference.md`（v0.9.0 では 1074・1088・1107行、v0.11.1 では 1437・1451・1470行、v0.12.2 では 1757・1778・1797行）と `dev-fleet.md`・`md-notebook.md` は `X-KiroCrew-Proxy` と記述します（v0.7.2 でも同様）。v0.11.1 以降、`backend.signedPrincipal` を有効にした App に限り、別のヘッダ `X-KiroCrew-Principal` も付きます（[v0.11.1での変更](#v0111での変更)）。v0.12.2 では、v1 の `X-KiroCrew-Proxy` に加えて、リプレイ耐性のある `X-KiroCrew-Proxy-V2` と `X-KiroCrew-Proxy-Nonce` も付きます（[v0.12.2での変更](#v0122での変更)）。
 
+> **v0.14.0 で解消しました**（下の「v0.14.0での変更」）。以下は v0.12.2 までの食い違いの記録です。
+>
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** Python クライアント `kirocrew-client` の入手方法について、公式 `apps/sdk`（Page updated 2026-09-25）16・59行は「`pip install kirocrew-client`」と記述します。リポジトリの `app-kit/api-reference.md`（v0.9.0 では 28-31・848-854行、v0.11.1 では 18・1187行、v0.12.2 では 18・1500行）は、PyPI に公開されておらず `pip install kirocrew-client` は動かない（ソースチェックアウトからのインストールのみ）と記述します（v0.7.2 の同ファイルも「not published to PyPI」）。
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/api-reference.md>
@@ -278,6 +293,8 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 - 仕様書（`modules/mcp-apps.md` 113-127行）: 応答の `{isError: false}` は「受け付けた」という意味で、配信の確認ではありません（Gateway の再起動で待機中のエントリは取り除かれ、待機中に封じ込め設定が変わると落ちることもあります）。非テキストのブロックは受理されず拒否されます
 - **対象**: stub 経由の stdio MCP サーバの描画が前提です（`mcp-apps.md` 3-5行。stub は MCP Management で設定。v0.11.1 以前は Developer Mode が必要で、v0.12.0 で Developer Mode は廃止（[08_mcp-integration.md](08_mcp-integration.md#v0122での変更)）。[08_mcp-integration.md](08_mcp-integration.md#共有-mcp-バックエンドの-stub-レビューdeveloper-mode) 参照）
 
+> **v0.14.0 で一部が一致しました**（下の「v0.14.0での変更」。文字数の上限は一致し、送信間隔と通数は仕様書に値がありません）。以下は v0.12.2 までの記録です。
+>
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 上限について、公式 `apps` 46行は「16,384 characters, one message per three seconds, and 20 messages from one rendered app」と記述します。仕様書 `mcp-apps.md` 119行（v0.11.1 でも同じ）は「a 16 KiB total-text cap」と記述し（バイトと文字で単位が異なります）、3 秒・20 通の数値は定数名（`_MESSAGE_MAX_PER_SPOOL` など）で言及するだけで、値を書いていません。
 
 **出典**: <https://kiro.dev/docs/crew/apps/>（Page updated 2026-10-12。「Apps sending text into chat」節）
@@ -394,7 +411,7 @@ v0.3.0のCHANGELOG（93行）は「**### Two new apps, and a store worth browsin
 
 ## 未確認事項
 
-- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版と、v0.12.2 の builtin App の件数**: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版と v0.12.2 の `src/` は解析していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 24件](#builtin-app-24件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
+- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版と、v0.12.2 の builtin App の件数**（v0.14.0 の件数は16件で確定。以下は v0.12.2 までの記述）: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版と v0.12.2 の `src/` は解析していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 24件](#builtin-app-16件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
 - `minCrewVersion`（旧キー名）を書いたマニフェストの扱い（v0.12.2 の公式・仕様書のどちらにも記載なし）
 - `kirocrew app init <name> [--ui] [--backend] [--cron]`（雛形の生成）は `app-kit` のドキュメント（`getting-started.md` 12-17行ほか）にだけ現れ、`modules/cli.md` と公式には記載がありません。本ページでは扱いません
 - App の権限モデル（公式と v0.12.2 の仕様書の差を含む）、MCP App の送信上限、リバースプロキシのヘッダ名、`kirocrew-client` の入手方法は、出典間で記述が異なります（上記の各 ⚠ を参照）

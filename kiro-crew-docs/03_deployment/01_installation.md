@@ -15,7 +15,9 @@
 **出典**（v0.11.1）: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-10-12）
 **出典**（v0.12.2での再検証: 既定ハーネスと kiro-cli の記述・Node.js の扱い・インストーラと実行中の Gateway・ソースインストールの位置づけ・AppImage・umask・`bedrock` extras・Browser Harness）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**（v0.12.2）: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20。本文の変更なし）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
+**出典**（v0.12.2）: <https://kiro.dev/docs/crew/installation/>（v0.12.2 の固定時点は Page updated 2026-10-20。本文の変更なし。v0.14.0 の固定時点は Page updated 2026-11-25 で、本文が変わっています）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
+**出典**（v0.14.0 での再検証・LTS・公式 installation/ の更新・内蔵 KAS エンジン）: <https://kiro.dev/docs/crew/installation/>、<https://kiro.dev/docs/crew/lts/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>（installation/ は Page updated 2026-11-25、lts/ は 2026-11-21）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -26,6 +28,7 @@
 - [チャネル（stable/insider/nightly）](#チャネルstableinsidernightly)
 - [Kiro Crew LTS（Enterprise Management 向け）](#kiro-crew-ltsenterprise-management-向け)
 - [前提要件](#前提要件)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -106,7 +109,7 @@ curl -fsSL https://download.crew.kiro.dev/cli.sh | sh -s -- --version 0.6.0
 > - 公式 `installation/` ページ（`docs_md/installation.md` 65行。Page updated 2026-10-20）: チャネルは `stable`・`insider`・`nightly`
 > - 公式 `lts/` ページ（Page updated 2026-11-11）: LTS は専用の `lts` チャネルから更新され、`cli.sh` の `--channel lts` で入れる
 >
-> 公式 `installation/` ページの本文は v0.11.1 の時点から変わっていません（sha256 が前回の固定時点と一致）。リポジトリの `install.md` は `--channel` の値として `insider` を例示し（182・190行）、`lts` には触れていません。
+> 公式 `installation/` ページの本文は、v0.12.2 の固定時点では v0.11.1 の時点から変わっていませんでした（sha256 が前回の固定時点と一致）。v0.14.0 の固定時点では Page updated 2026-11-25 で、sha256 が変わっています。リポジトリの `install.md` は `--channel` の値として `insider` を例示し（182・190行）、`lts` には触れていません。
 
 **出典**: <https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）
 **出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20）
@@ -137,6 +140,22 @@ curl -fsSL https://download.crew.kiro.dev/cli.sh | sh -s -- --version 0.6.0
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 出典（v0.8.0〜v0.10.0 の同梱の記述）: CHANGELOG.md v0.8.0節 214-218・666-668行（`99e6253`）、`docs/guides/install.md` 573-577行（`99e6253`）。
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.14.0での変更
+
+v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の公式ページ・ガイドで確認できた変更です。
+
+- **公式 `installation/` は更新されています**: Page updated は 2026-11-25 で、`.md` の sha256 も変わりました（前回の固定時点は 2026-10-20）。確認した範囲では、現行の本文に uv での channel 追従（69-83行）、「Updating Crew / Managed installs」（129-137行）、「Check stored configuration defaults」（153-157行）の節があります。前回の本文は手元になく、どの節が加わったかは特定していません。Node.js 22+ は16・85行、同梱の記述は17・21-25行、管理対象 venv のパス `~/.kiro/crew-venv` は65行、Source checkouts は139-143行です
+- **更新が自動で入ります（0.13.0〜0.14.0）**: 管理対象のインストールでは、owner が **Settings → About** の Update、更新ダイアログ、What's new、更新ピルのいずれかを押すと、同じチャネルの新しいリリースがホストの承認なしで入り、Restart が出ます。チャネルの切り替え・非公式のソース・ポリシー管理のインストールは従来どおり確認を求めます。**Settings → Notifications → Sources** に **Kiro Crew updates** が加わり、更新の通知だけをミュートできます（CHANGELOG 0.14.0節 62-66行・0.13.0節 271-276行）
+- **LTS（公式 `lts/` の記述の更新）**: 前提は US East (N. Virginia)（`us-east-1`）**または** Europe (Frankfurt)（`eu-central-1`）の、Enterprise Management がオンのプロファイルです。新しいプロファイルは両リージョンで Enterprise Management がオンで、既存のプロファイルは管理者が Controls へ移行した後にオンになります。配布物の URL は版 `0.2.0`（デスクトップアプリのリンクは `latest` に置き換えられる）、Remote Control はオフのままです。本ページの下の LTS の表の「US East だけ」「版 0.1.0」「既存・欧州のプロファイルは後日」は v0.12.2 時点の記述です。リポジトリ側には LTS の語がある箇所が複数あります（`docs/guides/install.md` 179行・717行の `EDITION=lts`、`README.md` 372行の「enterprise (LTS) build」、`harness-parity.md` 81行）。v0.12.2 の「見つかりませんでした」は成り立ちません。チャネル数などの食い違いは継続しています
+- **内蔵 KAS エンジンと kiro-cli**: `install.md` 748-751行は、内蔵 KAS エンジンを「Kiro CLI を必要としない代替」と記述し、パッケージ版（デスクトップアプリ・ワンライナー）は Kiro Crew にサインインしていれば内蔵エンジンを優先し、kiro-cli にだけサインインしているホストは kiro-cli を使い続けると書きます。「シャドウテスト」の語は v0.14.0 にありません。一方、`install.md` 41行の前提要件表は kiro-cli を「Required; see below」とし、公式 `features/agent-backends/` 23行は Kiro CLI を Default backend と記述します。両併記で、裁定しません
+- **食い違いは継続（行番号の更新）**: Node.js の下限（公式 `installation/` 22+ に対し、`install.md` 40行・`windows-install.md` 221行・`cli.md` 2092行は 22.12.0）、デスクトップアプリの kiro-cli 同梱（公式 17・21-25行は同梱、`install.md` 739-746行は「does not carry its own kiro-cli」）、`--version`（公式 62行は `--version 0.1.0` の例、`install.md` 209-213行は「minimum pinnable release is `0.1.2`」）、AppImage の FUSE（`install.md` 148・653行）
+- **`kirocrew update --release VERSION`**: リリースタグに detach したチェックアウトだけが対象で、そのタグだけを fetch して移ります（`cli.md` 403行・`install.md` 375-379行）
+
+- **`install.md` の行番号（v0.14.0）**: `--version` の最小版「The minimum pinnable release is `0.1.2`」は 209行（v0.12.2 は 195-199行。公式 `installation/` 62行は `--version 0.1.0` の例で、食い違いは継続）、管理対象 venv の更新と `crew-venv-<version>`・`crew-venv-current` の説明は 248-252行（v0.12.2 は 211-243行）、AppImage の「It needs FUSE present」は 148行・653行（v0.12.2 は 145行・578行。CHANGELOG の v0.7.0節は v0.14.0 タグの 2368行。食い違いは継続）、ログイン時起動の記述は 931-935行付近（v0.12.2 は 845-849行）
+
+**出典**: <https://kiro.dev/docs/crew/installation/>、<https://kiro.dev/docs/crew/lts/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

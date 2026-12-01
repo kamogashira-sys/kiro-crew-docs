@@ -14,7 +14,7 @@ Kiro Crew の導入方法と運用に関するセクションです。
 
 | ページ | 内容 |
 |-------|------|
-| [01_installation.md](01_installation.md) | 4つの導入経路・[Kiro Crew LTS](01_installation.md#kiro-crew-ltsenterprise-management-向け)（v0.12.2 の固定時点で公式 `lts/` ページあり） |
+| [01_installation.md](01_installation.md) | 4つの導入経路・[Kiro Crew LTS](01_installation.md#kiro-crew-ltsenterprise-management-向け)（v0.14.0 の固定時点で公式 `lts/` ページあり） |
 | [02_windows.md](02_windows.md) | Windows 専用の注意点 |
 | [03_running-24-7.md](03_running-24-7.md) | 常駐化・リモートホスト |
 | [04_security-hardening.md](04_security-hardening.md) | 導入時のセキュリティ設定 |

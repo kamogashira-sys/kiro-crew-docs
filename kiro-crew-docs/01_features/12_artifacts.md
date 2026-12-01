@@ -5,6 +5,8 @@
 **出典**: <https://kiro.dev/docs/crew/chat/artifacts/>・<https://kiro.dev/docs/crew/features/artifact-deploy/>（Page updated 表記あり）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・`canvas` の追加）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>。公式 `chat/artifacts/`・`features/artifact-deploy/` は Page updated 2026-09-12 のままです
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -13,6 +15,7 @@
 - [2つのArtifacts概念](#2つのartifacts概念)
 - [チャット内Artifacts](#チャット内artifacts)
 - [Artifact Deploy](#artifact-deploy)
+- [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -74,7 +77,7 @@
         └── …
 ```
 
-`kind` フィールドは `widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard` の 9 値のenumで（v0.9.0 は `dashboard` を除く 8 値）、保存時に呼び出し元が省略すると推論されます。`dashboard` は推論で返らず、呼び出し元が明示します（[v0.11.1での変更](#v0111での変更)）。`source` に保存される値は `chat`（既定）／`cron`／`subagent`／`manual`／`import`／`dashboard`／`slack`／`cli`／`task-runner`／`unknown` の **10 種**です。MCP の保存スキーマが明示的に受け付けるのは先頭の 5 種です（`artifacts.md` 251・1191-1200行。v0.11.1 では 246・1183行、v0.9.0 では 329・1122行）。v0.7.2 の仕様書は 5 種を記述していました。
+`kind` フィールドは `widget`／`html`／`markdown`／`svg`／`json`／`text`／`webapp`／`image`／`dashboard` の 9 値のenumで（v0.14.0 は `canvas` が加わって10値。下の「v0.14.0での変更」。v0.9.0 は `dashboard` を除く 8 値）、保存時に呼び出し元が省略すると推論されます。`dashboard` は推論で返らず、呼び出し元が明示します（[v0.11.1での変更](#v0111での変更)）。`source` に保存される値は `chat`（既定）／`cron`／`subagent`／`manual`／`import`／`dashboard`／`slack`／`cli`／`task-runner`／`unknown` の **10 種**です。MCP の保存スキーマが明示的に受け付けるのは先頭の 5 種です（`artifacts.md` 251・1191-1200行。v0.11.1 では 246・1183行、v0.9.0 では 329・1122行）。v0.7.2 の仕様書は 5 種を記述していました。
 
 **出典**（保存レイアウト・`kind`・`source`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。233-251・1191-1200行）
@@ -129,6 +132,15 @@ v0.7.2 の仕様書でも、`slug`・`name`・`description`・本文・保持バ
 ### TTLとreaper
 
 既定のTTL（72時間）のクリーンアップには**reaperスタック**（`install-reaper.sh`）— アカウント内のLambdaが期限切れのデプロイを削除します。これがない場合、有限TTLのデプロイは拒否されます（409）。
+
+## v0.14.0での変更
+
+- **`canvas`（10値目の `kind`）**: `artifacts.md` 331行は `kind` を `widget`・`html`・`markdown`・`svg`・`json`・`text`・`webapp`・`image`・`dashboard`・`canvas` の10値と記述し、検証表（1386行）も同じです。`canvas` は `.canvas` 拡張子から推論されます
+- **Canvas**: Artifacts ページに **New canvas** が加わりました。図形・付箋・コネクタ・テキストのホワイトボードで、操作のたびに保存され、エージェントも保存できます。専用のフルページで開きます（CHANGELOG 0.14.0節 12行）
+- 保存の上限（`slug` 80・`name` 200・`description` 2,000・`tags` 16個・`content` 25 MiB・`MAX_VERSIONS` 50・`MAX_AUTO_WIDGET_ARTIFACTS` 200）は、`artifacts.md` 1380-1389行で再確認しました（値は変わりません）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.2での変更
 

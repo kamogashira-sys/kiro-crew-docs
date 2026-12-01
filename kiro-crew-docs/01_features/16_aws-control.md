@@ -14,6 +14,8 @@
 **出典**（v0.12.2 での確認・Repository boundary・夜間バックアップの鍵なしスキップの報告。公式ページ `apps/aws-control/` は Page updated 2026-09-12 のまま）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/aws-control.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（builtin App 総数と既定の有効・無効の実測）: KiroCrew v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json`（commit `fe6f5be`。参照: 2026-11-01 / 版 v0.11.1）
+**出典**（v0.14.0 での builtin App の件数と既定の再測定）: KiroCrew v0.14.0 の `src/kiro_crew/apps/builtins/*/app.json`（16件。`aws_control` は `defaultEnabled: false`。公式 `apps/aws-control/` は Page updated 2026-09-12 のまま）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -53,7 +55,7 @@
 
 **このアプリは無効な状態で出荷されます（"It ships disabled by default"）。**
 
-v0.11.1 の builtin App 実測（`src/kiro_crew/apps/builtins/*/app.json`、`fe6f5be`）でも、`aws_control`（表示名 AWS Control）は既定で無効です。builtin App は全24件で、既定で有効なのは `command_bar` と `projects`（表示名 Task Runner）の2件だけです。v0.12.2 では `src/` を解析していないため、この件数と既定の有効無効は未測定です（公式 AWS Control ページは Page updated 2026-09-12 のまま、無効で出荷されると記述します）。
+v0.14.0 の builtin App 実測（`src/kiro_crew/apps/builtins/*/app.json`、`648afb5`）でも、`aws_control`（表示名 AWS Control）は既定で無効です。builtin App は全16件で、既定で有効なものは0件です（v0.11.1 の実測は24件で、`command_bar` と `projects`（表示名 Task Runner）の2件が既定で有効でした）。v0.12.2 は `src/` を解析しておらず未測定でした。v0.14.0 の件数と既定は上のとおりです（公式 AWS Control ページは Page updated 2026-09-12 のまま、無効で出荷されると記述します）。
 
 1. **Apps → Library** を開く
 2. **AWS Control** を見つけて **Enable** をクリック

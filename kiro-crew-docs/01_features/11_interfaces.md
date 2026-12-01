@@ -14,6 +14,8 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.12.2 での再検証・チャネル数の再測定・Slack code channels・スクリプトフック）: <https://kiro.dev/docs/crew/interfaces/slack/>・<https://kiro.dev/docs/crew/interfaces/teams/>・<https://kiro.dev/docs/crew/interfaces/webex/>・<https://kiro.dev/docs/crew/interfaces/wechat/>（いずれも Page updated 2026-10-22）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/slack-gateway.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/persistent-agent-channels.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・Crew API・headless gateway・Slack・Discord・Telegram・再起動が必要なチャネル設定・ターン上限）: <https://kiro.dev/docs/crew/interfaces/slack/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/interfaces/teams/>（Page updated 2026-11-25）、<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/slack-gateway.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/reference/crew-api/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -22,6 +24,7 @@
 - [1つのGateway・複数のサーフェス](#1つのgateway複数のサーフェス)
 - [メッセージングチャネル](#メッセージングチャネル)
 - [チャネルの振る舞い](#チャネルの振る舞い)
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -73,6 +76,69 @@ Kiro Crewは1つのGateway（単一のasyncioプロセス）が複数のサー�
 - **永続エージェントチャネル（Channels App）**: オーケストレーターが専門エージェントをチャネルのメッセージ・スレッド・@mention で調整する、永続的なマルチエージェントのワークスペースです。メッセージングチャネル（Slack 等）の設定とは別の機能で、UI は非表示の opt-in 組み込み App `channels`（`defaultEnabled: false`）です。`kirocrew app enable channels` で有効にします（`persistent-agent-channels.md` 3-7行、`99e6253`）
   - **記述の訂正**: 本サイトは以前、これを「チャネルとエージェントの長期的な紐付け」と記載していました。v0.7.2 の同仕様書の Overview（3-5行、`c67c506`）も同じ内容で、この誤りは v0.7.2 以前からのものです
 
+## v0.14.0 での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+> **語の使い分け**: 本ページの「bot」は、Slack アプリ・Discord の bot トークン・Teams の Bot Framework（公式 `interfaces/teams/` 11-19行）の意味です。Crew の Bot（永続エージェント）は [18_bots.md](18_bots.md) を参照してください。チャネルからの Bot の使用は、下の Slack の節にまとめています。
+
+### Crew API とヘッドレスの Gateway
+
+`docs/reference/crew-api/` は Kiro Crew 自身の文書で、`docs/reference/README.md` が例外として明記しています（`crew-api/README.md` 5行）。各エンドポイントに **Available now**（Gateway が提供）と **Planned** の表記があり、本ページは **Available now** のものだけを書きます。
+
+- **ヘッドレス起動**: `kirocrew gateway --headless`（または `kirocrew service install --headless`）で、ダッシュボードなしに Gateway と Crew API を起動します（CHANGELOG.md v0.14.0節 27-29行）
+- **認証**: `kirocrew token --bearer` が出す資格情報を、OpenAI 互換クライアントが `Authorization: Bearer` で送ります（`cli.md` 399行）
+- **Available now のエンドポイント**（`crew-api/README.md` の表。いずれも `preview` または `stable` の stability 表記があり、`preview` の形は変わることがあります）: `POST /v1/responses`（stream 可）・`GET /v1/responses/{id}`（完了したターンを30日読める。CHANGELOG の記述）・`GET /v1/responses/{id}/input_items`、`/v1/conversations` 系（作成・一覧・読み取り・更新・削除・`items`）、`GET /v1/models`、`GET /v1/crew/capabilities`、`GET /v1/crew/info`、`GET /v1/crew/events`、`GET /v1/crew/bots`。ほとんどが owner のみで、`/v1/models`・`/v1/crew/capabilities`・`/v1/crew/info`・`GET /v1/crew/bots` は owner と apps が使えます
+- **`dashboard.entry_port`**（既定オフ・再起動後に有効）: Crew API だけを、同じコンピュータのリバースプロキシ用に2つ目の loopback ポートで提供します
+- **無人のチャット**: `kirocrew chat --headless` は、ローカルの Gateway で1つのチャットを `--mode conductor`・`--approval-mode trust`・`--until-done`・`--timeout`（指定がなければ6時間。`0` は無制限）・`--budget`・`--json` で実行し、結果ごとに異なる終了コードで終わります。`--continue`・`--list`・`--resume <id>`・`--or-new` で端末のチャットを再開できます（CHANGELOG.md v0.14.0節 29-31行）
+
+Planned の項目は書きません。CLI の一覧は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) を参照してください。
+
+### Slack
+
+- **返信中のメッセージは既定で steer**: Slack で返信中に送ったメッセージは、実行中の返信に折り込まれます（フックの矢印のリアクション）。`!queue <msg>` は返信の後に答え、`!steer <msg>` は steer を強制します。`messaging.queue_mode` を `queue` にすると以前のキューの動作です（CHANGELOG.md v0.14.0節 41行。`messaging.md` 2193-2196行）
+- **チャンネルと Bot**: `!channel bot <name>` は1つの Bot にチャンネルのすべてのスレッドへ答えさせ、`!bot <name>`・`!bot off` はスレッドを Bot のチャットにつなぎます。`!conductor` は `slack.thread_conductor`（既定オフ・ダッシュボードのスイッチなし）がオンのとき、スレッドを Conductor スレッドにします（CHANGELOG.md v0.14.0節 42-43行）。`!trust [on|off|status]` もあります（`slack-gateway.md` 1740行）
+- **Share Slack access**（既定オフ）: Slack のメールまたはプロフィールリンクで追加した人が、Crew の Slack bot を使えるようにします（CHANGELOG.md v0.14.0節 53行）
+- **セットアップ**: **Settings → Messaging Channels → Slack** に **Setup wizard**・**Claim in Slack**・**Copy manifest** があります（同 52行）。0.13.0 以降は **Reconnect** があります
+- **セッション一覧**: Slack で始まった会話は、既定ではダッシュボードのセッション一覧に出ません。**Show Slack conversations in the session list** をオンにすると Slack フォルダに入ります。Slack では引き続き使え、History と検索には出ます（同 54行）
+- **code channels**: 下の「Slack code channels」の節を参照してください
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（code channel の承認モードを変えるコマンド）
+> - **公式 `interfaces/slack/`**（163行）と **`slack-gateway.md`** 3452行: `/kirocrew approval normal|reads|trust`
+> - **CHANGELOG.md v0.13.0節** 360行: 「`/kirocrew trust ask|reads|all`」
+
+公式の Slash command 表（59-70行）には `/kirocrew approval` も `/kirocrew trust` もありません。Bang commands 表（72-81行）にも `!bot`・`!channel`・`!conductor`・`!trust` はありません。これらは仕様書・CHANGELOG にだけ記述があるコマンドです。
+
+### Slack code channels（公式ページに記述あり）
+
+v0.12.2 の本ページは、公式 `interfaces/slack/` にこの機能の記述が見つからないと書いていました。v0.14.0 の公式 `interfaces/slack/`（156-165行「Code channels」。Page updated 2026-11-18）に記述があります。
+
+- **有効化**: Slack パネルの **Code channels**（`slack.code_channels`・既定オフ）。アプリマニフェストに `code_channels:manage`・`chat:write.customize`・`canvases:write`・`channels:write.invites`・`groups:write.invites` のスコープが加わるため、更新後に Slack アプリを再インストールします。ワークスペースで Slack code channels が有効である必要もあります
+- **0.13.0 以降**: git リポジトリの code channel は専用の作業ツリーで動き、**Slack code channel** のバッジが付きます。最初のメッセージにエージェントの選択と、owner 向けの **Approval mode** のメニューがあります。**Let code channels start helper agents** は、公式 164行では既定オフです
+- **0.14.0**: pinned の作業ボード、Workers タブ、**Create PR** ボタン、**Always use conductor mode**（既定オフ）。Code channels をオンにすると **Let code channels start helper agents** もオンになります。Stop・`!stop` はヘルパーも止めます（CHANGELOG.md v0.14.0節 47-48行）。公式 164行は helper の既定を「off by default」と記述し、CHANGELOG 0.14.0節 48行は Code channels をオンにすると同時にオンになると記述しています。裁定しません
+
+仕様書のゲートは、`slack.code_channels` がオンで bot が `code_channels:manage` を持つことです（`slack-gateway.md` 1886-1892行）。
+
+### Discord・Telegram・その他（CHANGELOG の記述）
+
+CHANGELOG.md v0.14.0節 74-78行・v0.13.0節 351-356行に、Discord の Stop ボタン、スラッシュコマンドの応答が実行者だけに返ること、`/agent`・`/model`・`/sessions`・`/bot` の候補表示、フォーラムチャンネルの投稿への応答、Message Content intent がオフのときの警告などが載っています。本サイトは個々の項目を公式ページで確認していません（未確認）。公式 `interfaces/teams/` は Page updated が 2026-11-25 に更新されています。差分の内容は確認していません（未確認）。
+
+### 再起動が必要なチャネル設定（食い違いの形が変わった）
+
+v0.14.0 の `messaging.md` 1286-1295行は、再起動が必要な例外を **2つ**（`whatsapp.db_path`・`config_dir/.env` の資格情報。「they are the whole list」）と記述します。`slack.command` は例外から外れ、`slack-gateway.md` 2217-2220行が「`slack.command` is live」、`messaging.md` 4085-4089行が「saves the returned name as `slack.command` (live, no restart)」と記述します（v0.12.2 は `slack.command` を `restart=True` の例外に挙げていました）。`dm_scope` の `restart=True` は 1188行です。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+> - **公式 `configuration/`**（9行。Page updated 2026-11-19）: Slack のスラッシュコマンドと `mcp.honour_auto_approve` に **Changes need a restart** のバッジが付く
+> - **`messaging.md`**（v0.14.0）: `slack.command` は live（再起動不要）
+
+### チャネル数（S13）
+
+値は変わりません。公式 `interfaces/` 7-9行は10チャネル、公式 `configuration/` 25行は7チャネル、`README.md` 383行は10リンク、`messaging.md` 1121行・7037行は「all ten channels」です。同 4273行の「all nine DM channels」は DM を持つチャネルの数で、総数の記述ではありません。`messaging.md` に「eleven」の語はありません。
+
+### 自分自身に応答する会話の一時停止
+
+1時間に90ターンの記述は、`messaging.md` 822-836行「Channel turn ceiling」にあります。詳細は [03_chat.md](03_chat.md) の「ターンの上限」を参照してください。v0.12.2 の `messaging.md` にも同じ節があり、本ページの前回の「見つかりません」は誤りでした。
+
 ## v0.12.0 以降の変更
 
 v0.12.0〜v0.12.2 の CHANGELOG と v0.12.2 の仕様書・公式ページで確認できた、チャネルに関わる変更です（v0.11.2 は CHANGELOG に版節がありません）。
@@ -96,11 +162,11 @@ v0.12.0〜v0.12.2 の CHANGELOG と v0.12.2 の仕様書・公式ページで確
 
 ### 公式チャネルページの更新
 
-公式 `interfaces/slack/`・`interfaces/teams/`・`interfaces/webex/`・`interfaces/wechat/` は、v0.12.2 の固定時点でいずれも Page updated 2026-10-22 です（前回の固定時点では Slack・Teams が 2026-10-20、Webex・WeChat が 2026-09-25）。`interfaces/discord/`（2026-09-25）・`interfaces/telegram/`（2026-10-20）・`interfaces/wecom/`（2026-10-12）・`interfaces/`（2026-09-30）は前回と同じです。前回の公式ページ本文は保存していないため、更新の範囲は判定できません。現行本文は、本ページが記述する Slack の自動リンク（公式 `slack/` の「Connect new sessions automatically」）、Teams の `/sessions`・`/steer`・`/queue`・`messaging.queue_mode`（既定 `steer`）、Telegram の forum topic（`telegram.allow_forum` 既定 `false`）の記述と一致しています。
+（v0.14.0 の固定時点では `interfaces/slack/` が Page updated 2026-11-18、`interfaces/teams/` が 2026-11-25です。）公式 `interfaces/slack/`・`interfaces/teams/`・`interfaces/webex/`・`interfaces/wechat/` は、v0.12.2 の固定時点でいずれも Page updated 2026-10-22 です（前回の固定時点では Slack・Teams が 2026-10-20、Webex・WeChat が 2026-09-25）。`interfaces/discord/`（2026-09-25）・`interfaces/telegram/`（2026-10-20）・`interfaces/wecom/`（2026-10-12）・`interfaces/`（2026-09-30）は前回と同じです。前回の公式ページ本文は保存していないため、更新の範囲は判定できません。現行本文は、本ページが記述する Slack の自動リンク（公式 `slack/` の「Connect new sessions automatically」）、Teams の `/sessions`・`/steer`・`/queue`・`messaging.queue_mode`（既定 `steer`）、Telegram の forum topic（`telegram.allow_forum` 既定 `false`）の記述と一致しています。
 
 ### Slack code channels（既定オフ）
 
-`slack.code_channels`（既定オフ）をオンにし、ワークスペースの Slack code channels 機能・更新したアプリマニフェスト・再インストールが揃うと、複数ステップの作業があるスレッドで Kiro Crew にメンションしたときに、ダッシュボードのセッションに結び付いた code channel が開きます。ボタンまたは `!stop` で止められます（CHANGELOG.md v0.12.0節 274行）。仕様書のゲートは、`slack.code_channels` がオンで、かつ bot が `code_channels:manage` スコープを持ち、Slack が `feature_disabled`・`missing_scope`・`not_allowed_token_type` を返していないことです（`slack-gateway.md` 1387-1396行）。公式 `interfaces/slack/` にはこの機能の記述が見つかりません。
+`slack.code_channels`（既定オフ）をオンにし、ワークスペースの Slack code channels 機能・更新したアプリマニフェスト・再インストールが揃うと、複数ステップの作業があるスレッドで Kiro Crew にメンションしたときに、ダッシュボードのセッションに結び付いた code channel が開きます。ボタンまたは `!stop` で止められます（CHANGELOG.md v0.12.0節 274行）。仕様書のゲートは、`slack.code_channels` がオンで、かつ bot が `code_channels:manage` スコープを持ち、Slack が `feature_disabled`・`missing_scope`・`not_allowed_token_type` を返していないことです（`slack-gateway.md` 1387-1396行）。v0.12.2 の公式 `interfaces/slack/` にはこの機能の記述が見つかりませんでした（v0.14.0 の公式には「Code channels」の節があります。上の「v0.14.0 での変更」を参照）。
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/slack-gateway.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
@@ -126,7 +192,7 @@ CHANGELOG.md v0.12.0節 328行（Notable fixes）は、「Slack replies post onl
 
 ### 再起動が必要なチャネル設定（食い違いは継続）
 
-下の「[v0.9.0での変更](#v090での変更)」の「再起動が必要なチャネル設定（食い違い）」は v0.12.2 でも継続しています。公式 Configuration ページ（Page updated 2026-11-11）の Slack のスラッシュコマンドと `mcp.honour_auto_approve` の **Changes need a restart** のバッジと、`messaging.md` の例外3つ（`slack.command`・`whatsapp.db_path`・`config_dir/.env` の資格情報。「they are the whole list」）の食い違いの形は v0.11.1 と同じです。v0.12.2 の `messaging.md` では、例外の記述が 1195-1210行、`dm_scope` の `restart=True` が 1128行にあります（v0.11.1 は 1099-1110行・1056-1057行）。
+（v0.12.2 時点の記述。v0.14.0 では上の「[v0.14.0 での変更](#v0140-での変更)」のとおり、仕様書の例外が2つになりました）下の「[v0.9.0での変更](#v090での変更)」の「再起動が必要なチャネル設定（食い違い）」は v0.12.2 でも継続しています。公式 Configuration ページ（Page updated 2026-11-11）の Slack のスラッシュコマンドと `mcp.honour_auto_approve` の **Changes need a restart** のバッジと、`messaging.md` の例外3つ（`slack.command`・`whatsapp.db_path`・`config_dir/.env` の資格情報。「they are the whole list」）の食い違いの形は v0.11.1 と同じです。v0.12.2 の `messaging.md` では、例外の記述が 1195-1210行、`dm_scope` の `restart=True` が 1128行にあります（v0.11.1 は 1099-1110行・1056-1057行）。
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/persistent-agent-channels.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
@@ -267,7 +333,7 @@ v0.10.0・v0.11.0・v0.11.1 の間に、CHANGELOG の Notable fixes がチャネ
 - Discord の DM や Slack のスレッドで動くセッションを、一時停止だけでなくセッションメニューから**リンク解除**できます
 - 自分の Discord／Telegram の DM では conductor を動かせます（ワーカーを dispatch して作業 ledger を使えます。以前はチャネルのセッションでは拒否されていました）
 - MCP App のクリック・フォーム送信は、会話に「Sent by the app」として入り、本人の発言としては扱われません
-- 自分自身に応答する会話は、1時間に90ターンで一時停止されます（設定キー・対象チャネルは仕様書で確認できず、未確認）
+- 自分自身に応答する会話は、1時間に90ターンで一時停止されます（v0.14.0 の `messaging.md` 822-836行で設定と対象を確認。解消済み）
 
 出典: CHANGELOG.md v0.8.0節 313-315行・377-382行・596-615行（`99e6253`。自分自身に応答する会話の一時停止の記述は、v0.12.2 のファイルでは 1346-1347行）。
 
@@ -393,7 +459,7 @@ v0.4.0 CHANGELOGはWhatsApp・iMessage・Feishuの3チャネル追加を記載�
 - Webex／WeChat／Discord の個別の振る舞いの詳細（Discord の公式ページは v0.7.2・v0.9.0・v0.11.1・v0.12.2 で Page updated が同じ（2026-09-25）。Webex・WeChat は v0.12.2 で公式ページが更新されており（Page updated 2026-10-22）、旧本文が無いため差分は判定できません。本サイトでは概要のみ記載）。WeCom のファイル送受信は「v0.8.0での変更」に記載しました
 - メッセージングチャネルの総数（公式の設定ガイドページは7、公式一覧と README と `messaging.md` は10、公式 Quick start は7件の例示。v0.12.2 でも値は変わりません。「[v0.12.0 以降の変更](#v0120-以降の変更)」を参照）。v0.7.2 時点で `messaging.md` にあった「eleven channels」は v0.9.0 で「ten」に揃い、v0.12.2 でも「ten」です
 - 再起動が必要なチャネル設定の範囲（「[v0.12.0 以降の変更](#v0120-以降の変更)」と「[v0.9.0での変更](#v090での変更)」の食い違い。v0.12.2 でも継続）
-- 自分自身に応答する会話の一時停止（1時間に90ターン）の設定キー・対象チャネル（CHANGELOG.md v0.11.1 のファイルの 1005-1006行（v0.8.0 節）の記述のみ。v0.11.1 の `docs/` 全体を検索しても設定キー・対象チャネルの記述は見つかりません。v0.12.2 の `docs/system-specs`・`docs/architecture`・`docs/guides` でも同様です。CHANGELOG の行番号は v0.12.2 のファイルでは 1346-1347行）
+- 解消済み: 自分自身に応答する会話の一時停止（1時間に90ターン）の設定・対象チャネル（v0.14.0 の `messaging.md` 822-836行に記述あり。前回までの「見つかりません」は誤りでした。旧記述: CHANGELOG.md v0.11.1 のファイルの 1005-1006行（v0.8.0 節）の記述のみ。v0.11.1 の `docs/` 全体を検索しても設定キー・対象チャネルの記述は見つかりません。v0.12.2 の `docs/system-specs`・`docs/architecture`・`docs/guides` でも同様です。CHANGELOG の行番号は v0.12.2 のファイルでは 1346-1347行）
 
 ## 関連リンク
 

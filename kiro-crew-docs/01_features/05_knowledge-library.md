@@ -2,12 +2,12 @@
 
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
-**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.9.0・v0.8.0での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
@@ -15,6 +15,8 @@
 **出典**（v0.7.0での変更・エージェントの書き込み経路・SELイベント・タイムアウトの扱い）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0。v0.7.0 当時の行番号は v0.7.2 / commit `c67c506`）
 **出典**（v0.7.0での変更）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-09-25）
+**出典**（v0.14.0 での再検証・Ollama の埋め込み・`.msg`/`.pptx`/`.xlsx`・`knowledge.max_ingest_file_mb`）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -25,6 +27,7 @@
 - [ハイブリッド検索](#ハイブリッド検索)
 - [埋め込みは共有in-process機構](#埋め込みは共有in-process機構)
 - [重複排除](#重複排除)
+- [v0.13.0〜v0.14.0での変更](#v0130v0140での変更)
 - [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -113,6 +116,15 @@ Knowledge Library の初回検索時には、共有embedderのバックグラウ
 
 「1つのドキュメント・複数の場所」の原則で管理されます。2つのソースが同じドキュメントを持つ場合、1つの保存済みコピーと `source_locations` 行で管理され、片方が消えても別のソースが保持していれば削除されません。完全一致（ハッシュ）の重複は取り込み時にゲートされ、あいまい一致（埋め込みベース）は事後の掃き掃除で処理されます。
 
+## v0.13.0〜v0.14.0での変更
+
+- **埋め込み（S18）**: 既定は変わらず in-process（`llama_cpp`）です。`memory.embedding_provider` を `ollama_http`（v0.13.0 以降）にすると、Memory と Knowledge のテキストを Ollama サーバへ送ります（公式 `features/knowledge/` 164行、CHANGELOG 0.13.0節 363-365行）。本ページ冒頭の「埋め込みは外部エンドポイントを呼び出しません」は、既定の `llama_cpp` の場合の記述です。`knowledge.md` に Ollama の語は0件で、`InProcessEmbedder` は128行、`DEFAULT_MODEL` `qwen3-embedding:0.6b` は225行です。`docs/architecture/overview.md` 414-415行は「accepts only `llama_cpp`」と記述し、`install.md` 94-98行は2値を記述しています（出典間の食い違い。裁定しません）
+- **取り込める形式（v0.13.0 以降）**: **Customize → Knowledge** は、保存済みの Outlook `.msg`・PowerPoint（`.pptx`）・Excel（`.xlsx`）を読みます（CHANGELOG 0.13.0節 366行、公式 `features/knowledge/` 103行）。下の「`.pptx` は取り込まれません」は v0.12.2 までの記述です。日付による並べ替え・期間の絞り込み、フォルダソースの ignore パターンの追加後の編集、Memory タブの Lessons カードの検索ボックスと各 lesson の Edit も加わりました
+- **`knowledge.max_ingest_file_mb`**: `knowledge.md` 354行に「A document over `knowledge.max_ingest_file_mb` is refused as `status: error`」の記述があり、`learn-cron-dashboard.md` 6926-6927行にも記述があります。既定値（100.0。`0` で無制限）は公式 `features/knowledge/` 105・141行にあります。`knowledge.pool_idle_ttl_secs` は `knowledge.md` 666行（仕様書だけ）、`knowledge.embed_rate_limit`（既定 120）は公式 144行（公式だけ）で、片方にしか記述がない状態は継続しています
+
+**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 ## v0.12.0〜v0.12.2での変更
 
 v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書、公式 Knowledge ページ（Page updated 2026-11-09）で確認できる変更です。3つの版の CHANGELOG に「Before you upgrade」節はありません。公式ページの前回の取得時点（Page updated 2026-09-25）の本文は台帳に保存されていないため、下の公式ページの項目が 2026-09-25 の版にもあったかどうかは判断できません（「[未確認事項](#未確認事項)」参照）。
@@ -160,7 +172,7 @@ v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.
 
 - **Knowledge ページ**: Customize → Knowledge（Knowledge & instructions のグループ）にあり、Sources と Settings の2つのタブがあります。ソースの状態は Active・Paused・Up to date・Error・Awaiting confirmation です。Add Source はローカルのファイルまたはフォルダ・Web Page・Bedrock Knowledge Base の3種を提示します。インデックス作成は、各ソースの大きさに比例して Kiro のリクエストを使い、Sources タブには完了までに必要な見積もりリクエスト数が出ます（公式ページ 22-31行）
 - **検索の縮退順序**: Full（埋め込みあり）→ Keyword and graph（埋め込みなし）→ Keyword only（グラフの脚が一致するエンティティを見つけない）の順に、定義された順序で縮退します。埋め込みモデルが使えないときは、結果のヘッダに、キーワードの結果だけを使ったと表示されます。Bedrock Knowledge Base を登録すると、順位で統合される第4の遠隔の脚が加わります（公式ページ 89-99行）
-- **取り込みの扱い**: 拡張子のないファイルはプレーンテキストとして取り込まれますが、ファイルピッカーには出ないため、ドラッグ＆ドロップで追加します。`.pptx` は取り込まれません。無視されたファイル・予算を超えたファイル・読み込みに失敗したファイルは成功として数えず、Sources タブの **Show which files failed** で確認できます（公式ページ 29行・103-105行）
+- **取り込みの扱い**: 拡張子のないファイルはプレーンテキストとして取り込まれますが、ファイルピッカーには出ないため、ドラッグ＆ドロップで追加します。`.pptx` は取り込まれません（v0.12.2 までの記述。v0.13.0 以降は読めます）。無視されたファイル・予算を超えたファイル・読み込みに失敗したファイルは成功として数えず、Sources タブの **Show which files failed** で確認できます（公式ページ 29行・103-105行）
 - **終了コード**: `kirocrew knowledge stats` と `kirocrew knowledge dedup` は、失敗時に非ゼロで終了します（公式ページ 118-127行、CHANGELOG v0.12.0節 305行）
 
 ### 仕様書で確認した変更
@@ -287,8 +299,8 @@ Knowledge Libraryの支出（LLM抽出のコスト）が境界づけられまし
 
 ## 未確認事項
 
-- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（Page updated 2026-11-09）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
-- `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09）の設定表に載っています。`knowledge.md` には記載が見つかりません（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
+- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（v0.12.2 の固定時点は Page updated 2026-11-09。2026-11-18 の版は未再確認）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
+- `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09 の版。2026-11-18 の版でも同じ項目を確認）の設定表に載っています。v0.14.0 の `knowledge.md` 354行には記載があります（旧記述: `knowledge.md` には記載が見つかりません）（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
 - 公式 Knowledge ページの Page updated 2026-09-25 の版の本文は台帳に保存されていないため、2026-11-09 の版との差分は取れません。「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の公式ページの項目が、2026-09-25 の版にもあったかどうかは判断できません
 
 ## 関連リンク

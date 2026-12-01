@@ -59,6 +59,7 @@ SECTION_FILES = {
         "15_agent-backends.md",
         "16_aws-control.md",
         "17_workflows.md",
+        "18_bots.md",
     ],
     "02_update": [
         "01_changelog.md",

@@ -3,14 +3,17 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
-（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 **出典**: <https://github.com/kirodotdev/KiroCrew/releases>
-（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
 ## 📑 このページの内容
 
+- [v0.14.0](#v0140)
+- [v0.13.1](#v0131)
+- [v0.13.0](#v0130)
 - [v0.12.2](#v0122)
 - [v0.12.1](#v0121)
 - [v0.12.0](#v0120)
@@ -36,7 +39,112 @@
 
 ---
 
-> このページは **v0.1.2〜v0.12.2** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+> このページは **v0.1.2〜v0.14.0** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+
+### v0.14.0
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-24 |
+| GitHub Release 公開日 | 2026-11-30 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.14.0>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0140---2026-11-24>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
+v0.14.0 の版節は v0.14.0 タグの `CHANGELOG.md` 5-218行にあります。「**Before you upgrade**」節はありません。2系統の日付は6日ずれています。本サイトは裁定せず、両方を記載します。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **Crew API とヘッドレス**: `kirocrew gateway --headless`・`kirocrew token --bearer`・`POST /v1/responses` などの Crew API、`kirocrew chat --headless`（CHANGELOG.md 27-31行）
+  → 詳細は [01_features/11_interfaces.md](../01_features/11_interfaces.md#v0140-での変更) / [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md)
+- **検索・コンポーザ・表示**: 全チャットの検索（Cmd+Shift+F）、Stash draft、Optimize prompt の移動、表示・音声・通知の追加（9-13行・109-125行）
+  → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0140-での変更)
+- **メモリ**: Settings > Memory、Test recall、`memory.kind_routing` ほかの既定が `enforce` に（15-25行）。`kirocrew memory forget --file`・`restore`・`import-text`
+  → 詳細は [01_features/04_memory-and-learning.md](../01_features/04_memory-and-learning.md#v0130v0140での変更) / [04_reference/05_limits.md](../04_reference/05_limits.md)
+- **Slack**: 返信中のメッセージは既定で steer、Bot とチャンネル、code channels、Setup wizard、Share Slack access（39-55行）
+  → 詳細は [01_features/11_interfaces.md](../01_features/11_interfaces.md#v0140-での変更)
+- **Remote Crew**: 既定でオン（`instances.enabled` の既定が false から true へ。56-61行）。公式の記述とは食い違っています
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0140-での変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md)
+- **セキュリティ**: SSH agent の同意の Settings、Denied Commands の組み込みルール3件、Notable fixes の Security（68-73行・215-217行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0140での変更) / [03_deployment/04_security-hardening.md](../03_deployment/04_security-hardening.md#v0140での変更)
+- **ブラウザとデスクトップ**: ブラウザの分離と実行上限、cua-driver（80-84行）
+  → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0140-での変更)
+- **Bots**: Make a copy、一覧への表示、Workers can conduct ほか（97-107行）
+  → 詳細は [01_features/18_bots.md](../01_features/18_bots.md)
+- **Apps・MCP**: Apps の更新、共有 MCP サーバー（`mcp_gateway.enabled` が既定オン。133-149行。仕様書 `config.md` 948行は同じ変更の版を「0.15.0」と記述しており、出典間で版が異なる。[08_mcp-integration.md](../01_features/08_mcp-integration.md) 参照）
+  → 詳細は [01_features/10_apps.md](../01_features/10_apps.md) / [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md)
+- **更新・ハーネス**: 自動で入る更新、KAS 既定エンジン・Antigravity（62-67行・86-91行）
+  → 詳細は [03_deployment/01_installation.md](../03_deployment/01_installation.md) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md)
+- **Preview（Feature Previews で有効にするもの）**: Remote dispatch・Session Environments・Shared Crew などは Preview のままです（159-163行）
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- 「Lighter and faster」「Lighter on the host」の節: 2件
+- Notable fixes: 26段落（Security 2段落は上のセキュリティの行に含みます）
+
+### v0.13.1
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-21 |
+| GitHub Release 公開日 | 2026-11-22 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.13.1>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0131---2026-11-21>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
+v0.13.1 は v0.13.0 へのホットパッチです（CHANGELOG.md 219-254行）。節は導入の1段落と「Notable fixes」だけで、「**Before you upgrade**」節はありません。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **Conductor mode**: 既存のメッセージがあるチャットでオンにすると、オフにできないため確認ダイアログが出ます（229行）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0140-での変更)
+- **Bot**: 0.13.0 で呼び出しごとに保留されていた Bot が無人で動くようになりました（219-221行）
+  → 詳細は [01_features/18_bots.md](../01_features/18_bots.md)
+- **セキュリティ**: シェルの安全確認が、`+` で ID をつなぐ URL クエリや `grep` を `head` にパイプした読み取り専用の検索を、誤って拒否しなくなりました（253行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0140での変更)
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- Notable fixes: 15段落（上の行に含むものを除く。Updates・Telemetry を含む）
+
+### v0.13.0
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-11-16 |
+| GitHub Release 公開日 | 2026-11-19 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.13.0>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0130---2026-11-16>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
+v0.13.0 の版節は 255-454行にあります。「**Before you upgrade**」節はありません。2系統の日付は3日ずれています。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **Conductor mode が GA**: Ultra Mode から改称し、標準ビルドで常に有効に（259-263行）。LTS エディションは提供しません（出典は公式 `chat/sessions/` の記述。CHANGELOG の該当行には LTS の語がありません）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0140-での変更)
+- **使用状況データ**: `telemetry.enabled` が既定オンに。製品メトリクスの送信と Privacy の開示（403-406行）
+  → 詳細は [03_deployment/06_telemetry-and-privacy.md](../03_deployment/06_telemetry-and-privacy.md#v0140での変更)
+- **安全**: `hooks.batch_write_guard` が既定オン、`agent.sandbox_readonly_paths`、`agent.deny_override`（325-336行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0140での変更) / [01_features/07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md#v0130v0140での変更)
+- **メモリと Knowledge**: `memory.embedding_provider` の `ollama_http`、`.msg`・`.pptx`・`.xlsx` の取り込み（363-366行）
+  → 詳細は [01_features/04_memory-and-learning.md](../01_features/04_memory-and-learning.md#v0130v0140での変更) / [01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md#v0130v0140での変更)
+- **Bots・ハーネス・Kiro Powers**: Bot の harness 選択、MiMo Code、Kiro Powers の一覧表示（313-324行・337-339行）
+  → 詳細は [01_features/18_bots.md](../01_features/18_bots.md) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md) / [01_features/07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md#v0130v0140での変更)
+- **チャット・サイドバー・更新**: セッションの回答をサイドバーや DM から行う操作、更新の事前表示（265-310行）
+  → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0140-での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md)
+- **Preview**: 承認のチャットアプリへの橋渡し、Kiro Cloud Sessions、Shared Crew over AWS SSM など（412-421行）
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- 「Lighter and faster」の節: 1件
+- Notable fixes: 15段落（「Also in 0.12.1 and 0.12.2」を含む）
 
 ### v0.12.2
 

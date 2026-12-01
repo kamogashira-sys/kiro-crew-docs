@@ -14,6 +14,8 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.12.2 での再検証・Side Chat の読み取り専用バックエンド・Bot への改称・Tail-only Fork・Developer Mode の廃止）: <https://kiro.dev/docs/crew/chat/>（Page updated 2026-11-06）・<https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-12）・<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/chat/voice/>（Page updated 2026-10-20）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{side,history,session-summary,taskq,subagent,decisions,config}.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
+**出典**（v0.14.0 での再検証・検索・コンポーザ・サイドパネル・承認の橋渡し・ターン上限の記述）: <https://kiro.dev/docs/crew/chat/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/chat/message-controls/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/chat/prompt-optimizer/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/side.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -23,6 +25,7 @@
 - [`/side`（サイドカンバセーション）](#sideサイドカンバセーション)
 - [`@` メンションによるファイル添付](#-メンションによるファイル添付)
 - [テーマ](#テーマ)
+- [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
 - [v0.9.0での変更](#v090での変更)
@@ -102,6 +105,54 @@
 
 **テーマはKiroCrewのAppではなく、`useTheme`の上に構築された独立したサブシステムです。** `theme.json` は `"formatVersion": 1` を必須で宣言する必要があります。
 
+## v0.14.0 での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と v0.14.0 の仕様書・公式ページで確認できた、チャットに関わる変更です。
+
+### 検索
+
+- **Search all chats**: Cmd+Shift+F（Ctrl+Shift+F）、またはサイドバーの Sort and filter sessions メニューの **Search all chats** で、すべてのチャットのメッセージを横断して検索します。結果を選ぶと、そのチャットのそのメッセージが開きます
+- **Search this chat**: チャット内で Cmd+F（Ctrl+F）。そのチャットの全履歴を検索し、入力前は Date、または Images・Files・Links・Videos・PDFs・HTML・Widgets・Pinned で閲覧できます
+- **`session.semantic_search`（既定オフ）**: オンにすると、説明した内容から会話を探せます
+
+出典: CHANGELOG.md v0.14.0節 9-11行（`648afb5`）。公式の該当ページは `chat/` 配下に見当たらず、本サイトは確認していません（未確認）。
+
+### コンポーザ
+
+- **Stash draft**: Cmd+S（Ctrl+S）。下書きと添付を、1チャットあたり最大10件の stash に退避します。空のコンポーザで同じキーを押すと戻します
+- **Optimize prompt** がコンポーザの + メニューに移りました。**Settings → Chat → Composer** に **Optimize Prompt Model**・**Optimize Prompt Effort** があります。**Optimize Before Sending** は公式 `chat/prompt-optimizer/` 23行（0.13.0 以降）に記述があります
+- **Fork as incognito**・**Fork as temporary**、**Settings → Chat → Sessions → Pin forks of pinned sessions**、2件以上のキューの **Discard all**
+- **Prompt as sent**: サイドパネルの Context breakdown タブで、選んだターンが実際に送ったテキスト（資格情報はマスク済み）を表示します
+
+出典: CHANGELOG.md v0.14.0節 109-113行・12-13行（`648afb5`）。
+
+### サイドパネルとファイル（0.13.0 以降）
+
+公式 `chat/`（98-110行。Page updated 2026-11-18）の記述です。Files タブは **Edited**（このチャットが作成・変更したファイル）で開きます。Git パネルに **Branch changes**、JSON・CSV・HTML に **Edit** のトグル、`plantuml` のコードフェンスの図（ホストに PlantUML がある場合）、アーティファクトの版の **Compare with** があります。
+
+### 表示・音声・通知
+
+CHANGELOG.md v0.14.0節 121-125行: **Settings → Display** の Scheduled mode（時刻、または緯度経度から日の出・日没で切り替え）、Minimize to tray・Touch screen layout など。音声は録音バーのミュートボタン、**Start dictation by holding the message box**（既定オフ）、読み上げの Speed、Hindi。通知は **Play sounds only during set hours**。デスクトップアプリの項目は [01_installation.md](../03_deployment/01_installation.md) を参照してください。
+
+### 承認の外部への橋渡し（Preview）
+
+**Send pending approvals to chat apps**（CHANGELOG.md v0.13.0節 416行付近。**Settings → Developer → Feature Previews** の Preview）は、ツールが承認待ちになったとき、Slack に Approve／Deny のボタン、Telegram・Discord・Webex の DM に approve／deny の返信を出します。
+
+### ターンの上限
+
+- 「自分自身に応答する会話は1時間に90ターンで一時停止」は、`messaging.md` 822-836行「Channel turn ceiling」に記述があります。1つの会話キーにつき、3600秒の間に最大 `DEFAULT_MAX_TURNS`（90）ターンです。誰が送ったかは見ず、ターンを数えます。最初の拒否で会話がラッチされ、会話のリセットかゲートウェイの再起動まで、以降のターンを拒否します。調整は設定キーではなく環境変数 `KIROCREW_CHANNEL_TURN_CEILING`・`KIROCREW_CHANNEL_TURN_WINDOW_SECS` で行い、上限は 1000（`MAX_CONFIGURABLE_CEILING`）です
+- **前回の記述の訂正**: v0.12.2 までは本ページの未確認事項に「v0.12.2 の仕様書にも記述が見つかりません」と書いていましたが、誤りでした。v0.12.2 の `messaging.md` にも同じ節がありました（788-802行）
+
+出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/messaging.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
+### 継続している食い違い・未確認（行番号の更新）
+
+- Side Chat の読み取り専用バックエンド: `side.md` 666-668行は `ACP_BACKENDS_SIDE_READONLY` を kiro-cli・KAS・claude・goose・deepseek・strands の6件と記述します。公式 `chat/`（96行）は「For a parent session using the Kiro CLI backend」のままです。食い違いは継続しています
+- Decisions の `decisions.history_budget_chars`: 公式 `configuration/`（143行）は `0`、`config.md` 961行の既定値変更表は「0 -> 2000」です。継続しています
+- Tail-only Fork（`dashboard.tail_fork_enabled`。公式 `chat/message-controls/` 108行、`history.md` 1660-1668行）と **Pin Summary in Side Panel**（`dashboard.side_panel_pin_summary`。`session-summary.md` 391行）の既定値は、v0.14.0 の `docs/` にも記述がなく、未確認のままです
+- Autopilot: `modules/autopilot.md` は v0.14.0 にもありません。`taskq.md` 541行に「retired chat Autopilot」の記述があります
+
 ## v0.12.0 以降の変更
 
 v0.12.0〜v0.12.2 の CHANGELOG と v0.12.2 の仕様書・公式ページで確認できた、チャット体験の変更です（v0.11.2 は CHANGELOG に版節がありません）。
@@ -135,8 +186,8 @@ Dynamic Dashboard は引き続き **Settings → Developer → Feature Previews 
 
 ### コンポーザとメッセージ
 
-- **Tail-only Fork**: 公式 `chat/message-controls/`（Page updated 2026-11-12）の「Fork」は、**Settings → Chat → Tail-only Fork** をオンにすると、返信の **More** メニューに **Fork with later messages only** と **Fork with earlier messages** が出ると記述しています。設定キーは `dashboard.tail_fork_enabled` です（`history.md` 1382行）。既定値は v0.12.2 の一次情報に記述がなく、未確認です
-- **Pin Summary in Side Panel**: 設定キーは `dashboard.side_panel_pin_summary` です（`session-summary.md` 390行）。オンのとき Summary が先頭に固定されます。既定値は未確認です
+- **Tail-only Fork**: 公式 `chat/message-controls/`（Page updated 2026-11-12）の「Fork」は、**Settings → Chat → Tail-only Fork** をオンにすると、返信の **More** メニューに **Fork with later messages only** と **Fork with earlier messages** が出ると記述しています。設定キーは `dashboard.tail_fork_enabled` です（`history.md` 1382行。v0.14.0 では 1663行、`session-control.md` 1186行）。既定値は v0.12.2 の一次情報にも、v0.14.0 の `history.md`・`session-control.md`・`config.md` にも記述がなく、未確認です。公式 `chat/message-controls/` は Page updated 2026-11-18 に更新され、同じ設定の説明が 108行にあります
+- **Pin Summary in Side Panel**: 設定キーは `dashboard.side_panel_pin_summary` です（`session-summary.md` 390行。v0.14.0 では 391行）。オンのとき Summary が先頭に固定されます。既定値は v0.14.0 の `session-summary.md`・`config.md` にも記述がなく、未確認です
 - **Auto-compact threshold の Custom**: **Settings → Chat → Advanced → Auto-compact threshold** に、5〜90 の任意のパーセントを選ぶ **Custom** が加わりました（CHANGELOG.md v0.12.0節 233行）。`session.autocompact_pct` のクランプ 5.0〜90.0（[02_sessions.md](02_sessions.md)）と整合します
 - **redact された秘密情報の表示**: 返信から認証情報が redact で除かれたとき、所有者は返信上で **Show**・**Copy**・**Hide** できます。表示のたびに監査されます（同 281行）
 - **コピー・読み取り・添付**: コードブロックの **Wrap lines**、引用の **Copy quote**、画像の右クリックの **Copy image**、Settings → Chat → Transcript の **Copy on select**（オプトイン）、iPhone の HEIC 写真の添付（JPEG に変換）、ファイルビューアで画像の上に描いた枠へのコメント、**Jump to the bottom when you send**（オフにできる）が加わりました（同 239-241行）
@@ -257,7 +308,7 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - Side Chat の不変条件6つ: `side.md` 52-67行（stop の経路は 194行）。`GET /api/file-search` は owner 専用: `file-search.md` 33行。`./`・`../` のパス補完 `GET /api/path-complete` は最小文字数なし: 69行
 - `@` メンションの最小文字数と既定件数は、v0.11.1 の `file-search.md` 26行・30行・55行も数値を記載していません
 - Response Verbosity の既定 `answer_only`（`ultra` は廃止）: `config.md` 3120行。`subagent:` セッションは [RESPONSE PREFERENCES] を受け取りません: 4046行。`dashboard.default_memory_mode` の既定 `persistent`: 3119行。`stt.transcribe_vocabulary`: 3078行
-- Decisions (Jev) の Auto の扱い（食い違い）: `decisions.md` 232行・238行と公式 Configuration ページの記述は v0.9.0 から変わっていません。`orchestrator.max_plan_duration_seconds` は公式 Configuration ページ 101行にあり、`config.md` に記述はありません
+- Decisions (Jev) の Auto の扱い（食い違い）: `decisions.md` 232行・238行と公式 Configuration ページの記述は v0.9.0 から変わっていません。v0.14.0 の呼称は、`decisions.md` 223行・258-268行が `Auto (decision model)`、公式 Configuration ページ（Page updated 2026-11-19）136・148行が `Auto (Jev)` です。`orchestrator.max_plan_duration_seconds` は公式 Configuration ページ 103行にあり、v0.14.0 の `config.md` に記述はありません
 - 公式 Chat・Message controls・Voice・Configuration の各ページ（v0.11.1 の固定時点ではいずれも Page updated 2026-10-20）は v0.9.0 時点から変化なしでした。v0.12.2 時点では、Voice は Page updated 2026-10-20 のまま変化がなく、Chat（2026-11-06）・Message controls（2026-11-12）・Configuration（2026-11-11）は更新されています。現行本文は、Autopilot・Side Chat・コンポーザ・メッセージ操作・Response Verbosity・Compaction Time Limit・Decisions の既定の記述と一致しています
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/side.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/file-search.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/decisions.md>
@@ -425,7 +476,7 @@ v0.8.0 の CHANGELOG と、v0.9.0 時点の公式ページで確認できた、�
 - `decisions.history_budget_chars` のデータクラス既定値（公式 Configuration ページ（Page updated 2026-11-11）は `0`、仕様書 `config.md` の既定値変更表は 0 → 2000（v0.12.2 では 743行）。「[v0.11.1での変更](#v0111での変更)」の食い違い）
 - Dynamic Dashboard が出荷するページの数（公式 Agents ページは v0.12.2 時点でも12種類。仕様書側で件数を数えられる記述は見つからず、`src/` を解析していないため確認していません）。プロフィールカード（Permission・Model・Reasoning effort・Schedules・Sessions）の内容が v0.12.2 でも同じかどうか（公式ページの旧本文がなく、判定できません）
 - Tail-only Fork（`dashboard.tail_fork_enabled`）と **Pin Summary in Side Panel**（`dashboard.side_panel_pin_summary`）の既定値（v0.12.2 の仕様書・公式ページ・feature-map のいずれにも既定値の記述が見つかりません。設定画面の場所とキーは判明しました）
-- 「自分自身に応答する会話は1時間に90ターンで一時停止する」（v0.8.0 の CHANGELOG 604-605行。v0.11.1 のファイルでは 1005-1006行）の設定キー・既定値・対象チャネル。v0.12.2 の仕様書にも記述が見つかりません（CHANGELOG.md v0.8.0節 1346-1347行〈v0.12.2 のファイルの行番号〉にだけ記述があります）
+- 解消済み: 「自分自身に応答する会話は1時間に90ターンで一時停止する」（v0.8.0 の CHANGELOG 604-605行）の設定キー・既定値・対象チャネル。v0.14.0 の `messaging.md` に記述があります。解消しました（上の「[v0.14.0 での変更](#v0140-での変更)」の「ターンの上限」）
 
 > **解消済み（Decisions (Jev) と Developer Mode）**: 以前は「Decisions (Jev) の有効化に Developer Mode が必要か」を未確認としていました。公式 Configuration ページと CHANGELOG v0.8.0 節は Feature Previews の手順だけを記載し、v0.9.0 の `learn-cron-dashboard.md` 4265行（`99e6253`。v0.11.1 では 5025行、`fe6f5be`）が Feature Previews の節は Developer Mode の背後にないと記述していました。v0.12.0 で Developer Mode 自体が廃止され、Settings → Developer は Feature Previews などを常に表示し、Feature Previews のスイッチはゲートウェイに保存されます（CHANGELOG.md v0.12.0節 232行、`b659923`）。
 

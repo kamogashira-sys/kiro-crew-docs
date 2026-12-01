@@ -45,6 +45,34 @@
 >
 > **⚠ 表に無いが仕様書の別節に出る語（裁定しない・許可リストには追加していません）**: `gateway-pid`（`cli.md` 1741行「Gateway PID Command」節。デスクトップアプリ用の読み取り専用プローブで JSON を1行出力。v0.9.0 には無い）／`bench`・`perf`（`cli.md` 19・31行が登録元モジュールを挙げ、利用は `knowledge.md` 105行・`memory-skills-hooks.md` 3676行に出る）／`mcp-dashboard`・`mcp-work`・`mcp-crew-log`・`mcp-debug`・`mcp-panel`・`mcp-guide`（内部の MCP stdio サーバ。`cli.md` 141-143行）。`file-delivery approve`（「Owner-verified secret sends」の表。`cli.md` 1721行）と `secrets import`（「Secrets Command」節。`cli.md` 963行）は、従来どおり「## Commands」節の表に無い。README の `kirocrew` 語は v0.9.0 と同じ（`config`・`doctor`・`gateway`・`logs`・`service`・`setup`・`telemetry`）。公式 cli-reference は変更なし（`kas`・`memory forget`・`chat --agent`・`snapshot --max-archive-gib` は載っていません）。
 
+> **v0.14.0再測定（2026-12-01・`648afb5`）**: 同じ抽出方法（`modules/cli.md` の「## Commands」節の表で、セルが `` `kirocrew <語> `` で始まるもの）で **56件**（新規12件。消滅0件・改名0件）。
+>
+> | 版 | `modules/cli.md` の表に載るサブコマンド数 |
+> |---|---|
+> | v0.12.2（`b659923`） | **44件** |
+> | v0.14.0（`648afb5`） | **56件** |
+>
+> **新規12件と4系統の突合**（`cli.md` の行。公式 cli-reference は Page updated 2026-11-18 の `.md`、README は v0.14.0 の `README.md`）:
+>
+> | 語 | `cli.md` 行 | 公式 cli-reference | README | `ALLOWED_CLI_COMMANDS` |
+> |---|---|---|---|---|
+> | `tmp` | 382 | あり | なし | 追加 |
+> | `mcp` | 383 | なし | なし | 追加 |
+> | `models` | 386 | あり | なし | 追加 |
+> | `usage` | 405 | なし | なし | 追加 |
+> | `gateway-pid` | 406 | なし | なし | 追加（v0.9.0 以降は「表に無い語」として記録していた。v0.14.0 で表に載った） |
+> | `secrets` | 407 | なし | なし | 登録済み（表に載ったのは v0.14.0 が初） |
+> | `bench` | 408 | なし | なし | 追加（v0.12.2 で表に無い語として記録していた。`perf` は v0.12.2 で登録済み） |
+> | `resume` | 411 | なし | なし | 追加 |
+> | `acceptance-check` | 437 | なし | なし | 追加 |
+> | `trace` | 438 | あり | なし | 追加 |
+> | `remote-control` | 449 | あり | なし | 追加 |
+> | `resource-subs` | 775 | なし | なし | 追加 |
+>
+> `ALLOWED_CLI_COMMANDS` への追加は11語（`secrets` は登録済み）。`agent`・`consolidate`・`sandbox` は v0.12.2 の表にもあり、同定数に未登録のままです（公開ページが使っていない間は `--strict` でも止まりません）。定数にあって表に無い語は `chown`・`file-delivery`・`mcp-secrets`（v0.12.2 と同じ）。`file-delivery` は v0.14.0 の `docs/`・`README.md` に記述が無く（grep 0件）、公式 `security/`（219行）と CHANGELOG（2351行）に残っています。裁定しません。
+>
+> **語は同じで行が変わったもの**（CHANGELOG 0.14.0 節「From the terminal」33-38行ほか）: `gateway`（`--headless`）・`chat`（`--headless`・`--continue`・`--list`・`--resume`・`--or-new`）・`cron`（`history`・`add --at` のゾーン・`--on-tab-close`）・`memory`（`forget --file`・`restore`・`import-text`・`dream list`）・`artifact show --docx/--xlsx`・`kas whoami`・`logout --link`・`agent create/update --backend`・`config pending apply/discard`・`app startup`・`update`・`doctor`・`token --bearer`・`service install --headless`。公式 cli-reference は 39語の `kirocrew <語>` を載せ、`usage`・`resume` は載せていません。`cron remove-all` は公式 `features/cron/`（72行）にあり、公式 cli-reference と `cli.md` の表に無い（継続）。
+
 > **v0.12.2再測定（2026-11-17・`b659923`）**: 同じ抽出方法（`modules/cli.md` の「## Commands」節の表で、セルが `` `kirocrew <語> `` で始まるもの）で **44件**（新規2件: `open`・`perf`。消滅0件・改名0件）。
 >
 > | 版 | `modules/cli.md` の表に載るサブコマンド数 |

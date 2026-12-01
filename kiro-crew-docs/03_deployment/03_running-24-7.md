@@ -17,6 +17,8 @@
 **出典**（v0.12.2での再検証: `restart --when-idle`・`stop`/`restart`/`service install` の拒否・macOS の再起動・Docker の `BUNDLE_KAS`・Web Push・Shared Crew・ガバナンスによる bind の絞り込み・`resource_limits`）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/macos-troubleshooting.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/running-24-7/>（Page updated 2026-10-28。前回の固定時点（2026-08-04 の記録）から本文のどの節が変わったかは、前回の本文が手元に無く特定していません）・<https://kiro.dev/docs/crew/system/>（Page updated 2026-11-12）・<https://kiro.dev/docs/crew/features/multi-instance/>（Page updated 2026-11-11）
+**出典**（v0.14.0 での再検証・Remote Crew の既定・Docker の KAS エンジン・LTS の呼称）: <https://kiro.dev/docs/crew/features/multi-instance/>、<https://kiro.dev/docs/crew/system/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/instances.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>（multi-instance・system は Page updated 2026-11-18）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ---
 
@@ -29,6 +31,7 @@
 - [マルチインスタンス](#マルチインスタンス)
 - [System & storage（リソース監視とディスク回収）](#system--storageリソース監視とディスク回収)
 - [スナップショットと復元](#スナップショットと復元)
+- [v0.14.0での変更](#v0140での変更)
 - [未確認事項](#未確認事項)
 
 ---
@@ -440,6 +443,26 @@ kirocrew restore snapshot.tar.gz      # replace/mergeを自動判定
 **出典**: <https://kiro.dev/docs/crew/features/snapshot/>（Page updated 2026-09-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.14.0での変更
+
+v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
+
+- **Remote Crew の既定（出典間の食い違い）**: 本ページの「マルチインスタンス」の節は、v0.9.0 の記述（Remote crew sessions・既定オフ・`instances.enabled` を `true` にして再起動）です。現在の名称は **Chat on a crew**（0.10.0 以降。公式 `features/multi-instance/` 13-15行は Preview と記述）です。
+
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
+> - **公式 `features/multi-instance/`**（11・15行。Page updated 2026-11-18）: 「Opt-in. Off by default.」。`instances.enabled` を `true` にして Gateway を再起動する。公式 `configuration/` 127行も既定 `false`
+> - **`instances.md` 6行・86-88行・577行、`config.md` 970行（false → true）、CHANGELOG 0.14.0節 56-61行**: Remote Crew は既定でオン。保存済みの `false` は保持される。ヘッダーの Crew switcher は Local とオープン中の crew をタブで表示し、Settings → Remote Crew で crew をすぐ追加・接続できる。Kiro のリレー経由の Remote Crew は Kiro にサインインすると現れる。`kirocrew remote-control on` は事前にリレーの設定を要さない
+
+- **Docker の KAS エンジン**: `docker.md` 506-549行は、既定のイメージにエンジンはないが、Gateway が起動時にエンジンを見つけられないと約55 MB をホームのボリュームに取得すると記述します（`agent.kas_bundle` の値によりません）。取得に失敗すると、そのルートを取る次のチャットが再試行します。`docker exec <container> kirocrew kas install` でも取得できます。本ページの「既定のイメージは KAS エンジンを持たず、`agent.kas_bundle`（既定オフ）を使うには先に `kirocrew kas install` が要る」は v0.12.2 までの記述です
+- **LTS の呼称**: `remote-and-mobile.md` 257-258行は「An LTS build allows neither until a policy names it」と記述します（本ページの「エンタープライズビルド」は v0.12.2 までの語です）。Tailnet のアクセスは、ポリシーの `capabilities.tailnet_origin` だけに従います
+- **公式 `system/`**（Page updated 2026-11-18）: Usage の Estimated Tokens カードと Est. tokens 列は 60-61行、Crew log は 48-54行、`resource_limits` の表は 29-39行で、「Memory by part」の節が 17行から加わりました。Settings → Advanced の項目は CHANGELOG 0.13.0節 397-402行にあります
+- **`kirocrew://` deep link と `kirocrew remote-control`**: CHANGELOG 0.13.0節 375-379行に Remote Crews と deep links の記述があります。個別の確認はしていません（未確認）
+
+- **`cli.md`・`remote-and-mobile.md` の行番号（v0.14.0）**: macOS の `restart` の `launchctl kickstart -k` と「`unload` half」の記述は `cli.md` 2897-2901行（v0.12.2 は 2462-2466行。macOS の `restart` の方式の食い違いは継続）、`restart --when-idle` は 2757行以降、表の `stop` 409行・`restart` 410行・`service install` 412行です。`remote-and-mobile.md` は、Node.js `>=22.12.0` が 28行、RAM（「no single published floor」）が 29行、`sync-to-remote.sh` の節が 152行から、Remote Crew のペインが開かない場合が 310行から、リバースプロキシが 609行、サブパスが 967行、Shared Crew が 1000行から、Web Push が 858行付近です
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/instances.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## 未確認事項
 

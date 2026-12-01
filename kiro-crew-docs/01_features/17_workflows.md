@@ -25,7 +25,7 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）。<https://kiro.dev/docs/crew/features/workflows/>は Page updated 2026-10-12 のまま変更なし
+**出典**: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）。<https://kiro.dev/docs/crew/features/workflows/>は v0.12.2 の固定時点では Page updated 2026-10-12 のまま変更なし（v0.14.0 の固定時点は Page updated 2026-11-18。[v0.14.0 での変更](#v0140-での変更)参照）
 **出典**（v0.14.0 での再検証・Conductor mode の GA・パトロールの既定値・`ctx.agent` の引数）: <https://kiro.dev/docs/crew/features/workflows/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-24）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/workflows.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/monitor-architecture.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
@@ -120,19 +120,19 @@ conductor エージェントは**単一セッションでは大きすぎる目�
 >
 > | 出典 | ライブラリの管理場所の名称 |
 > |---|---|
-> | 公式 Workflows ページ（Page updated 2026-10-12） | **Agent Capabilities → Workflows** |
+> | 公式 Workflows ページ（Page updated 2026-11-18）54行 | **Agent Capabilities → Workflows**（同ページ58行は「0.13.0 以降は **Customize → Workflows**」。Page updated 2026-10-12 の版は Agent Capabilities のみ） |
 > | CHANGELOG v0.9.0節 150-151行（`99e6253`） | Agent Capabilities の名称が **Customize** になった |
 > | `modules/workflows.md` 912行・932行（v0.9.0、`99e6253`）。v0.12.2 では 1174行・1194行・1771行（`b659923`） | **Customize > Workflows**（**Workflow library** と **Runs** の2つのビューを持つ） |
-> | 公式 Configuration ページ（Page updated 2026-11-11）33行 | エージェントと crewmate の設定は Settings の外のサイドバー **Customize** にある（0.9 より前は **Agent Capabilities**） |
+> | 公式 Configuration ページ（Page updated 2026-11-19）34行（Page updated 2026-11-11 の版は33行） | エージェントと crewmate の設定は Settings の外のサイドバー **Customize** にある（0.9 より前は **Agent Capabilities**） |
 
-公式ページ同士でも呼称が異なります（Workflows ページは Agent Capabilities、Configuration ページは Customize）。
+公式ページ同士でも呼称が異なります。Page updated 2026-11-18 の Workflows ページは、同じページの54行で Agent Capabilities、58行で Customize を使います（Configuration ページは Customize）。
 
 リポジトリの仕様書（`modules/workflows.md` 857-882行・1243行、v0.9.0）は、ライブラリを次のように記述しています。
 
 - 保存したワークフローは1件につき1つの JSON ファイルとして `<KIROCREW_HOME>/workflow_library/<workflow_id>.json` に保存され、Kiro Crew のデータホーム全体で共有されます（Kiro や KAS などのハーネスからも同じライブラリです）。ラン スナップショットとは異なり、`workflows.dir` には従いません
 - 定義は安定した `wfd_*` の ID、一意のスラッシュコマンド `slug`、現在のソース、SHA-256 のハッシュ、整数の `revision`、変更できない `revisions` を持ちます。更新には `expected_revision` が必要で、古い書き手は上書きではなく競合（409）を受け取ります
 - 定義の作成・更新・実行への昇格は、アプリのトークンやエージェントの内部呼び出しではなく、認証されたダッシュボードのユーザー（ダッシュボード所有者）に限られます（同 869行・1214行）
-- リビジョン数の上限は、読んだ範囲の仕様書に記述が見つかっていません（未確認）
+- リビジョン数の上限は、読んだ範囲の仕様書に記述が見つかっていません（未確認）。v0.14.0 の `workflows.md` 1254行・1266-1272行は、`revisions` に過去のリビジョンをすべて保持し、更新は `expected_revision` を要すると記述しますが、件数の上限の記述は `revision`・`prune`・`MAX_REVISIONS` の検索で見つかっていません
 
 > `/workflow` は**チャット内のコマンド**であり、`kirocrew` の CLI サブコマンドではありません。CLI コマンドの一覧は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) を参照してください。
 

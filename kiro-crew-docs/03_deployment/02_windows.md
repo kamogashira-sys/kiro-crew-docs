@@ -15,7 +15,7 @@
 **出典**（v0.11.1）: <https://kiro.dev/docs/crew/chat/voice/>（Page updated 2026-10-20）
 **出典**（v0.12.2での再検証: 保存済みの `false` の採用・機能別対応状況（Browser・クラウド・Code Review Sage）・クラウド crew の起動・`resource_limits`・アプリ無しの Gateway）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/voice-streaming.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**（v0.12.2）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/chat/voice/>（Page updated 2026-10-20。前回の固定時点と同じ）
+**出典**（v0.12.2）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/chat/voice/>（v0.12.2 の固定時点は Page updated 2026-10-20。v0.14.0 の固定時点は Page updated 2026-11-25 で、本文が変わっています）
 **出典**（v0.14.0 での再検証・Windows の機能別対応・Kiro CLI のサンドボックス・クラウド起動の UI 名）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>、<https://kiro.dev/docs/crew/chat/voice/>（voice は Page updated 2026-11-25）
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 

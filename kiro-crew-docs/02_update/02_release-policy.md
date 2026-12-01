@@ -84,11 +84,13 @@ Kiro Crew には Stable・Insider・Nightly の3チャネルがあります。�
 
 **Stable の公開と Insider の追随**: `docs/build/release.md` 169-176行（v0.12.2）は、stable の `X.Y.Z` はすべての `X.Y.Z-rc.N` より新しいため、stable の `publish-cli.yml` の実行が wheel を insider の PEP 503 index にも載せ、`publish-docker.yml` が `:insider` タグを stable のダイジェストへ動かすと記述します（`:insider` の移動は `--channel insider` と同じガードを通った場合だけ）。`docs/guides/docker.md` 25-30行のタグ表は `insider` を「Latest insider pre-release」と記述しており、この表の文言は v0.11.1 から変わっていません。
 
+**v0.14.0 での記述（`docs/build/release.md` 177-199行）**: 節の見出しは「The insider update feeds catch up to stable」になり、v0.12.2 の記述に次が加わっています。insider のガードは素のタグを insider レベルとして数えます（例として `v0.11.1-rc.3` が挙がっています）。デスクトップの各レーン（macOS・Linux・Windows）は、stable のチャネルファイルを最後のポインタ書き込みとして `feed/insider/...` へコピーします（同じガードを通った場合だけ。コピーするのは electron-updater のチャネルファイルのみ）。CLI のフィードはコピーできないため、stable の `publish-cli.yml` が insider 用の2つ目の署名付きマニフェストを作り、同じガードが進む場合だけ `cli/insider/<version>/` に wheel を置いて `feed/insider/latest-cli.json` を書きます。PEP 503 index への掲載はガードなしです。`:insider` は同じガードを通った場合だけ動きます。`docker.md` 25-30行のタグ表の文言は v0.14.0 でも変わっていません。
+
 各チャネルへの切替方法（出典は特記のないかぎり v0.12.2）:
 
 - **CLI**: インストーラの `--channel` で指定する（`docs/guides/install.md` 179-191行）
 - **Docker**: タグ `stable`／`latest`・`insider`・`nightly` で選ぶ（`docs/guides/docker.md` 25-30行）
-- **デスクトップアプリ**: About から切り替えられ、更新後に Gateway がその場で再起動する。**v0.3.0で追加された切替手段で、3チャネルの構成自体は変わっていません**（v0.12.2 タグの CHANGELOG 3099-3100行「Change release channel without reinstalling」。v0.11.1 タグでは2758-2759行）
+- **デスクトップアプリ**: About から切り替えられ、更新後に Gateway がその場で再起動する。**v0.3.0で追加された切替手段で、3チャネルの構成自体は変わっていません**（v0.12.2 タグの CHANGELOG 3099-3100行「Change release channel without reinstalling」。v0.11.1 タグでは2758-2759行、v0.14.0 タグでは3549-3550行）
 
 v0.7.2 の README は「すべての導入経路（デスクトップアプリ・CLI・Docker イメージ）が同じ3チャネルを提供する」と記述していました。この文は v0.9.0・v0.11.1・v0.12.2 の README にありません。
 
@@ -112,9 +114,9 @@ v0.7.2 の README は「すべての導入経路（デスクトップアプリ�
 
 ## 強制更新の下限（最小サポート版）
 
-**v0.5.0 で追加されました。** CHANGELOG は「A release can declare a minimum supported version — An install below the floor gets an update prompt that cannot be snoozed, skipped or dismissed」と記述します（v0.12.2 タグの CHANGELOG 2478-2479行、`[0.5.0]` 節。v0.11.1 タグでは2137-2138行、v0.9.0 タグでは1736-1737行）。
+**v0.5.0 で追加されました。** CHANGELOG は「A release can declare a minimum supported version — An install below the floor gets an update prompt that cannot be snoozed, skipped or dismissed」と記述します（v0.12.2 タグの CHANGELOG 2478-2479行、`[0.5.0]` 節。v0.14.0 タグでは2928-2929行。v0.11.1 タグでは2137-2138行、v0.9.0 タグでは1736-1737行）。
 
-`docs/build/release.md` 854行以降（v0.12.2。v0.11.1 では793行以降、v0.9.0 では778行以降、v0.7.2 では 728行以降）は仕組みをより詳しく説明しています。古いクライアントを動かし続けさせてはならないリリース（feed schema の破壊・プロトコルの破壊・後方互換のないデータ移行）が対象です。
+`docs/build/release.md` 854行以降（v0.12.2。v0.14.0 では983行以降。内容は854-885行と983-1014行で同一。v0.11.1 では793行以降、v0.9.0 では778行以降、v0.7.2 では 728行以降）は仕組みをより詳しく説明しています。古いクライアントを動かし続けさせてはならないリリース（feed schema の破壊・プロトコルの破壊・後方互換のないデータ移行）が対象です。
 
 | 要素 | 内容 |
 |---|---|
@@ -124,9 +126,9 @@ v0.7.2 の README は「すべての導入経路（デスクトップアプリ�
 | 下限未満のとき | status frame と `GET /api/update/check` の `update_required` が true になり、ダッシュボードの更新モーダルが **snooze・skip・Escape を失う**（更新するまでプロンプトが出続ける）。**Gateway 自体は動作を続けます** |
 | 失敗時 | 検証や解析の失敗は**ordinary な（dismiss 可能な）プロンプトに劣化**する。仕様書はこれを「the floor fails toward freedom, never toward coercion」と表現しています |
 | インストーラ | フィールドの書式を検証するだけで、あとは無視する（常に署名された版をインストールする） |
-| 企業ガバナンスのピン | `security_policy.json` の `updates.min_version` は**独立**しており、feed の下限と **OR** で結合される（`release.md` 877-879行（v0.12.2。v0.11.1 では820-822行）は、どちらか一方だけでも更新が必須になると記述）。必須更新が実際に適用されるかどうかはインストール形態で異なる（下表） |
+| 企業ガバナンスのピン | `security_policy.json` の `updates.min_version` は**独立**しており、feed の下限と **OR** で結合される（`release.md` 877-879行（v0.12.2。v0.11.1 では820-822行、v0.14.0 では1006-1008行）は、どちらか一方だけでも更新が必須になると記述）。必須更新が実際に適用されるかどうかはインストール形態で異なる（下表） |
 
-**政策側 `min_version` を下回ったときの扱い**（`docs/system-specs/modules/governance.md` 345-381行。v0.12.2。v0.11.1 では281-312行。インストール形態ごとの区分は v0.7.2 の同文書にはありませんでした）: 政策（`security_policy.json`）を使う企業環境が前提で、`updates` キーを含むポリシーを使わないインストールには関係しません。仕様書は、下限を下回るホストが**必須更新**の通知を受け取り、ユーザーの `auto_update=false` を上書きして更新プロンプトを閉じられなくすると記述します。ただし起動そのものは拒否せず、解析できない下限は無視されます。Gateway は下限のために自分では再起動しません（同 350-352行）。何をもって更新を取り込むかはインストール形態で異なります。
+**政策側 `min_version` を下回ったときの扱い**（`docs/system-specs/modules/governance.md` 345-381行。v0.12.2。v0.14.0 では367-402行（`min_version` の項目は367行から。v0.12.2 の記述にあった issue リンクが v0.14.0 にない）。v0.11.1 では281-312行。インストール形態ごとの区分は v0.7.2 の同文書にはありませんでした）: 政策（`security_policy.json`）を使う企業環境が前提で、`updates` キーを含むポリシーを使わないインストールには関係しません。仕様書は、下限を下回るホストが**必須更新**の通知を受け取り、ユーザーの `auto_update=false` を上書きして更新プロンプトを閉じられなくすると記述します。ただし起動そのものは拒否せず、解析できない下限は無視されます。Gateway は下限のために自分では再起動しません（同 350-352行）。何をもって更新を取り込むかはインストール形態で異なります。
 
 | インストール形態 | 下限未満のときの挙動（v0.12.2） |
 |---|---|
@@ -142,16 +144,16 @@ v0.7.2 の README は「すべての導入経路（デスクトップアプリ�
 
 `CHANGELOG.md` 冒頭の `## [Unreleased]` 節は**未リリース**の項目であり、リリース済みの機能として扱うと誤情報になります。本サイトは常にこの節を出典から除外します。
 
-> **⚠️ 現在この節は存在しません。** 固定参照時点（2026-11-17 / 版 v0.12.2）の `CHANGELOG.md` に `## [Unreleased]` 節はありません（実測0件。v0.11.1・v0.11.0・v0.10.0・v0.8.0・v0.6.0 時点も0件）。リポジトリの開発方針文書は「**There is no `## [Unreleased]` section, and the gate refuses one.**」と明記し、保留中の内容を見るには `git log --oneline <last-tag>..HEAD` を読むよう指示しています（`docs/build/changelog.md` 23行）。
+> **⚠️ 現在この節は存在しません。** 固定参照時点（2026-12-01 / 版 v0.14.0）の `CHANGELOG.md` に `## [Unreleased]` 節はありません（実測0件。v0.13.1・v0.13.0・v0.12.2・v0.11.1・v0.11.0・v0.10.0・v0.8.0・v0.6.0 時点も0件）。リポジトリの開発方針文書は「**There is no `## [Unreleased]` section, and the gate refuses one.**」と明記し、保留中の内容を見るには `git log --oneline <last-tag>..HEAD` を読むよう指示しています（`docs/build/changelog.md` 23行）。
 >
-> gateの実体は `scripts/check_changelog_history.py` です。`docs/build/release.md` 1554-1556行（v0.12.2。v0.11.1 では1449-1451行、v0.9.0 では 1356-1358行、v0.7.2 では 1275-1277行）は「There is no `## [Unreleased]` section to accumulate into and no in-progress prerelease heading to rename later — `scripts/check_changelog_history.py` refuses both」と記述し、**節を作ることも、進行中のプレリリース見出しを後で改名することも拒否される**としています。その結果、changelog の差分は新しい節をちょうど1つ足す形になります。`docs/build/changelog.md` 24-28行（v0.12.2。v0.11.1 と同一ファイル）は、最新の系列のリリースは先頭に足し、旧い系列のパッチリリースは版順に `main` へミラーされて新しい系列の節の下に置かれる（リリースブランチ上の節とバイト単位で同一）と記述します。
+> gateの実体は `scripts/check_changelog_history.py` です。`docs/build/release.md` 1554-1556行（v0.12.2。v0.14.0 では1711-1713行。v0.11.1 では1449-1451行、v0.9.0 では 1356-1358行、v0.7.2 では 1275-1277行）は「There is no `## [Unreleased]` section to accumulate into and no in-progress prerelease heading to rename later — `scripts/check_changelog_history.py` refuses both」と記述し、**節を作ることも、進行中のプレリリース見出しを後で改名することも拒否される**としています。その結果、changelog の差分は新しい節をちょうど1つ足す形になります。`docs/build/changelog.md` 24-28行（v0.12.2。v0.11.1 と同一ファイル）は、最新の系列のリリースは先頭に足し、旧い系列のパッチリリースは版順に `main` へミラーされて新しい系列の節の下に置かれる（リリースブランチ上の節とバイト単位で同一）と記述します。
 >
 > したがって現時点では除外すべき対象がありません。**節が復活した場合に備えて、除外方針そのものは維持します。**
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/build/changelog.md>
 > （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 >
-> v0.12.2 タグと v0.11.1 タグの `docs/build/changelog.md` は同一ファイルで、v0.9.0 タグとも同じ内容です（23行は v0.6.0・v0.7.2 タグとも同じ文で、24-28行は v0.9.0 タグで改訂されたものです）。
+> v0.12.2 タグと v0.11.1 タグの `docs/build/changelog.md` は同一ファイルで、v0.9.0 タグとも同じ内容です。v0.14.0 タグの同ファイルは v0.12.2 タグと同一ではありません（32-36行に、リリース済みの節の `main` への移植だけを gate が受け入れる条件の文が加わっています。`release.md` § Changelog を参照する旨の記述）。23行・24-28行は v0.14.0 でも同じ行・同じ内容です（23行は v0.6.0・v0.7.2 タグとも同じ文で、24-28行は v0.9.0 タグで改訂されたものです）。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/build/release.md>
 > （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
@@ -191,7 +193,7 @@ CHANGELOG.mdの日付とGitHub Releaseの公開日は、CHANGELOGに版節を持
 
 **v0.11.2 の扱い**: v0.11.2 は、v0.12.0・v0.12.1・v0.12.2・v0.13.0・v0.13.1・v0.14.0 の各タグの `CHANGELOG.md` に版節がありません。v0.11.2 タグ自身の `CHANGELOG.md` 5行は `## [0.11.2] - 2026-11-03` で、Release 公開日は 2026-11-04 です（v0.1.0・v0.1.1 と同様に表には載せず、ここに両方の日付を示します）。v0.11.2 の変更点の一次情報は、v0.11.2 タグの `CHANGELOG.md` と Release 本文です（v0.11.2 タグは commit `31ee6e4`）。
 
-公式（`docs/build/changelog.md` 38-39行。v0.12.2。v0.11.1 と同一ファイル）は、CHANGELOG の見出しの日付を「節を書いた日で、リリース候補を切る時点。安定版タグを切るときに書き換えない」と定義しています。この定義の文は v0.7.2 タグの同ファイルにはありません。一方、表のとおり19版中17版で両者の日付が一致しません。
+公式（`docs/build/changelog.md` 38-39行。v0.12.2。v0.11.1 と同一ファイル）は、CHANGELOG の見出しの日付を「節を書いた日で、リリース候補を切る時点。安定版タグを切るときに書き換えない」と定義しています。この定義の文は v0.7.2 タグの同ファイルにはありません。一方、表のとおり22版中20版で両者の日付が一致しません。
 
 > **同じ版節の日付がタグによって異なる例**: `[0.8.0]` 節の見出しの日付は、v0.8.0 タグの CHANGELOG（5行）では 2026-09-27、v0.9.0 タグの CHANGELOG（187行）・v0.11.1 タグの CHANGELOG（588行）・v0.12.2 タグの CHANGELOG（929行）では 2026-10-08 です。節の本文は2つのタグで同一です（差分は見出し1行のみ）。Release 公開日は 2026-10-09。日付が変わった理由は公式に説明が見つかっていません（未確認）。また、v0.8.0 タグの CHANGELOG には `[0.7.2]` 節がなく、v0.9.0 タグの CHANGELOG では `[0.8.0]` 節の下（717行）にあります（v0.11.1 タグでは `[0.7.2]` 節が1118行、`[0.7.1]` 節が1122行、v0.12.2 タグでは `[0.7.2]` 節が1459行、`[0.7.1]` 節が1463行で、`[0.8.0]` 節［v0.11.1 では588行、v0.12.2 では929行］の下に置かれる配置は同じです）。
 >
@@ -206,7 +208,7 @@ CHANGELOG.mdの日付とGitHub Releaseの公開日は、CHANGELOGに版節を持
 
 ## 未確認事項
 
-- 日付が食い違う個別の理由（公式は CHANGELOG の日付を「節を書いた日＝リリース候補を切る時点で、安定版タグを切るときに書き換えない」と定義している［`docs/build/changelog.md` 38-39行。v0.12.2 でも同一］が、19版中17版で食い違う理由［v0.12.0 と v0.11.1 だけが一致する理由も説明が見つかっていない］と、`[0.8.0]` 節の日付が v0.8.0 タグ時点と v0.9.0 タグ時点で異なる理由は、公式に説明が見つかっていない。理由は未確認）
+- 日付が食い違う個別の理由（公式は CHANGELOG の日付を「節を書いた日＝リリース候補を切る時点で、安定版タグを切るときに書き換えない」と定義している［`docs/build/changelog.md` 38-39行。v0.12.2 でも同一］が、22版中20版で食い違う理由［v0.12.0 と v0.11.1 だけが一致する理由も説明が見つかっていない］と、`[0.8.0]` 節の日付が v0.8.0 タグ時点と v0.9.0 タグ時点で異なる理由は、公式に説明が見つかっていない。理由は未確認）
 - v0.8.0 タグの CHANGELOG に `[0.7.2]` 節がない理由
 - v0.12.0・v0.12.1・v0.12.2 の各タグの `CHANGELOG.md` に `[0.11.2]` 節がない理由（`docs/build/changelog.md` 24-28行は旧い系列のパッチリリースが `main` へミラーされて新しい系列の節の下に置かれると記述しているが、これらのタグには置かれていない。理由は公式に説明が見つかっていない）
 - `-insider.N` の欠番（`v0.5.0-insider.4`・`v0.6.0-insider.5`・`v0.7.0-insider.1`・`v0.7.0-insider.7`・`v0.7.1-insider.1`、`v0.10.0-insider.1`、および v0.8.0 系の7件・v0.9.0 系の3件）と、`-rc.N` の欠番（`v0.11.2-rc.1`・`-rc.3`、`v0.12.0-rc.2`・`-rc.7`〜`-rc.9`、`v0.12.1-rc.1`・`-rc.2`、`v0.12.2-rc.1`）の理由

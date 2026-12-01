@@ -12,7 +12,7 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.12.2での再測定: ツリーは変更なし・更新時のビルドログ・`node-bin-dir`・Bot の `~/.kiro/mates/` 配下のパス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-10-20。本文の変更なし）
+**出典**: <https://kiro.dev/docs/crew/installation/>（v0.12.2 の固定時点は Page updated 2026-10-20。本文の変更なし。v0.14.0 の固定時点は Page updated 2026-11-25 で、本文が変わっています）
 **出典**（v0.14.0 での再検証・`~/.kiro` 側のフォルダ・公式 installation/ のツリー）: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-11-25）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/overview.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
@@ -95,7 +95,7 @@ Kiro Crew の永続状態は **`~/.kiro/crew/`** に置かれます。環境変�
 | `sessions/<stem>.attachments/`・`sessions/.threads/<stem>.json` | トランスクリプトの添付ディレクトリと返信スレッドの sidecar | `docs/system-specs/modules/session-storage.md` 21行 |
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（データホームのツリー）
-> 公式 `installation/` ページ「Data home」節（`docs_md/installation.md` 159-176行。Page updated 2026-10-20）のツリーは、上の `overview.md` のツリーと異なる項目を含みます: `workspace/lessons.jsonl`（`overview.md` はデータホーム直下の `lessons.jsonl`）、`conversations/`（`overview.md` は `sessions/`）、`audit.log`（`overview.md` は `security_events.jsonl`）、`agents/`（`overview.md` は「生成された kiro-cli 用のエージェント JSON はこのディレクトリには置かれない」と記述）。公式 `configuration/` ページの「Data home」節は、ディレクトリ構成についてこの `installation/` ページを参照するよう案内しています。**食い違いは v0.9.0 でも継続しています**: 公式ページのツリーは v0.7.2 から変わっておらず、`overview.md` のツリーは上記のとおり2行増えました（v0.8.0〜）。そのため、公式ページのツリーには `members/`・`memory_stores/` もありません。
+> 公式 `installation/` ページ「Data home」節（`docs_md/installation.md` 159-176行。Page updated 2026-10-20。v0.14.0 の固定時点は Page updated 2026-11-25 で、同じツリーは 173-189行。内容は変わらず、差は継続しています）のツリーは、上の `overview.md` のツリーと異なる項目を含みます: `workspace/lessons.jsonl`（`overview.md` はデータホーム直下の `lessons.jsonl`）、`conversations/`（`overview.md` は `sessions/`）、`audit.log`（`overview.md` は `security_events.jsonl`）、`agents/`（`overview.md` は「生成された kiro-cli 用のエージェント JSON はこのディレクトリには置かれない」と記述）。公式 `configuration/` ページの「Data home」節は、ディレクトリ構成についてこの `installation/` ページを参照するよう案内しています。**食い違いは v0.9.0 でも継続しています**: 公式ページのツリーは v0.7.2 から変わっておらず、`overview.md` のツリーは上記のとおり2行増えました（v0.8.0〜）。そのため、公式ページのツリーには `members/`・`memory_stores/` もありません。
 
 ## v0.14.0での変更
 
@@ -163,7 +163,7 @@ v0.10.0・v0.11.0・v0.11.1 に「Before you upgrade」節はありません。�
 
 ## 未確認事項
 
-- データホームのツリーについて、公式 `installation/` ページ（Page updated 2026-10-20）と `docs/architecture/overview.md` の記述が異なる（**v0.12.2 でも継続**。公式ページのツリー（`docs_md/installation.md` 159-176行。本文の sha256 は前回の固定時点と同じ）は変わらず、`overview.md` のツリーは v0.9.0 から変わらない。v0.8.0 以降は `overview.md` が `members/`・`memory_stores/` を加えた分も差になっている。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
+- データホームのツリーについて、公式 `installation/` ページと `docs/architecture/overview.md` の記述が異なる（**v0.14.0 でも継続**。v0.14.0 の公式ページ（Page updated 2026-11-25）のツリーは `docs_md/installation.md` 173-189行で、`overview.md` のツリーは 665-693行です。以下は v0.12.2 の固定時点（公式ページは Page updated 2026-10-20）の記述です。**v0.12.2 でも継続**。公式ページのツリー（`docs_md/installation.md` 159-176行。本文の sha256 は前回の固定時点と同じ）は変わらず、`overview.md` のツリーは v0.9.0 から変わらない。v0.8.0 以降は `overview.md` が `members/`・`memory_stores/` を加えた分も差になっている。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
 - エージェント JSON の書き込み先（`overview.md` の「唯一の書き込み先 `~/.kiro/agents/`」（v0.12.2 でも変更なし）と、`crew-mode.md` 4125行・CHANGELOG の Bot（旧 Mate）専用 `~/.kiro/mates/agents/`。**継続**。**v0.11.0 で生じた新規の食い違い**。上記「ディレクトリ構造の詳細」の注記参照。裁定しない）
 - `KIROCREW_HOME` の検証規則（展開・解決したうえで、ファイルシステムやドライブのルート、システムディレクトリを拒否する）は `config.md` 222-373行の「Data Home Location」節（v0.12.2。`fe6f5be` では 228行、v0.9.0 では 170行）にあるが、公式 `configuration/` ページの「Data home」節には見つかっていない（**継続**）
 

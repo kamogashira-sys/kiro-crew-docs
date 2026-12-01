@@ -2,12 +2,12 @@
 
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
-**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.9.0・v0.8.0での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
@@ -299,8 +299,8 @@ Knowledge Libraryの支出（LLM抽出のコスト）が境界づけられまし
 
 ## 未確認事項
 
-- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（Page updated 2026-11-09）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
-- `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09）の設定表に載っています。v0.14.0 の `knowledge.md` 354行には記載があります（旧記述: `knowledge.md` には記載が見つかりません）（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
+- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（v0.12.2 の固定時点は Page updated 2026-11-09。2026-11-18 の版は未再確認）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
+- `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09 の版。2026-11-18 の版でも同じ項目を確認）の設定表に載っています。v0.14.0 の `knowledge.md` 354行には記載があります（旧記述: `knowledge.md` には記載が見つかりません）（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
 - 公式 Knowledge ページの Page updated 2026-09-25 の版の本文は台帳に保存されていないため、2026-11-09 の版との差分は取れません。「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の公式ページの項目が、2026-09-25 の版にもあったかどうかは判断できません
 
 ## 関連リンク

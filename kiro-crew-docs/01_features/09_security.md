@@ -72,7 +72,7 @@ Crew はAIエージェントに実際のツールアクセス（ファイル読�
 
 > **重要**: リポジトリのアーキテクチャ文書は番号付きの層（Layer 0〜5）として整理したうえで、全層にまたがるものとして4項目を挙げています。request auth（dashboard tokens・CSRF・Host allowlist）、Slack owner lock と workspace origin check、governance ceiling（Policy ∩ Profile）、SEL audit です。一方で**公式ドキュメントは層数を数値で示していません**（"defense-in-depth: multiple independent layers" という表現のみ）。したがって本ページでは**公式の8機構リスト**（上記）を正としつつ、「公式が何層と述べている」という表現は使いません。
 >
-> **全層を貫く制御の数の修正**: 本サイトは v0.7.2 以前、「全層を貫く2つの制御」と記載していました。この数に対応する記述は、v0.7.2 タグ・v0.9.0 タグ・v0.11.1 タグ・v0.12.2 タグのいずれの `security-deep-dive.md` にもありません（同ファイルの図は、いずれの版でも上記の4項目を挙げています）。v0.3.0 時点の記述は未確認です。
+> **全層を貫く制御の数の修正**: 本サイトは v0.7.2 以前、「全層を貫く2つの制御」と記載していました。この数に対応する記述は、v0.7.2 タグ・v0.9.0 タグ・v0.11.1 タグ・v0.12.2 タグのいずれの `security-deep-dive.md` にもありません（同ファイルの図は、いずれの版でも上記の4項目を挙げています。v0.14.0 タグの同ファイル 76-78行の図も、request auth・Slack owner lock と workspace origin check・governance ceiling・SEL audit の4項目です）。v0.3.0 時点の記述は未確認です。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>（66-79行。v0.12.2 でも同じ行に同じ 4 項目）
 > （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）／同ファイル 66-79行（`99e6253`、v0.9.0）／同ファイル 66-79行（`c67c506`、v0.7.2）
@@ -397,7 +397,7 @@ v0.12.2 の `agent-host-contract.md`（820行）は、spec の hooks の扱い�
 
 ### ガバナンスの新しい scope（v0.12.2 の `governance.md`）
 
-v0.11.1 の `governance.md` に見当たらない scope として、`bind_address`・`dashboard_origins`（「Remote access」節。3505-3509行）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（「Extensions, app versions and developer mode」節。3683行〜）があります。computer use は、v0.11.1 の「統制しない（意図的）」から「on/off の 1 行を持つ（意図的）」の節（4148行）に変わっています。同ファイル 162行は、`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`）と記述し、エンタープライズビルドでは組み込みの基準ポリシーが応えると記述しています。ビルドの種別は `kiro_crew.edition`（ビルド時に固定）で決まります。各 scope が公開ビルドでどう動くかは、`src/` を解析していないため未確認です。
+v0.11.1 の `governance.md` に見当たらない scope として、`bind_address`・`dashboard_origins`（「Remote access」節。3505-3509行）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（「Extensions, app versions and developer mode」節。3683行〜）があります。computer use は、v0.11.1 の「統制しない（意図的）」から「on/off の 1 行を持つ（意図的）」の節（4148行）に変わっています。同ファイル 162行（v0.14.0 では 177行。同行は LTS ビルドでは組み込みのベースラインポリシーが答えると記述し、`BASELINE_UNGATED` は 181行）は、`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`）と記述し、エンタープライズビルドでは組み込みの基準ポリシーが応えると記述しています。ビルドの種別は `kiro_crew.edition`（ビルド時に固定）で決まります。各 scope が公開ビルドでどう動くかは、`src/` を解析していないため未確認です。
 
 ### その他の追記（低優先度）
 

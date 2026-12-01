@@ -39,7 +39,7 @@
 
 ---
 
-> このページは **v0.1.2〜v0.12.2** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+> このページは **v0.1.2〜v0.14.0** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
 
 ### v0.14.0
 
@@ -73,7 +73,7 @@ v0.14.0 の版節は v0.14.0 タグの `CHANGELOG.md` 5-218行にあります。
   → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0140-での変更)
 - **Bots**: Make a copy、一覧への表示、Workers can conduct ほか（97-107行）
   → 詳細は [01_features/18_bots.md](../01_features/18_bots.md)
-- **Apps・MCP**: Apps の更新、共有 MCP サーバー（`mcp_gateway.enabled` が既定オン。133-149行）
+- **Apps・MCP**: Apps の更新、共有 MCP サーバー（`mcp_gateway.enabled` が既定オン。133-149行。仕様書 `config.md` 948行は同じ変更の版を「0.15.0」と記述しており、出典間で版が異なる。[08_mcp-integration.md](../01_features/08_mcp-integration.md) 参照）
   → 詳細は [01_features/10_apps.md](../01_features/10_apps.md) / [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md)
 - **更新・ハーネス**: 自動で入る更新、KAS 既定エンジン・Antigravity（62-67行・86-91行）
   → 詳細は [03_deployment/01_installation.md](../03_deployment/01_installation.md) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md)

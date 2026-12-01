@@ -459,6 +459,7 @@ v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありま
 - **公式 `system/`**（Page updated 2026-11-18）: Usage の Estimated Tokens カードと Est. tokens 列は 60-61行、Crew log は 48-54行、`resource_limits` の表は 29-39行で、「Memory by part」の節が 17行から加わりました。Settings → Advanced の項目は CHANGELOG 0.13.0節 397-402行にあります
 - **`kirocrew://` deep link と `kirocrew remote-control`**: CHANGELOG 0.13.0節 375-379行に Remote Crews と deep links の記述があります。個別の確認はしていません（未確認）
 
+- **`cli.md`・`remote-and-mobile.md` の行番号（v0.14.0）**: macOS の `restart` の `launchctl kickstart -k` と「`unload` half」の記述は `cli.md` 2897-2901行（v0.12.2 は 2462-2466行。macOS の `restart` の方式の食い違いは継続）、`restart --when-idle` は 2757行以降、表の `stop` 409行・`restart` 410行・`service install` 412行です。`remote-and-mobile.md` は、Node.js `>=22.12.0` が 28行、RAM（「no single published floor」）が 29行、`sync-to-remote.sh` の節が 152行から、Remote Crew のペインが開かない場合が 310行から、リバースプロキシが 609行、サブパスが 967行、Shared Crew が 1000行から、Web Push が 858行付近です
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/instances.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）

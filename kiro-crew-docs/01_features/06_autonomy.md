@@ -28,7 +28,7 @@
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.10.0〜v0.11.1での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
-**出典**: <https://kiro.dev/docs/crew/features/cron/>・<https://kiro.dev/docs/crew/chat/sessions/>・<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-11）
+**出典**: <https://kiro.dev/docs/crew/features/cron/>・<https://kiro.dev/docs/crew/chat/sessions/>・<https://kiro.dev/docs/crew/configuration/>（cron 2026-11-18・chat/sessions 2026-11-24・configuration 2026-11-19 の Page updated）
 **出典**（v0.12.0 以降の変更・Cron のタイムゾーンの再確認・Heartbeat の再確認・Task Runner・Mate の Heartbeat の解消判定）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/{learn-cron-dashboard,cli,heartbeat,taskrunner,crew-mode,config,subagent,taskq}.md>・<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/resource-protection.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
@@ -64,13 +64,13 @@ README が整理する、Crew がユーザーの入力なしで動く5つの起�
 
 > **Autopilot はこの分類には含まれません**。詳細は [03_chat.md](03_chat.md) を参照してください。
 >
-> - 公式ドキュメント（Sessions ページ Page updated 2026-11-11。2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません）は、Autopilot をセキュリティゲートを通過したツール呼び出しを個別の確認なしに進める、セッション単位のトグルと説明しています
+> - 公式ドキュメント（Sessions ページ Page updated 2026-11-24。2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません）は、Autopilot をセキュリティゲートを通過したツール呼び出しを個別の確認なしに進める、セッション単位のトグルと説明しています
 > - v0.7.2 以前のリポジトリ仕様書 `modules/autopilot.md` は、Autopilot を、モデルが段階プランを提示し、承認後に Python 制御のステージループが実行する Chat の per-slot モード（`mode == "orchestrator"`）と記述していました
 > - v0.9.0 のリポジトリにはこのファイルがありません。`modules/taskq.md` 464行と `modules/subagent.md` 3401-3402行は、これを「retired chat Autopilot」と呼んでいます（`99e6253`。v0.12.2 の `modules/taskq.md` では 539行）。CHANGELOG の v0.8.0・v0.9.0 節にこの件の告知は見つかっていません。v0.12.2 の `docs/system-specs/modules/` にも `autopilot.md` はなく、CHANGELOG v0.12.0〜v0.12.2 にも告知は見つかっていません
 >
 > v0.9.0 のリポジトリで plan／approve／stage loop としての Autopilot がどう扱われるかは確認できていません（[未確認事項](#未確認事項)）。
 >
-> 出典: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-11）、`modules/taskq.md`・`modules/subagent.md`（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）、`modules/taskq.md` 539行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
+> 出典: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-24）、`modules/taskq.md`・`modules/subagent.md`（参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）、`modules/taskq.md` 539行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
 ## Scheduled: Cron
 
@@ -114,9 +114,9 @@ README が整理する、Crew がユーザーの入力なしで動く5つの起�
 - **ほかの修正（v0.12.1）**: 各ジョブは実行トランスクリプトを新しい 20 件だけ保持します。スケジュール実行のコマンドはエージェントセッションと同じ `PATH` を持ちます。エージェントの名前変更・アンインストールで実行できなくなったジョブは failed と表示されます。夏時間をまたいでも壁時計の時刻を保ち、プレビューは skip date を除きます。スケジュールから実行した `kirocrew snapshot --keep` は古いスナップショットを削除します（CHANGELOG v0.12.1節 102-108行）
 - **ほかの修正（v0.12.2）**: 再起動で中断された実行はそのように報告されます。`crons.json` の深い入れ子の値で全保存が止まらなくなりました。アプリのトークン由来のスケジュールの承認モード `auto` は拒否されます（CHANGELOG v0.12.2節 25行）
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 公式 cron ページ（Page updated 2026-11-11）の「Runs as」は、v0.11.0 から引き続き「Custom agent or a Mate」の呼称です。CHANGELOG v0.12.0節 194行は、全画面で Mates が Bots に改称されたと記述します。公式 cron ページの記述が改称後の画面を指すかどうかは、一次情報に記述がありません。
+> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 公式 cron ページ（Page updated 2026-11-18）の「Runs as」は、v0.11.0 から引き続き「Custom agent or a Mate」の呼称です。CHANGELOG v0.12.0節 194行は、全画面で Mates が Bots に改称されたと記述します。公式 cron ページの記述が改称後の画面を指すかどうかは、一次情報に記述がありません。
 
-> 公式 cron ページ（Page updated 2026-11-11）は、HEARTBEAT.md による Heartbeats（60 秒ごと）、Webhooks（**Feature Preview**。Settings → Developer → Feature Previews で有効化し、Settings に Webhooks タブが現れる）、Autonudge の各節を記載しています。Page updated 2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません。Webhooks と Autonudge の詳細は本ページの対象外で、Heartbeat は[下記](#heartbeat分類外実在する第6の仕組み)に書いています。
+> 公式 cron ページ（Page updated 2026-11-18）は、HEARTBEAT.md による Heartbeats（60 秒ごと）、Webhooks（**Feature Preview**。Settings → Developer → Feature Previews で有効化し、Settings に Webhooks タブが現れる）、Autonudge の各節を記載しています。Page updated 2026-10-20 の版の本文は取得済みの一次情報になく、差分は確認していません。Webhooks と Autonudge の詳細は本ページの対象外で、Heartbeat は[下記](#heartbeat分類外実在する第6の仕組み)に書いています。
 
 出典: CHANGELOG.md v0.12.0節 286-287行・194行、v0.12.1節 102-108行、v0.12.2節 25行、`modules/cli.md` 358行、`modules/learn-cron-dashboard.md` 784-806行・813行・1123-1137行・1508行、<https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-11）（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 
@@ -191,13 +191,13 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 
 #### タイムゾーンの既定
 
-公式 cron ページ（Page updated 2026-11-11）は `--timezone` の既定を「defaults to global config timezone, then UTC」（グローバル設定のタイムゾーン、未設定ならUTC）と記述し、壁時計の時刻を指定するジョブには常に明示的に `--timezone` を指定するよう案内しています。同ページは「Without one, the cron expression uses the global configuration timezone and falls back to UTC only when no global timezone is configured」とも記述します。2026-08-31 更新時点の同ページは「defaults to UTC」と記述していました。
+公式 cron ページ（Page updated 2026-11-18）は `--timezone` の既定を「defaults to global config timezone, then UTC」（グローバル設定のタイムゾーン、未設定ならUTC）と記述し、壁時計の時刻を指定するジョブには常に明示的に `--timezone` を指定するよう案内しています。同ページは「Without one, the cron expression uses the global configuration timezone and falls back to UTC only when no global timezone is configured」とも記述します。2026-08-31 更新時点の同ページは「defaults to UTC」と記述していました。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
 > | 出典 | ジョブ自身のタイムゾーンがない場合 |
 > |---|---|
-> | 公式 cron ページ（Page updated 2026-11-11） | グローバル設定のタイムゾーン、未設定ならUTC |
+> | 公式 cron ページ（Page updated 2026-11-18） | グローバル設定のタイムゾーン、未設定ならUTC |
 > | `learn-cron-dashboard.md` 817行（v0.12.2、`b659923`） | ジョブの `timezone`、次に設定の `timezone`（published config timezone）の順に読み、結果が空または `local` ならホストのゾーン（published host zone）になる。ホストのゾーンが検出できないときは空文字になり、呼び出し側は UTC として読む |
 > | `learn-cron-dashboard.md` 813行（v0.12.2、`b659923`） | ワンショットの壁時計は、呼び出し側がジョブのタイムゾーンを渡した場合はそのタイムゾーン（`local` はホストの現在のゾーン）、渡さない場合は既定のゾーン（`get_local_tz`: 設定のタイムゾーン、なければホストのゾーン）で解決される。夏時間でスキップされる時刻は移動されずに拒否される |
 > | CHANGELOG v0.12.0節 287行 | ゾーン未設定の cron ジョブは既定のタイムゾーン設定に従う。画面では「Local」（コンピュータの現在のゾーン）、検出できないときは「Local (zone not detected, runs in UTC)」 |
@@ -208,7 +208,7 @@ v0.9.0 までの本文は「挙動の説明が出典に見つからない」と�
 
 仕様書（同 823行）は、旧ストアの「ゾーン未設定のジョブ」を、設定のタイムゾーンが未設定または `local` のときだけ UTC として固定する移行（Store version 3、`zone_default_migration`）を記述します。CHANGELOG にこの移行の説明は見つかっていません（仕様書のみ）。
 
-出典: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-11）、`learn-cron-dashboard.md`（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。v0.9.0 の記述（519行・521行）は `99e6253`、v0.7.2 の記述（282行）は `c67c506`。
+出典: <https://kiro.dev/docs/crew/features/cron/>（Page updated 2026-11-18）、`learn-cron-dashboard.md`（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。v0.9.0 の記述（519行・521行）は `99e6253`、v0.7.2 の記述（282行）は `c67c506`。
 
 #### Persistent／Fresh セッションの既定
 
@@ -253,7 +253,7 @@ README の起動モード5分類には無いが、`modules/heartbeat.md` に実�
 - **解析規則（v0.12.2 の仕様書）**: 上記の HTML コメント・リスト記号・チェックボックス・書き戻しの規則は `modules/heartbeat.md` 27-34行の記述です。**CHANGELOG に説明が見つかっているのは、BOM つきで保存した `HEARTBEAT.md` も読める点だけです**（CHANGELOG v0.12.2節 25行）
 - **タスク処理の切り離し**: タスク処理は tick から切り離した独立のタスク（`_process_task`）として動き、1パスが `HEARTBEAT_TASK_TIMEOUT_SECS` まで続いても、FTS 再構築・日次の掃除・アイドルの consolidation は tick の周期を保ちます。前のパスが続いている tick はファイルを読まずに飛ばします（`modules/heartbeat.md` 61-62行。仕様書の差分のみ）
 - 既定間隔 60 秒・15 tick の FTS 再構築・`HEARTBEAT_KEEP`・1800 秒のタイムアウトは変わっていません
-- 公式 cron ページ（Page updated 2026-11-11）は、HEARTBEAT.md を 60 秒ごとに読む Heartbeat を「Heartbeats — reactive monitoring」の節で説明します（成功時はタスクを消し、失敗時は書き戻して次の tick で再試行し、配送先は設定済みの面）。本ページの記述と照合して食い違いは見つかっていません
+- 公式 cron ページ（Page updated 2026-11-18）は、HEARTBEAT.md を 60 秒ごとに読む Heartbeat を「Heartbeats — reactive monitoring」の節で説明します（成功時はタスクを消し、失敗時は書き戻して次の tick で再試行し、配送先は設定済みの面）。本ページの記述と照合して食い違いは見つかっていません
 
 出典: `modules/heartbeat.md` 27-34行・61-64行、CHANGELOG.md v0.12.2節 25行（参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）。
 

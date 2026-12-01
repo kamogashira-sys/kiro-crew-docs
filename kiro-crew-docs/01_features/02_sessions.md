@@ -158,7 +158,7 @@ v0.14.0 の `session.md` 3710行は「a reply thread on a **Bot** chat message�
 
 ### v0.14.0 でも値が変わらなかったもの
 
-`session.autocompact_pct` 既定 70.0（`config.md` 3914行）、`session.pool_size` 既定 0・上限 10（3917行・4512行）、`session.timeout_secs` 3600（3909行）、`agent.chat_turn_timeout_secs` 14400（クランプ 300〜86400。3871行・4513行）、`tool_approval_timeout_secs` 600（3872行）、`session.watchdog_rss_max_mb` 4096（3919行）、サーキットブレーカー5回連続失敗（`session.md` 2225行）、`dashboard.folder_sort` 既定 `custom`（`config.md` 4060行）を v0.14.0 で再確認しました。
+`session.autocompact_pct` 既定 70.0（`config.md` 3914行）、`session.pool_size` 既定 0・上限 10（3917行・4512行）、`session.timeout_secs` 3600（3909行）、`agent.chat_turn_timeout_secs` 14400（クランプ 300〜86400。3871行・4513行）、`tool_approval_timeout_secs` 600（3872行）、`session.watchdog_rss_max_mb` 4096（3919行）、サーキットブレーカー5回連続失敗（`session.md` 2225行）、`dashboard.folder_sort` 既定 `custom`（`config.md` 4060行）、`dashboard.crewmate_threads` のフラグ（`history.md` 3754行）、`KIROCREW_CREW_LOG` 既定オン（`crew-log-core.md` 179行）、ステートレスなセッションの接頭辞の扱い（`session.md` 3694-3711行）を v0.14.0 で再確認しました。`session.autocompact_pct` の変更の記録は `config.md` 949行（「90.0 -> 70.0」）、`session.watchdog_rss_max_mb` は同 959行（「1536 -> 4096」）です。
 
 **出典**: <https://kiro.dev/docs/crew/chat/sessions/>（Page updated 2026-11-24）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）

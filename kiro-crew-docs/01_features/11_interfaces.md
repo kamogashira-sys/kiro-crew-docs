@@ -133,7 +133,7 @@ v0.14.0 の `messaging.md` 1286-1295行は、再起動が必要な例外を **2�
 
 ### チャネル数（S13）
 
-値は変わりません。公式 `interfaces/` 7-9行は10チャネル、公式 `configuration/` 25行は7チャネル、`README.md` 383行は10リンク、`messaging.md` 1121行は「all ten channels」です。
+値は変わりません。公式 `interfaces/` 7-9行は10チャネル、公式 `configuration/` 25行は7チャネル、`README.md` 383行は10リンク、`messaging.md` 1121行・7037行は「all ten channels」です。同 4273行の「all nine DM channels」は DM を持つチャネルの数で、総数の記述ではありません。`messaging.md` に「eleven」の語はありません。
 
 ### 自分自身に応答する会話の一時停止
 

@@ -2,7 +2,7 @@
 
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
-**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-10-20）
+**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18。2026-10-20 は v0.12.2 までの節が引く値）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/auto-improvement.md>
@@ -64,7 +64,7 @@ Kiro Crew は新しいセッションでも、以前のセッションから好�
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - **公式 memory ページ**（Page updated 2026-10-20）: 図の見出しを「Context Window (~55K tokens)」とし、上表の各キャップ（Lessons 37,250文字など）を掲載しています。図の見出しと各キャップの値は、v0.6.0 時点・v0.7.2 時点の公式ページから変わっていません
+> - **公式 memory ページ**（Page updated 2026-10-20）: 図の見出しを「Context Window (~55K tokens)」とし、上表の各キャップ（Lessons 37,250文字など）を掲載しています。図の見出しと各キャップの値は、v0.6.0 時点・v0.7.2 時点の公式ページから変わっていません（Page updated 2026-11-18 の版でも、上限値・図の見出し・競合解決の6段階は本表と一致しました。公式 `features/memory.md` 17行ほか）
 > - **リポジトリ `memory-skills-hooks.md`（v0.12.2）7153行**: 「`_CONTEXT_BUDGET_BASE` is a fixed 33,000-character Crew background admission allowance, reused from the former smallest-window tier. Model window size and `skills.lazy_load` cannot enlarge it」と記載します。基準値は固定 33,000文字で、モデルのウィンドウサイズで拡大しません（v0.6.0 の同ファイル15行は「reference budget 165,000 chars, ~55k tokens」と記載していました）。同じ行は v0.12.2 の版で、この枠の外で制限される2つの authored ブロック（preferences ブロックと learned-rule tier（`_LESSONS_STARTUP_CAP`））を `ContextParts.append_authored` に登録し、この枠には数えないと記載しています。33,000文字の枠と `_LESSONS_STARTUP_CAP` が別枠であることは、この記述と整合します（この文の導入版は特定していません）
 > - **同ファイル 4034行（Lessons）**: `lessons` バジェットは「22.6% of the 33,000 base」です。一方、起動時に注入するルール層は `caps.lessons_startup`（`_LESSONS_STARTUP_CAP` = 37,000文字）という別枠で制限され、「deliberately NOT a share of the 33,000 base」（基準値の取り分ではない）と明記されています。37,000文字はモデルのウィンドウに比例しません
 >
@@ -252,12 +252,25 @@ v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありま
 
 本ページの下の記述にある「`llama_cpp` のみを受理」は v0.12.2 までの記述です。
 
+### 継続している食い違いの v0.14.0 での行番号
+
+下の節が v0.12.2 や v0.11.1 の行番号で引いている食い違いは、v0.14.0 でも継続しています。v0.14.0（commit `648afb5`）の行番号は次のとおりです（旧版の行番号は各節に版つきで残しています）。
+
+- **コンテキストバジェットの基準値（S24）**: `memory-skills-hooks.md` 8728行が `_CONTEXT_BUDGET_BASE` を固定 33,000 文字と記述します。公式 `features/memory.md` 17行（Page updated 2026-11-18）は「~55K tokens」のままです。両併記を維持します
+- **lesson のトピック重複**: `memory-skills-hooks.md` 4543行・4848行は共有キーワードが大きいほうのキーワード集合の 50% 以上で新しいほうが勝つと記述します。公式 `features/memory.md` 111行は「>50% keyword → replace」です
+- **lesson のスコープ**: `memory-skills-hooks.md` 8876行は `lessons` グループを「`[Learned corrections]` (global + workspace)」と記述し、同 4523行・3970行は1つのリポジトリに限る `repo_scope` を記述します。`docs/architecture/context-management.md` 229-230行は、旧 `scope="workspace"` の tier はプロンプトに届かないと記述します
+- **lesson の注入ブロック**: `memory-skills-hooks.md` 4738行は2つのブロックに分けて注入すると記述します。公式 `features/memory.md` 113行は `[Learned corrections]` の1ブロックです
+- **V1 legacy 限定の記述**: `memory-skills-hooks.md` 361-362行・644行は、`preferences.md`・`projects.md` の置き換えを V1 legacy の統合に限る記述です。公式 `features/memory.md` 39行・130-131行は、30メッセージごとの全面置換を記述しています
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18）
+（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+
 **出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
 ## v0.12.0〜v0.12.2での変更
 
-v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書で確認できる、メモリと学習に関わる変更です。経由版の v0.11.2（2026-11-03 / 2026-11-04）の CHANGELOG 版節は v0.12.x のタグにありません。3つの版（v0.12.0〜v0.12.2）の CHANGELOG に「Before you upgrade」節はありません。項目ごとに由来する版を示します。下の項目のうち「仕様書だけで確認」と書いたものは、CHANGELOG に説明がありません。公式 memory ページ（Page updated 2026-10-20）は前回の固定時点から変わっておらず、下の項目を記載していません。
+v0.12.0（CHANGELOG 日付 2026-11-05 / Release 公開日 2026-11-05）・v0.12.1（2026-11-09 / 2026-11-10）・v0.12.2（2026-11-11 / 2026-11-12）の CHANGELOG と、v0.12.2 タグの仕様書で確認できる、メモリと学習に関わる変更です。経由版の v0.11.2（2026-11-03 / 2026-11-04）の CHANGELOG 版節は v0.12.x のタグにありません。3つの版（v0.12.0〜v0.12.2）の CHANGELOG に「Before you upgrade」節はありません。項目ごとに由来する版を示します。下の項目のうち「仕様書だけで確認」と書いたものは、CHANGELOG に説明がありません。公式 memory ページ（Page updated 2026-10-20）は前回の固定時点から変わっておらず（v0.14.0 の固定時点では Page updated 2026-11-18）、下の項目を記載していません。
 
 ### 呼称: Bot（v0.12.0）
 

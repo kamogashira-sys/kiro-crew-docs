@@ -98,7 +98,7 @@ kirocrew policy validate    # ポリシーファイルのエラーを検査
 kirocrew policy explain     # ツール呼び出しがどう評価されるかを説明
 ```
 
-> **v0.3.0での`policy show`の詳細**: `show`は拒否コマンドカタログを**カテゴリ別のグループ件数として要約**し、`--ids`を付けると各カテゴリのrule idを列挙します。**エンタープライズポリシーが有効かどうかに関わらず、全インストールで利用可能**です（`docs/system-specs/modules/cli.md` 135行・`21584ea`。v0.11.1 では 598行・`fe6f5be`）。CHANGELOG（176行）は「拒否されている内容をソースを見ずに読めるようになった」と述べています。拒否ルールの件数は、v0.11.1 の公式ページ・仕様書にも記載がなく未確認です（経緯は [01_features/09_security.md](../01_features/09_security.md#8つの保護機構公式の順序) を参照してください）。
+> **v0.3.0での`policy show`の詳細**: `show`は拒否コマンドカタログを**カテゴリ別のグループ件数として要約**し、`--ids`を付けると各カテゴリのrule idを列挙します。**エンタープライズポリシーが有効かどうかに関わらず、全インストールで利用可能**です（`docs/system-specs/modules/cli.md` 135行・`21584ea`。v0.11.1 では 598行・`fe6f5be`。v0.14.0 では 757行で同じ記述）。CHANGELOG（176行）は「拒否されている内容をソースを見ずに読めるようになった」と述べています。拒否ルールの件数は、v0.11.1 の公式ページ・仕様書にも記載がなく未確認です（経緯は [01_features/09_security.md](../01_features/09_security.md#8つの保護機構公式の順序) を参照してください）。
 
 ## v0.14.0での変更
 
@@ -146,7 +146,7 @@ Kiro CLI を選んだ Windows のチャットが閉じ込められるかどう�
 
 - **`kirocrew security deny-list`** が有効な deny パターンを表示し、`kirocrew policy source` がポリシーを中央のソースから取得しているかを表示します（`cli.md` 385行・684行。v0.11.1 の `cli.md` に見当たらない行で、CHANGELOG に説明はありません）
 - セキュリティポリシーファイルの誤りは、トレースバックではなく 1 行のメッセージと `kirocrew doctor` のヒントになります（CHANGELOG v0.12.0節 336行）
-- v0.12.2 の `governance.md` は、`bind_address`・`dashboard_origins`（3505行〜）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（3683行〜）の scope を記述しています。`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`。162行）とあり、各 scope が公開ビルドでどう動くかは `src/` の解析が必要なため未確認です
+- v0.12.2 の `governance.md` は、`bind_address`・`dashboard_origins`（3505行〜）、`capabilities.extension_install`・`app_versions`・`capabilities.app_dev_mode`（3683行〜）の scope を記述しています。`oss` ビルドではポリシーが名指ししない scope は統制されず許可される（`_PERMIT_NOT_GOVERNED`。162行。v0.14.0 では 177行で、`bind_address`・`dashboard_origins` は 3762行から、`capabilities.extension_install`・`app_versions` は 3955行からの節。LTS ビルドでは組み込みのベースラインポリシーが答えると同行が記述）とあり、各 scope が公開ビルドでどう動くかは `src/` の解析が必要なため未確認です
 
 ### SSH agent の転送の通知
 
@@ -261,7 +261,7 @@ CHANGELOG は、信頼できないチェックアウトのエージェント spe
 - エージェント spec の `hooks` は、goose・opencode の各 backend で、チェックアウト側の spec にその `mcpServers` の起動を許可する判定の下でのみ採用されます。拒否された場合はユーザーレベルの同名 spec を読み、無ければそのターンに spec hooks を持ちません。**KAS はユーザーレベルの spec だけを読み**、kiro-cli は spec の hooks を自分で実行し、claude と codex では spec の hooks がどこでも実行されません（v0.11.1 の `agent-host-contract.md` 635行。**v0.12.2 の 820行は、strands でも Crew が発火し、claude では観測系の hooks だけを発火し、codex では実行されないと記述しています。** 詳細は [01_features/09_security.md](../01_features/09_security.md#v0122での変更)の「エージェント spec の hooks」）。**訂正**: v0.9.0 以前の本ページは、判定の対象に KAS を含めて記載していましたが、誤りでした。v0.9.0 タグの仕様書（591行）にも同じ区別が書かれていました
 - auto-improvement App のホスト側 git は、全コマンドに `core.hooksPath` を空デバイスに向ける設定と `core.fsmonitor=false` を付けます（v0.9.0 タグの `auto-improvement.md` 955-972行。v0.11.1 では 956-973行）。設定で定義された git hooks の無効化と他の経路は、[v0.11.1での変更](#v0111での変更)の「ホスト側 git の hooks」を参照してください
 
-上記以外の backend・App・経路への適用範囲は**未確認**です。
+上記以外の backend・App・経路への適用範囲は**未確認**です（v0.14.0 の `auto-improvement.md` 1002行は同じ git の設定を記述し、`app-kit-platform.md` 10568行は App のクローンでも `core.hooksPath` を空デバイスに向けると記述しますが、`src/` を解析していないため範囲は確定できません）。
 
 出典: CHANGELOG.md v0.9.0節 174-178行（`99e6253`）
 

@@ -76,7 +76,7 @@ CHANGELOG 0.14.0 節 147行（「Apps」）は、Notes・Code Review Sage・Agen
 
 ## 権限モデル（一部のみ強制）
 
-> **重要**: v0.12.2 の `security.md` は、マニフェストの `permissions` について「`mcpTools` enforced on app agents, rest advisory」と記述し、状態を「Partly enforced」とします（961・4041-4043行）。強制されるのは、`permissions.mcpTools` が空でない App の**自身のエージェント**に対する `mcpTools` の絞り込みだけです。エージェントを組み立てるとき、App が宣言していないホスト管理（`kirocrew-*`）のツールを `managedToolPolicy.exclude` に書き、ツール名を読めない管理対象サーバは `managedToolPolicy.excludeServers` で丸ごと外します。制限は SEL の `app_mcp_tools_restricted` に記録されます（同 961行、`architecture/app-platform-trust-model.md` 19-27行）。
+> **重要**: v0.12.2 の `security.md` は、マニフェストの `permissions` について「`mcpTools` enforced on app agents, rest advisory」と記述し、状態を「Partly enforced」とします（961・4041-4043行。v0.14.0 の `security.md` では 2130行・7010行で、記述は同じです。`validate_permissions`／`format_permissions_summary` が配線されていない旨も 2130行に残っています）。強制されるのは、`permissions.mcpTools` が空でない App の**自身のエージェント**に対する `mcpTools` の絞り込みだけです。エージェントを組み立てるとき、App が宣言していないホスト管理（`kirocrew-*`）のツールを `managedToolPolicy.exclude` に書き、ツール名を読めない管理対象サーバは `managedToolPolicy.excludeServers` で丸ごと外します。制限は SEL の `app_mcp_tools_restricted` に記録されます（同 961行、`architecture/app-platform-trust-model.md` 19-27行）。
 >
 > 強制されないのは、ホストのデフォルトエージェントで動くセッション（`agent:` なしの cron）、空の `mcpTools`（無制限）、`network`、`memory`、Gateway 内の App コードです。`apps/permissions.py` の `validate_permissions`／`format_permissions_summary` は配線されていません（同）。`app-kit/manifest-reference.md` 1721-1722行も、Gateway 内で読み込まれる App コードについて「Most fields remain advisory」と記述します。
 >
@@ -112,10 +112,10 @@ App の実行コードが承認され有効になると、その App のバッ�
 
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - **公式 `apps`**（Page updated 2026-10-12。v0.12.2 の固定時点でも sha256 が同じで本文は変わりません。128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行）
+> - **公式 `apps`**（Page updated 2026-10-12。v0.12.2 の固定時点でも sha256 が同じで本文は変わりません。128-146行）: `permissions.api` は**強制**される（App トークンのスコープ検査。範囲外のパスは既定で拒否）。`events`・`mcpTools`・`storage`・`cron`・`network` は advisory で、インプロセスでは未強制。信頼ダイアログは権限を表示する（35-36行） 公式 `apps/manifest`（Page updated 2026-11-18）213行も「Advisory today, not fully enforced. Only `permissions.api` is enforced right now」と記述します（v0.14.0 の固定時点）。
 > - **`security.md` 961・4041-4043行**（v0.12.2）: 「`mcpTools` enforced on app agents, rest advisory」。`mcpTools` が空でない App の自身のエージェントについては強制される
 > - **`architecture/app-platform-trust-model.md` 17-29行**（v0.12.2）: `permissions.cron`・`events`・`spawn`・`storage`・`jobs` は `AppContext` に載る SDK オブジェクトだけを決める。空でない `permissions.mcpTools` は App 自身のエージェントを絞る。ツールの面の絞り込みで、プロセスの境界ではない。インポート・ファイルシステム・ネットワーク・サブプロセスの使用は、どちらの仕組みも制限しない
-> - **`app-kit/manifest-reference.md` 1721-1722行**（v0.12.2）: Gateway 内で読み込まれる App コードについて、ほとんどのフィールドは advisory のまま。`validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されておらず、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる
+> - **`app-kit/manifest-reference.md` 1721-1722行**（v0.12.2。v0.14.0 では 2243-2246行で同じ記述）: Gateway 内で読み込まれる App コードについて、ほとんどのフィールドは advisory のまま。`validate_permissions`／`format_permissions_summary` はインストールや実行時の経路に配線されておらず、`format_permissions_summary` は `kirocrew app enable` の拒否メッセージにだけ使われる
 >
 > 公式は `mcpTools` を advisory と書き、v0.12.2 の仕様書は App 自身のエージェントに対して強制されると書きます。v0.11.1 の `security.md` と `manifest-reference.md` の食い違い（「neither enforced nor even surfaced today」と `format_permissions_summary` の記述）は、v0.12.2 の `security.md` にその表現がなくなったため、同じ形では残っていません。
 
@@ -234,11 +234,11 @@ v0.9.0 では、**すべての builtin App の書き込みルートがダッシ�
 
 ### App 向けリバースプロキシの上限
 
-`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行、v0.12.2 では 1748行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
+`/apps/<name>/api/*` の App バックエンドへのリバースプロキシについて、v0.9.0 の `app-kit/api-reference.md`（842・1065行。v0.11.1 では 1428・1569行、v0.12.2 では 1748行、v0.14.0 では 3614行で同旨）は次のように記述しています。この 30 秒・60 秒の記述は、v0.7.2 と v0.8.0 の同ファイルに見つかりません（本内容は v0.9.0 タグの仕様書で確認したもので、CHANGELOG/Release 本文は説明していません）。
 
 - SSE 以外の応答（仕様書の表現は「ordinary response」）は**合計 30 秒**で打ち切られます
 - `text/event-stream` の応答に合計時間の上限はありませんが、**60 秒以内にイベントまたは `:` コメントを出さないと切断**されます
-- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）（`app-kit/api-reference.md` の v0.12.2 では 1490・1762・1800行、v0.11.1 では 1178・1442・1473行）
+- 署名の鮮度の窓は ±60 秒です（`verify_proxy_request`）（`app-kit/api-reference.md` の v0.14.0 では 3307・3628行、v0.12.2 では 1490・1762・1800行、v0.11.1 では 1178・1442・1473行）
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** 署名ヘッダの名前について、公式 `apps`（Page updated 2026-10-12）101行は `X-Crew-Proxy: <timestamp>:<hmac-sha256>` と記述し、リポジトリの `app-kit/api-reference.md`（v0.9.0 では 1074・1088・1107行、v0.11.1 では 1437・1451・1470行、v0.12.2 では 1757・1778・1797行）と `dev-fleet.md`・`md-notebook.md` は `X-KiroCrew-Proxy` と記述します（v0.7.2 でも同様）。v0.11.1 以降、`backend.signedPrincipal` を有効にした App に限り、別のヘッダ `X-KiroCrew-Principal` も付きます（[v0.11.1での変更](#v0111での変更)）。v0.12.2 では、v1 の `X-KiroCrew-Proxy` に加えて、リプレイ耐性のある `X-KiroCrew-Proxy-V2` と `X-KiroCrew-Proxy-Nonce` も付きます（[v0.12.2での変更](#v0122での変更)）。
 

@@ -6,7 +6,7 @@
 - agents: Page updated 2026-11-11
 - agent-templates: Page updated 2026-10-12
 - steering: Page updated 2026-10-12
-- hooks: Page updated 2026-11-11
+- hooks: Page updated 2026-11-18
 - skills: Page updated 2026-09-25
 - prompts: Page updated 2026-09-12
 
@@ -14,7 +14,7 @@
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
-**出典**（同上）: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
+**出典**（同上）: <https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/bots/>（Page updated 2026-11-11）
 **出典**（v0.11.1での変更。v0.10.0・v0.11.0 由来の内容を含む）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/steering-viewer.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/agent-host-contract.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/context-management.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-01 / commit `fe6f5be` / 版 v0.11.1）
 **出典**（v0.7.0での変更）: <https://kiro.dev/docs/crew/capabilities/skills/>（Page updated 2026-09-25）、<https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-10-20）、<https://kiro.dev/docs/crew/capabilities/agent-templates/>（Page updated 2026-10-12）
@@ -44,11 +44,11 @@
 
 ## 画面名: Customize（旧 Agent Capabilities）
 
-v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載しています（CHANGELOG v0.9.0節 150-152行）。公式 agents ページ（Page updated 2026-11-11）は導線を「Customize → Agents」と記載しています。公式 Knowledge ページ（Page updated 2026-11-09）も「Customize -> Knowledge」です。一方、公式 agent-templates・skills・steering・prompts の各ページ（Page updated 2026-09-12〜2026-10-12）と公式 hooks ページ（Page updated 2026-11-11）は「Agent Capabilities →」のままです。v0.12.0 の CHANGELOG は Bedrock Knowledge Base の導線を「Capabilities > Knowledge > Sources」と書いています（CHANGELOG v0.12.0節 228行）。
+v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載しています（CHANGELOG v0.9.0節 150-152行）。公式 agents ページ（Page updated 2026-11-11）は導線を「Customize → Agents」と記載しています。公式 Knowledge ページ（Page updated 2026-11-18）も「Customize -> Knowledge」です。一方、公式 agent-templates・skills・steering・prompts の各ページ（Page updated 2026-09-12〜2026-10-12）と公式 hooks ページ（Page updated 2026-11-18）は「Agent Capabilities →」のままです。v0.12.0 の CHANGELOG は Bedrock Knowledge Base の導線を「Capabilities > Knowledge > Sources」と書いています（CHANGELOG v0.12.0節 228行）。
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
-> - CHANGELOG v0.9.0節、公式 agents ページ（Page updated 2026-11-11）、公式 Knowledge ページ（Page updated 2026-11-09）: 画面名は **Customize**
+> - CHANGELOG v0.9.0節、公式 agents ページ（Page updated 2026-11-11）、公式 Knowledge ページ（Page updated 2026-11-18）: 画面名は **Customize**
 > - 公式 agent-templates（2026-10-12）・steering（2026-10-12）・hooks（2026-11-11）・skills（2026-09-25）・prompts（2026-09-12）ページ: 画面名は **Agent Capabilities**
 > - CHANGELOG v0.12.0節 228行: **Capabilities**（「Capabilities > Knowledge > Sources」）
 >
@@ -57,7 +57,7 @@ v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載して
 本ページでは、導線を「Customize（旧 Agent Capabilities）→ …」の形で示します。
 
 **出典**: CHANGELOG.md v0.9.0節 150-152行（`99e6253`）
-**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-09）
+**出典**: <https://kiro.dev/docs/crew/capabilities/agents/>（Page updated 2026-11-11）、<https://kiro.dev/docs/crew/capabilities/hooks/>（Page updated 2026-11-18）、<https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 （仕様書: `steering-viewer.md` 3行。v0.12.2 の 3行も「The Steering tab under Customize」。参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
 ## エージェント設定
@@ -254,6 +254,7 @@ CHANGELOG v0.8.0節 405行の見出しは「More backends, and hooks you can aut
 - **Rescan hooks folder（0.13.0 以降）**: 公式 `capabilities/hooks/` 23行。プロジェクトのフォルダの agent が宣言する `hooks` は、フォルダごとに Turn on するまで KAS で走りません（27行）
 - **Kiro Powers（Agent Plugins）**: **Customize → Kiro Powers** は、インストール済みの Kiro Powers を一覧表示するだけで、有効化しません（CHANGELOG 0.13.0節 337-339行、`agent-plugins.md` 冒頭 1-18行。発見と検証だけを行う client）
 - **フォルダの Additional steering の更新**: v0.14.0 の `config.md` は、アプリ／メンバーの principal には空への更新を許可し、owner でないダッシュボードのセッションには、`steering_dirs` を送る更新を 403 `owner_only` で拒否すると記述します（旧記述の「すべての呼び出し元に許可」は v0.9.0 時点）。CHANGELOG に対応する説明は見つかっていません
+- **`skills.lazy_load` の既定のエントリの形（継続）**: `config.md` 5476-5480行は、`lazy_load=false` を「最大8名の短いエントリ」とし、独自の `skill://` マッピングを持つエージェントはそのどちらも得ず、完全な指示を受けると記述します。`memory-skills-hooks.md` 5768-5770行は、既定を「ファミリのヒント付きの利用順の索引」、`false` を「短い検索の案内」と記述し、同 5790-5791行は `skill://` マッピングが利用可否を制限し本文の即時配信は制限しないと記述します。8806-8810行は、既定の discovery entry が最大8名の名前と短い用途を並べ、うち最大6名を利用者自身のスキル、残りを順位の高い残りのスキルとすると記述します（`config.md` 5477行は同じ「最大8名」を `lazy_load=false` のエントリとして記述）。仕様書内の記述は一致せず、本サイトは裁定しません
 - **画面名**: 公式 `capabilities/`（Page updated 2026-11-18）は見出しが「Agent Capabilities」（5・9行）で、21行は「Customize → Kiro Powers」と書き、同一ページ内でも混在します。公式 `features/knowledge/` は「Customize -> Knowledge」です
 
 **出典**: <https://kiro.dev/docs/crew/capabilities/hooks/>・<https://kiro.dev/docs/crew/capabilities/>（いずれも Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>

@@ -186,8 +186,8 @@ Dynamic Dashboard は引き続き **Settings → Developer → Feature Previews 
 
 ### コンポーザとメッセージ
 
-- **Tail-only Fork**: 公式 `chat/message-controls/`（Page updated 2026-11-12）の「Fork」は、**Settings → Chat → Tail-only Fork** をオンにすると、返信の **More** メニューに **Fork with later messages only** と **Fork with earlier messages** が出ると記述しています。設定キーは `dashboard.tail_fork_enabled` です（`history.md` 1382行）。既定値は v0.12.2 の一次情報に記述がなく、未確認です
-- **Pin Summary in Side Panel**: 設定キーは `dashboard.side_panel_pin_summary` です（`session-summary.md` 390行）。オンのとき Summary が先頭に固定されます。既定値は未確認です
+- **Tail-only Fork**: 公式 `chat/message-controls/`（Page updated 2026-11-12）の「Fork」は、**Settings → Chat → Tail-only Fork** をオンにすると、返信の **More** メニューに **Fork with later messages only** と **Fork with earlier messages** が出ると記述しています。設定キーは `dashboard.tail_fork_enabled` です（`history.md` 1382行。v0.14.0 では 1663行、`session-control.md` 1186行）。既定値は v0.12.2 の一次情報にも、v0.14.0 の `history.md`・`session-control.md`・`config.md` にも記述がなく、未確認です。公式 `chat/message-controls/` は Page updated 2026-11-18 に更新され、同じ設定の説明が 108行にあります
+- **Pin Summary in Side Panel**: 設定キーは `dashboard.side_panel_pin_summary` です（`session-summary.md` 390行。v0.14.0 では 391行）。オンのとき Summary が先頭に固定されます。既定値は v0.14.0 の `session-summary.md`・`config.md` にも記述がなく、未確認です
 - **Auto-compact threshold の Custom**: **Settings → Chat → Advanced → Auto-compact threshold** に、5〜90 の任意のパーセントを選ぶ **Custom** が加わりました（CHANGELOG.md v0.12.0節 233行）。`session.autocompact_pct` のクランプ 5.0〜90.0（[02_sessions.md](02_sessions.md)）と整合します
 - **redact された秘密情報の表示**: 返信から認証情報が redact で除かれたとき、所有者は返信上で **Show**・**Copy**・**Hide** できます。表示のたびに監査されます（同 281行）
 - **コピー・読み取り・添付**: コードブロックの **Wrap lines**、引用の **Copy quote**、画像の右クリックの **Copy image**、Settings → Chat → Transcript の **Copy on select**（オプトイン）、iPhone の HEIC 写真の添付（JPEG に変換）、ファイルビューアで画像の上に描いた枠へのコメント、**Jump to the bottom when you send**（オフにできる）が加わりました（同 239-241行）
@@ -308,7 +308,7 @@ v0.10.0・v0.11.0・v0.11.1 の CHANGELOG と v0.11.1 の仕様書で確認で�
 - Side Chat の不変条件6つ: `side.md` 52-67行（stop の経路は 194行）。`GET /api/file-search` は owner 専用: `file-search.md` 33行。`./`・`../` のパス補完 `GET /api/path-complete` は最小文字数なし: 69行
 - `@` メンションの最小文字数と既定件数は、v0.11.1 の `file-search.md` 26行・30行・55行も数値を記載していません
 - Response Verbosity の既定 `answer_only`（`ultra` は廃止）: `config.md` 3120行。`subagent:` セッションは [RESPONSE PREFERENCES] を受け取りません: 4046行。`dashboard.default_memory_mode` の既定 `persistent`: 3119行。`stt.transcribe_vocabulary`: 3078行
-- Decisions (Jev) の Auto の扱い（食い違い）: `decisions.md` 232行・238行と公式 Configuration ページの記述は v0.9.0 から変わっていません。`orchestrator.max_plan_duration_seconds` は公式 Configuration ページ 101行にあり、`config.md` に記述はありません
+- Decisions (Jev) の Auto の扱い（食い違い）: `decisions.md` 232行・238行と公式 Configuration ページの記述は v0.9.0 から変わっていません。v0.14.0 の呼称は、`decisions.md` 223行・258-268行が `Auto (decision model)`、公式 Configuration ページ（Page updated 2026-11-19）136・148行が `Auto (Jev)` です。`orchestrator.max_plan_duration_seconds` は公式 Configuration ページ 103行にあり、v0.14.0 の `config.md` に記述はありません
 - 公式 Chat・Message controls・Voice・Configuration の各ページ（v0.11.1 の固定時点ではいずれも Page updated 2026-10-20）は v0.9.0 時点から変化なしでした。v0.12.2 時点では、Voice は Page updated 2026-10-20 のまま変化がなく、Chat（2026-11-06）・Message controls（2026-11-12）・Configuration（2026-11-11）は更新されています。現行本文は、Autopilot・Side Chat・コンポーザ・メッセージ操作・Response Verbosity・Compaction Time Limit・Decisions の既定の記述と一致しています
 
 **出典**（仕様書）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/side.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/file-search.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/decisions.md>

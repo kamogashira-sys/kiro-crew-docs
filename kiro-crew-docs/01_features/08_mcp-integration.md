@@ -168,7 +168,9 @@ v0.13.0・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）�
 - **管理対象サーバ数は 11 で一致しました**: 上の「管理対象のMCPサーバ」の ⚠ は、v0.14.0 で解消しました（4つの出典が11）。区分の書き方の差は継続しています（`mcp.md` 326行は `kirocrew-computer` を gated、`enterprise-mcp-governance.md` 108-123行は「Emitted for every agent」の表に置き、Computer Use をオンにするまで spec には入らないと添える）
 - **ツール数の更新**（`mcp.md` 3124-3134行の目録）: `kirocrew-dashboard` 42（追加 `session_queue`・`session_run_queued`・`session_set_note`・`work_dispatch`）、`kirocrew-work` 7（追加 `work_ask_record`・`accept_eval`）、`kirocrew-panel` 11（追加 `dashboard_save`）、`kirocrew-mate` 15（追加 `set_check_ins`・`offer_dashboard_page`・`memory_list`・`propose_memory_changes`）。`kirocrew-guide` 12・`kirocrew-cron` 9・`kirocrew-computer` 11・`kirocrew-crew-log` 3・`kirocrew-debug` 5・`kirocrew-secrets` 1 は変わりません。`kirocrew-core` の権威ある一覧は `build_tool_list()`（`src/` 側）で、本サイトは解析していません。`chat_folder_file_self` は v0.14.0 の目録にも無く、理由の記述も見つかっていません（未確認）。`work_dispatch` は v0.14.0 の目録で `kirocrew-dashboard` の行に載ります
 - **画面の導線**: 公式 `capabilities/mcp-tools/`（15行。Page updated 2026-11-18）は「0.13.0 以降は **Customize → MCP Servers**、それ以前は Agent Capabilities → Integrations (MCP)」と記述します（CHANGELOG 0.13.0節 388行）。0.13.0 以降は各ツールに **Always allow** のトグルがあります（公式 105行・CHANGELOG 0.13.0節 391行）。仕様書 `mcp.md` 1284行は「The Connections page's MCP panel」のままで、仕様書内の呼び名の差は残ります
-- **共有 MCP サーバー**: `mcp_gateway.enabled`（Share MCP Backends）は v0.14.0 で既定オンになりました。すでに共有をオフにしていた環境はオフのままです（CHANGELOG 0.14.0節 139-141行・`config.md` 948行）
+- **共有 MCP サーバー**: `mcp_gateway.enabled`（Share MCP Backends）の既定が、CHANGELOG 0.14.0節 139-141行では v0.14.0 の変更として「既定オン」と記述されています。すでに共有をオフにしていた環境はオフのままです。
+
+  > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** `config.md` 948行は同じ設定の `false -> true` の変更を「0.15.0」と記述しています。CHANGELOG は v0.14.0、仕様書は 0.15.0 と、変更の版が異なります。
 - **プローブ失敗の隔離**: `mcp-probe-quarantine.md` 30行は、除外は時間ではなく変更で解除されると記述します。起動内容が変わったとき、`POST /api/mcp/quarantine/clear` が記録を消したときなどです。しきい値の既定値は、v0.14.0 でも `mcp-probe-quarantine.md`・`config.md` に値が見つかっていません（未確認）
 - `mcp.honour_auto_approve` の食い違いは継続しています（公式 `configuration/` 116行は既定 `true`・再起動が必要、`config.md` 2255行・`mcp.md` 582行の記述は異なります）
 

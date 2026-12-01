@@ -76,7 +76,7 @@ CHANGELOG v0.6.0 節は「A tool pre-approved in Claude's own settings never rea
 
 つまり **Claude Code バックエンドを選ぶと、Crew の拒否ルールと監査ログ（SEL）が見ない経路が生まれます**。セキュリティモデル全体は [09_security.md](09_security.md) を参照してください。
 
-**Codex はサンドボックスが off の状態では起動しません**（CHANGELOG v0.6.0 節「Codex refuses to start while the sandbox is off」。公式ページ（Page updated 2026-11-11）は「Codex refuses to start while `agent.sandbox` is `off`」）。サンドボックスの設定は [09_security.md](09_security.md) と [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) を参照してください。
+**Codex はサンドボックスが off の状態では起動しません**（CHANGELOG v0.6.0 節「Codex refuses to start while the sandbox is off」。公式ページ（Page updated 2026-11-18）は「Codex refuses to start while `agent.sandbox` is `off`」）。サンドボックスの設定は [09_security.md](09_security.md) と [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) を参照してください。
 
 **OpenCode・Pi・goose は、最初のプロンプトの前に権限モードまたはゲートが検証されます**（公式ページ「Crew verifies the required permission mode or gate for OpenCode, Pi, and goose before allowing the first prompt」）。Pi について CHANGELOG は、ツール権限のゲートを検証できないセッションを Kiro Crew が拒否すると記述します（CHANGELOG v0.7.0 節 284-287行）。DeepSeek Harness については、`harness-parity.md`（27-34行）が、Crew がゲートプラグインをハーネスに組み込み、そのロードマーカーを最初のプロンプトの前に読み戻す（`Routing.VERIFIED_GATE_EXTENSION`）と記述しています。DeepSeek Harness は自前のサンドボックスがツール呼び出しを決めるため、この経路を経ないと Crew の PreToolUse ゲートが動かない、と同ファイルは記述します。
 
@@ -100,12 +100,12 @@ CHANGELOG v0.6.0 節は「A tool pre-approved in Claude's own settings never rea
 
 | バックエンド | 公式ページの説明 |
 |---|---|
-| **Kiro CLI** | **既定のバックエンド**（公式ページの記述。Page updated 2026-11-11 でも同じ。v0.11.0 以降、リポジトリ側は保存した選択がない場合の既定を KAS としており、食い違っています。[v0.11.1での変更](#v0111での変更)）。Crew との統合が最も完全で、MCP 設定の変更が実行中に反映される |
+| **Kiro CLI** | **既定のバックエンド**（公式ページの記述。Page updated 2026-11-18 でも同じ。v0.11.0 以降、リポジトリ側は保存した選択がない場合の既定を KAS としており、食い違っています。[v0.11.1での変更](#v0111での変更)）。Crew との統合が最も完全で、MCP 設定の変更が実行中に反映される |
 | **Claude Code** | Claude の agent adapter 経由で動き、Crew の MCP サーバをセッションごとに受け取る |
 | **KAS**（公式ページの表記は **Kiro Agent**） | 公式ページ（Page updated 2026-11-11）は、Settings → Agent Harness の「Use the built-in KAS engine」（既定オフ）で、テスト済みの Kiro Agent ビルドを別の Kiro CLI インストールなしで動かすと記述します（切り替えは Kiro Crew の再起動で有効）。v0.10.0 以降は、kiro-cli を使わず Crew 自身のエンジンで動かす bundle 経路もあります（[v0.11.1での変更](#v0111での変更)）。v0.12.0 以降の経路の選び方は [v0.12.0 以降の変更](#v0120-以降の変更)を参照 |
 | **Codex** | Codex ACP adapter を使う。Crew のサンドボックスが必須。compaction に対応 |
 | **OpenCode** | `opencode` バイナリを使う。Crew の MCP サーバを受け取り、compaction に対応 |
-| **Pi** | `pi` と `pi-acp` の**両方**が必要。**Kiro Crew の MCP ツールを受け取らない**（公式ページの記述。Page updated 2026-11-11 でも同じ。CHANGELOG v0.10.0 は Pi のセッションが Crew の MCP サーバを受け取ると記述しており、食い違っています。[v0.11.1での変更](#v0111での変更)） |
+| **Pi** | `pi` と `pi-acp` の**両方**が必要。**Kiro Crew の MCP ツールを受け取らない**（公式ページの記述。Page updated 2026-11-18 でも同じ。CHANGELOG v0.10.0 は Pi のセッションが Crew の MCP サーバを受け取ると記述しており、食い違っています。[v0.11.1での変更](#v0111での変更)） |
 | **goose** | `goose` バイナリを使う。権限モードの検証後に Crew の MCP サーバを受け取る |
 | **DeepSeek Harness** | `dsh --profile acp` を動かす。Gateway ホストに `dsh` をインストールし、プロバイダのキーを Settings → Secrets から `agent.deepseek_env` で対応づける |
 
@@ -129,16 +129,16 @@ v0.9.0 時点では、公式ページ・CHANGELOG・`claude-code-provider.md`・
 
 ## ハーネスごとの機能差
 
-公式ページ（Page updated 2026-11-11）は、Crew が最初のプロンプトの前にバックエンドが公開する権限パスを検査し、**Settings → Agent Harness の capability card** がモデル・推論・compaction・steering・MCP・セッション再開の対応状況の現行の情報源であると記述します。特に重要な制約として次の2点を挙げています。
+公式ページ（Page updated 2026-11-18）は、Crew が最初のプロンプトの前にバックエンドが公開する権限パスを検査し、**Settings → Agent Harness の capability card** がモデル・推論・compaction・steering・MCP・セッション再開の対応状況の現行の情報源であると記述します。特に重要な制約として次の2点を挙げています。
 
-- **Pi には Crew の MCP サーフェスがありません（公式ページの記述。Page updated 2026-11-11 でも同じです。v0.10.0 以降の CHANGELOG・仕様書とは食い違っています。[v0.11.1での変更](#v0111での変更)）。** Pi は自身のツールを動かせますが、`pi-acp` が MCP サーバの配列を転送しません。Crew のメモリ・スケジューリング・Subagent などの MCP ツールが必要なセッションでは別のバックエンドを選びます。この状態は `kirocrew doctor` が報告します
+- **Pi には Crew の MCP サーフェスがありません（公式ページの記述。Page updated 2026-11-18 でも同じです。v0.10.0 以降の CHANGELOG・仕様書とは食い違っています。[v0.11.1での変更](#v0111での変更)）。** Pi は自身のツールを動かせますが、`pi-acp` が MCP サーバの配列を転送しません。Crew のメモリ・スケジューリング・Subagent などの MCP ツールが必要なセッションでは別のバックエンドを選びます。この状態は `kirocrew doctor` が報告します
 - **OpenCode はサーバ単位でフィルタします。** ある Crew MCP サーバのツールを1つでも無効にすると、Crew はツールの一部だけを見せるのではなく、そのサーバ全体を OpenCode のセッションから外します
 
 compaction は Codex と OpenCode のセッションで対応しています。
 
 ## バックエンドをまたいで同じもの
 
-公式ページ（Page updated 2026-11-11）は、次の機能がすべてのバックエンドで動くと記述します。ただし「subject to what the capability card reports for the selected harness」（選択したハーネスについて capability card が報告する内容の範囲で）という条件が付いています。v0.6.0 時点の公式ページは「Crew keeps the same session controls across the selectable backends」と、条件なしで記述していました。
+公式ページ（Page updated 2026-11-18）は、次の機能がすべてのバックエンドで動くと記述します。ただし「subject to what the capability card reports for the selected harness」（選択したハーネスについて capability card が報告する内容の範囲で）という条件が付いています。v0.6.0 時点の公式ページは「Crew keeps the same session controls across the selectable backends」と、条件なしで記述していました。
 
 - 監視の操作（Monitor controls。v0.6.0 時点の公式ページでは Monitor loops）
 - プロジェクトの変更（project changes）
@@ -181,7 +181,7 @@ v0.12.0 で、画面・プロンプト・言語の呼称が **Mate から Bot** 
 
 ### Developer Mode の廃止と Settings → Agent Harness
 
-公式ページ（Page updated 2026-11-11）は、0.10.0 以降のセレクタは Settings → Agent Harness にあり Developer Mode は不要、Kiro CLI 以外は Experimental と記述します。CHANGELOG v0.12.0節 232行は「Developer Mode is gone」と記述します。`harness-onboarding.md` 483行は、capability card の詳細を Settings › Agent Harness（`/settings/agent`）としています。
+公式ページ（Page updated 2026-11-18）は、0.10.0 以降のセレクタは Settings → Agent Harness にあり Developer Mode は不要、Kiro CLI 以外は Experimental と記述します。CHANGELOG v0.12.0節 232行は「Developer Mode is gone」と記述します。`harness-onboarding.md` 483行は、capability card の詳細を Settings › Agent Harness（`/settings/agent`）としています。
 
 ### 選べるハーネスが 10 種に（Strands・GitHub Copilot CLI）
 
@@ -263,7 +263,7 @@ CHANGELOG v0.10.0節 302行は「pi sessions get Crew's MCP servers」と記述�
 > | 公式 Agent Backends ページ（Page updated 2026-10-12・2026-11-11） | 「does not receive Kiro Crew MCP tools」。`kirocrew doctor` がこの状態を報告する（2026-11-11 でも同じ） |
 > | CHANGELOG v0.10.0節 302行（2026-10-15）・`harness-parity.md` 222-232行（v0.11.1、`fe6f5be`。v0.12.2 では 343-346行付近） | Pi のセッションは Crew の MCP サーバを受け取る。handoff ファイルとゲート拡張を経由する |
 
-v0.11.1 で `kirocrew doctor` が Pi について何を報告するかは**未確認**です（doctor の仕様書に Pi の MCP の項目は見つかっていません）。
+v0.11.1 で `kirocrew doctor` が Pi について何を報告するかは**未確認**です（doctor の仕様書に Pi の MCP の項目は見つかっていません。v0.14.0 の `cli.md` 2086-2125行の doctor 項目にも Pi の MCP の項目はなく、公式 `features/agent-backends/` 28行・39行は Pi の状態を `kirocrew doctor` が報告すると記述しています。未確認のままです）。
 
 出典: CHANGELOG.md v0.10.0節 302行（`fe6f5be`）。
 
@@ -358,7 +358,7 @@ KAS は、従来の「Kiro CLI の ACP relay を通す」経路に加えて、Cr
 - KAS の正式名称（公式ページ（Page updated 2026-11-11）は表の行を「Kiro Agent」と表記し、`agent-host-contract.md` 85行は「Kiro's agent service」と記述するが、略称の展開は確認できていない。v0.11.1 で `kas-auth.md` を精読したが、展開は記述されていない）
 - capability card に表示される項目の値（公式ページ（Page updated 2026-11-11）は card を現行の情報源とするが、ハーネスごとの値は一覧化していない。v0.11.1 の `harness-onboarding.md` は項目の区分を記述するが、値の一覧は載せていない。[v0.11.1での変更](#v0111での変更)参照）
 - 既存インストールで `agent.acp_backend` が未保存のものが、v0.11.0 以降に KAS で起動するか（CHANGELOG は新規インストールだけを挙げ、仕様書は「未設定は KAS」と記述する。v0.12.2 でも、`config.md` の既定値を置き換える項目の表（708-745行）に `agent.acp_backend` の行は見つかっていない）
-- `kirocrew doctor` が Pi について報告する内容（公式ページは Page updated 2026-11-11 でも Crew の MCP を受け取らない状態を報告すると記述するが、v0.10.0 以降は Pi が Crew の MCP サーバを受け取る。`harness-onboarding.md` 782-790行の Pi の節に doctor の Pi の MCP の項目は見つかっていない）
+- `kirocrew doctor` が Pi について報告する内容（公式ページは Page updated 2026-11-18 でも Crew の MCP を受け取らない状態を報告すると記述するが、v0.10.0 以降は Pi が Crew の MCP サーバを受け取る。`harness-onboarding.md` 782-790行の Pi の節に doctor の Pi の MCP の項目は見つかっていない）
 - v0.11.0 で既定が KAS になったことと、`docs/guides/install.md` の「default agent のために Kiro CLI をインストールしてサインインする」案内（v0.11.1 では 578-580行）との関係。v0.12.2 の同ファイル 47-56行は「kiro-cli がインストールされサインインできるときは relay、そうでなければ同梱の KAS エンジン」と記述するが、案内との関係を直接説明する記述は見つかっていない
 - v0.11.1 の KAS 関連の修正（agent spec の尊重・hook・環境フラグ）に対応する仕様書の記述（CHANGELOG のみで確認できる）
 

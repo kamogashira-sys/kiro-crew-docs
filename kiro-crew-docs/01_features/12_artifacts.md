@@ -136,7 +136,7 @@ v0.7.2 の仕様書でも、`slug`・`name`・`description`・本文・保持バ
 ## v0.14.0での変更
 
 - **`canvas`（10値目の `kind`）**: `artifacts.md` 331行は `kind` を `widget`・`html`・`markdown`・`svg`・`json`・`text`・`webapp`・`image`・`dashboard`・`canvas` の10値と記述し、検証表（1386行）も同じです。`canvas` は `.canvas` 拡張子から推論されます
-- **Canvas**: Artifacts ページに **New canvas** が加わりました。図形・付箋・コネクタ・テキストのホワイトボードで、操作のたびに保存され、エージェントも保存できます。専用のフルページで開きます（CHANGELOG 0.14.0節 11行）
+- **Canvas**: Artifacts ページに **New canvas** が加わりました。図形・付箋・コネクタ・テキストのホワイトボードで、操作のたびに保存され、エージェントも保存できます。専用のフルページで開きます（CHANGELOG 0.14.0節 12行）
 - 保存の上限（`slug` 80・`name` 200・`description` 2,000・`tags` 16個・`content` 25 MiB・`MAX_VERSIONS` 50・`MAX_AUTO_WIDGET_ARTIFACTS` 200）は、`artifacts.md` 1380-1389行で再確認しました（値は変わりません）
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/artifacts.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>

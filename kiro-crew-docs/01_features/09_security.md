@@ -303,7 +303,7 @@ Settings → Security に **SSH agent** カードが加わりました（CHANGEL
 
 ### 拒否コマンドと自己保護
 
-- v0.14.0 は **Settings → Security → Denied Commands** に組み込みルールを3件追加しました: `aws configure export-credentials`、秘密鍵やセッショントークンの `aws configure get`、`ada credentials print` を拒否します（CHANGELOG 0.14.0節 69-70行）。総数ではありません。ルール件数（S11）は、`security.md` 7498-7509行が現在値を文書に書かず `GET /api/security/posture` で導出するとしているため、未確認のままです
+- v0.14.0 は **Settings → Security → Denied Commands** に組み込みルールを3件追加しました: `aws configure export-credentials`、秘密鍵やセッショントークンの `aws configure get`、`ada credentials print` を拒否します（CHANGELOG 0.14.0節 71行）。総数ではありません。ルール件数（S11）は、`security.md` 7498-7509行が現在値を文書に書かず `GET /api/security/posture` で導出するとしているため、未確認のままです
 - `agent.deny_override`（既定 `true`。`config.md` 3873行。0.13.0 以降）: 拒否ルールの override カードを出すかを決めます。リクエストごとに読まれ、再起動は不要です
 - カタログのカテゴリ（9種）は変わりません（`security.md` 4147-4149行）。自己保護 floor だけの5件（`self-protection-restart`・`-update`・`-gateway-restart`・`-cloud`・`-skills-authority-retire`）も変わりません（4116行）
 - v0.13.1 は誤拒否を減らす変更を含みます（CHANGELOG 0.13.1節 253行）。ルールの ID と件数は仕様書から特定できません（未確認）

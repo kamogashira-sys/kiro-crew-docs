@@ -108,7 +108,7 @@ kirocrew policy explain     # ツール呼び出しがどう評価されるか�
 - **読み取り専用フォルダ**: `agent.sandbox_readonly_paths`（既定 `[]`）と `agent.sandbox_readonly_exceptions`（既定 `[]`）で、読めるが書けないフォルダを指定できます（0.13.0 以降。公式 `security/` 40行）
 - **SSH agent**: **Settings → Security → SSH agent** の **Allow SSH agent** で同意を与え、**Stop allowing SSH agent** で取り消します（CHANGELOG 0.14.0節 72行）。ターミナルから同意ファイルに `{"enabled": true}` を書く従来の方法も使えます。共有 MCP ゲートウェイの backend は、同意ファイルの `mcp_gateway_backends` に名前を書かない限り転送を受けません。ソケットは子のサンドボックス内から到達できる場所にある必要があります（`security-deep-dive.md` 219-248行）。同意の既定の食い違いは継続しています
 - **`hooks.batch_write_guard`** は既定オンです（0.13.0 以降。[07_agents-skills-steering.md](../01_features/07_agents-skills-steering.md)）
-- **Denied Commands の組み込みルール**: `aws configure export-credentials` などの認証情報の取り出しを拒否する3件が加わりました（CHANGELOG 0.14.0節 69-70行）
+- **Denied Commands の組み込みルール**: `aws configure export-credentials` などの認証情報の取り出しを拒否する3件が加わりました（CHANGELOG 0.14.0節 71行）
 - **秘匿化トグル**: 公式 `security/`（138-140行）は既定オン、`security.md` 3906行は既定オフと記述します。裁定しません。詳細は [09_security.md](../01_features/09_security.md) を参照してください
 - **`telemetry.enabled`** は既定オンです（0.13.0 以降。[06_telemetry-and-privacy.md](06_telemetry-and-privacy.md)）
 - **`agent.deny_override`**（既定 `true`。0.13.0 以降）: 拒否ルールの override カードを出すかを決めます（`config.md` 3873行）

@@ -127,7 +127,7 @@ v0.13.0 の版節は 255-454行にあります。「**Before you upgrade**」節
 
 #### 利用者に影響する変更（C-L1/C-L2）
 
-- **Conductor mode が GA**: Ultra Mode から改称し、標準ビルドで常に有効に（259-263行）。LTS エディションは提供しません
+- **Conductor mode が GA**: Ultra Mode から改称し、標準ビルドで常に有効に（259-263行）。LTS エディションは提供しません（出典は公式 `chat/sessions/` の記述。CHANGELOG の該当行には LTS の語がありません）
   → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0140-での変更)
 - **使用状況データ**: `telemetry.enabled` が既定オンに。製品メトリクスの送信と Privacy の開示（403-406行）
   → 詳細は [03_deployment/06_telemetry-and-privacy.md](../03_deployment/06_telemetry-and-privacy.md#v0140での変更)

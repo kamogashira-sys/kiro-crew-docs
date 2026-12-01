@@ -104,7 +104,7 @@ v0.12.2 の `computer-use.md` は enterprise ビルドと書いていました�
 - **Browser isolation**（**Settings → Browser**）: **Isolated browser per chat**（`browser.isolation: per_session`・既定 `shared`。`browser.md` 739-741行・1962-1964行）が、チャットごとに cookie とサインインを分けます。同じサイトの別アカウントに、別々のチャットでサインインできます
 - **実行上限**: `browser.run.max_ops`・`browser.run.max_repeats`・`browser.run.max_minutes`（いずれも既定 `0`＝制限なし。`browser.md` 2036-2040行）。上限を超えると、チャットの次の op が `run_budget` で拒否され、別の方法を試すか、どこまで進んだかを伝えるよう促されます
 - **op の増加**: v0.14.0 の `browser.md` 1465-1467行は op の件数を書いていません（「fifteen」の語は v0.14.0 にありません）。op の表（1576-1599行）には、v0.12.2 の15個に加えて `read`・`paste`・`fill`・`dispatch_key`・`wait_for_element`・`wait_for_network_idle`・`upload`・`dialog`・`ask`・`js`・`cdp`・`http_get`・`iframe_target`・`set_appearance`・`resize` が載っています。件数は確認していません（未確認）
-- **承認カードの Trust**: 承認カードの Trust メニューが、1つのサイトでセッションの間、読み取り、または読み取り・クリック・入力・アップロードを信頼できるようになりました（CHANGELOG 0.14.0節 82行）
+- **承認カードの Trust**: 承認カードの Trust メニューが、1つのサイトでセッションの間、読み取り、または読み取り・クリック・入力・アップロードを信頼できるようになりました（CHANGELOG 0.14.0節 83行）
 - **App のブラウザアクセス（Preview）**: 承認した App が、そのチャットのブラウザを表示・読み取り・操作します（CHANGELOG 0.14.0節 163行）。詳細は [10_apps.md](10_apps.md) を参照してください
 - **設定キーの範囲**: 本ページのブラウザ設定表は公式 `features/browser/` の「Configuration keys」表と一致します。仕様書 `browser.md` 2036-2040行は、表にない `isolation`・`report_changes`・`run.*` も config セクション `browser` のキーとして挙げています
 

@@ -431,7 +431,7 @@ CHANGELOGは以下2件を新機能として挙げています。**ただし上�
 - デスクトップアプリがKiro CLIを同梱するか（公式 `installation/` ページ（Page updated 2026-10-20）と、CHANGELOG v0.11.0節・`install.md` 661-668行の記述差。**継続**。v0.9.0 の `README.md`・`windows-install.md` との食い違いからは当事者が入れ替わりました。上記「[前提要件](#前提要件)」参照）
 - 既定ハーネスが KAS の新規インストールで kiro-cli が要るか（`install.md` 51-57行・`cli.md` 1760行・CHANGELOG v0.12.0節 218行と、`install.md` 41・47・670-672行・`windows-install.md` 208行・公式 `features/agent-backends/` ページ23行（Page updated 2026-11-11）の記述差。**継続**。v0.12.2 で当事者の組み合わせが変わりました。上記「[v0.12.2での変更](#v0122での変更)」参照。裁定しない）
 - 公式 `installation/` ページの `--version 0.1.0` の例と `install.md` の「`0.1.0` はインストーラで入れられない」記述の差（**継続**。上記「[チャネル](#チャネルstableinsidernightly)」参照）
-- 公式 `installation/` ページ（チャネルは3つ）と公式 `lts/` ページ（専用の `lts` チャネル）の記述差、（**継続**。上記「[Kiro Crew LTS](#kiro-crew-ltsenterprise-management-向け)」参照。裁定しない）。v0.12.2 対応時点でここに挙げていた「LTS のリポジトリ側の記述が見つからないこと」は、v0.14.0 以降のリポジトリに LTS の記述があるため外しました（`--channel lts`・`KiroCrew-LTS` の語そのものが `docs/guides/`・`README.md` にあるかは確かめていません）
+- 公式 `installation/` ページ（チャネルは3つ）と公式 `lts/` ページ（専用の `lts` チャネル）の記述差（**継続**。上記「[Kiro Crew LTS](#kiro-crew-ltsenterprise-management-向け)」参照。裁定しない）。v0.12.2 対応時点でここに挙げていた「LTS のリポジトリ側の記述が見つからないこと」は、v0.14.0 以降のリポジトリに LTS の記述があるため外しました（`--channel lts`・`KiroCrew-LTS` の語そのものが `docs/guides/`・`README.md` にあるかは確かめていません）
 
 > 以前ここに記載していた2件は**解消**したため外しました。
 > - **Node.jsの下限**: 公式`installation/`ページ・`install.md` 40行とも「22」で一致していました（v0.6.0〜v0.7.2。上記「[v0.3.0での変更](#v030での変更)」の注記参照）。**v0.9.0 で `install.md` 側が `22.12.0` に変わり、再び書き分けが生じています**（上の未確認事項。v0.12.2 でも継続）

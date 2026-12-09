@@ -141,11 +141,11 @@ v0.12.2 までは、送出（egress）にはエンドポイント（`telemetry.o
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** `docs/system-specs/modules/metrics.md`（800行・1809行。v0.11.1 では 552行・1481行、v0.9.0 タグでは 470行・1332行）は、この仕組みを `kirocrew[otlp]` extra として表現しています。`docs/guides/telemetry-otlp-export.md`（46-49行）は `pip install "kirocrew[otlp]"` がサポート対象のコマンドではないと記述し、ソースチェックアウトでは `pip install -e ".[otlp]"` を示しています。
 
-環境変数 `KIROCREW_TELEMETRY` は、`1`・`true`・`yes`・`on` で収集を有効にし、`0`・`false`・`no`・`off` で強制的に無効にします。設定フラグより優先されますが、制御するのは**ローカル収集だけ**で、ネットワーク送出を有効にすることはありません（`metrics.md` 234-238行）。
+環境変数 `KIROCREW_TELEMETRY` は、`1`・`true`・`yes`・`on` で収集を有効にし、`0`・`false`・`no`・`off` で強制的に無効にします。設定フラグより優先されますが、制御するのは**ローカル収集だけ**で、ネットワーク送出を有効にすることはありません（`metrics.md` 234-238行）。`telemetry.enabled` が `false` で `KIROCREW_TELEMETRY` も未設定のときは何も記録されません。
 
 > ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（`KIROCREW_TELEMETRY` と送出。v0.14.3）
 > - **`metrics.md` 234-238行**: `KIROCREW_TELEMETRY` は「local collection only」を制御し、ネットワーク送出を有効にすることはない
-> - **`metrics.md` 2952-2958行・`telemetry-otlp-export.md` 19行**: 自分のコレクターへの送出に要る明示的な有効化の1つが、`KIROCREW_TELEMETRY` を真にすること`telemetry.enabled` が `false` で `KIROCREW_TELEMETRY` も未設定のときは何も記録されません。
+> - **`metrics.md` 2952-2958行・`telemetry-otlp-export.md` 19行**: 自分のコレクターへの送出に要る明示的な有効化の1つが、`KIROCREW_TELEMETRY` を真にすることです。
 
 ### `telemetry.enabled` の切り替え方
 

@@ -156,6 +156,10 @@
 | `ssm_port` | `5477` | SSM のリスナーの loopback のポート（1024〜65535） |
 | `typing_idle_seconds` | `10` | 他の人のコンポーザのロックが外れるまでのアイドル秒数（3〜60） |
 
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（`crew_concurrency` の `0` の意味。v0.14.3）
+> - **`shared-crew.md` 1661行**（v0.14.2 で変わった行）・**CHANGELOG 0.14.2節 39行**: `0` は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）
+> - **`config.md` 1830-1831行**（v0.14.0 から同一のファイル）: `effective_limits` は `0`（auto）の値を、呼び出し側が渡す自動の Crew の幅に対して解決する
+
 ### v0.14.2 の修正
 
 - **`KIROCREW_BIND=0.0.0.0`**: `KIROCREW_BIND=0.0.0.0` のとき、デスクトップアプリが Gateway の再起動の後に「Session expired」を出さずにサインインします（CHANGELOG 0.14.2節 37行）。`instances.md` 2101-2102行は、loopback のリテラルか `0.0.0.0` に bind した Gateway は、同じポートで他方の loopback のファミリーにも bind すると記述しています

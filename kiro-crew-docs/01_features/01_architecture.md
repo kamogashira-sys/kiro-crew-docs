@@ -155,7 +155,7 @@ Kiro Crew は次の3層の上に成り立っています。
 
 ## プロバイダは acp 固定
 
-**Kiro Crew は ACP プロバイダ専用です**: `agent.provider` は `acp` に固定されます。ハーネスの選択は別の設定 `agent.acp_backend` です。`overview.md` 35-37行（v0.12.2 まで）は `kiro-cli` を必須のベースラインかつ既定と記述し、`harness-parity.md` 89行（v0.11.0 以降。v0.12.2 では 90行）は `kiro-cli` を無条件に選べる最低ラインとし、選択なしの既定を KAS と記述します（食い違いは [v0.11.1 での変更](#v0111-での変更)）。`LLMProvider` という抽象インターフェースは薄い接点として残されており、factory が選ぶ具体プロバイダは `AcpProvider` だけです。共有ランタイム用の `AcpSessionProvider` が 2 つ目の具象サブクラスとして存在します（`providers.md` 3-6行）。
+**Kiro Crew は ACP プロバイダ専用です**: `agent.provider` は `acp` に固定されます。ハーネスの選択は別の設定 `agent.acp_backend` です。`overview.md` 35-37行（v0.12.2 まで）は `kiro-cli` を必須のベースラインかつ既定と記述し、`harness-parity.md` 89行（v0.11.0 以降。v0.12.2 では 90行）は `kiro-cli` を無条件に選べる最低ラインとし、選択なしの既定を KAS と記述します。v0.14.3 の `harness-parity.md` 81行（H1。v0.14.0 から同文）は、`oss` ビルドでは `ACP_BACKEND_KIRO` が選べる最低ラインのままで、LTS ビルドでは最低ラインが `ACP_BACKEND_KAS` になり、Kiro CLI のハーネスはリモートポリシーが許すときだけ選べると記述しています（食い違いは [v0.11.1 での変更](#v0111-での変更)）。`LLMProvider` という抽象インターフェースは薄い接点として残されており、factory が選ぶ具体プロバイダは `AcpProvider` だけです。共有ランタイム用の `AcpSessionProvider` が 2 つ目の具象サブクラスとして存在します（`providers.md` 3-6行）。
 
 > v0.7.2 以前の本ページは「KiroACP 専用」「実在する具体プロバイダは1つだけ」と記載していました。v0.9.0 以降の `providers.md`（v0.11.1 でも同文）は上記のとおり `AcpSessionProvider` に言及し、`agent.provider` はハーネスの選択子ではないと明記しています（5・8-9行）。
 

@@ -3,7 +3,7 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: 各ページに記載の一次情報を集約（詳細出典は各節を参照。主要な一次情報は <https://kiro.dev/docs/crew/> と <https://github.com/kirodotdev/KiroCrew>）
-（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3。v0.14.1〜v0.14.3 で値が変わった項目は件数系（S1〜S6）・`crew_concurrency` の意味・版の日付だけで、それ以外の値は v0.14.0 と同じです）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3。v0.14.1〜v0.14.3 で値が変わった項目は件数系（S1〜S6）・`crew_concurrency` の意味・`browser` ツールの `navigate` の応答待ち・版の日付だけで、それ以外の値は v0.14.0 と同じです）
 
 > **行番号について**: v0.13.0〜v0.14.0 で値が変わった項目、または v0.13.0 以降に追加された項目は、v0.14.0 タグ（`648afb5`）の行番号を書いています。それ以外の項目の行番号は、項目ごとに書いた版のタグ（v0.12.2 の `b659923`、v0.11.1 の `fe6f5be`、または v0.9.0 の `99e6253`）のもので、v0.14.0 では行がずれています。それらの項目の値は、v0.14.0 の仕様書の同じ記述（キー名・定数名で検索）で確認できたものを、各行に版を書いています。
 
@@ -162,7 +162,7 @@
 | WeCom の添付 | 受信: 画像 10 MB・ファイル 20 MB・1メッセージ 10件。送信: ピクチャと音声ノート 2 MB・ファイルと動画 20 MB（公式 WeCom ページ） |
 | `browser` ツール（Browser Harness。v0.12.0〜） | v0.12.0 でコマンドキュー（1セッション32件）・操作ごとのタイムアウト・パネル liveness の旧経路が削除され、`browser.md` は Browser Harness 1ドライバの構成を記述（v0.11.1 までの上限は `browser.md` 29-36行の旧記述）。v0.12.2 で確認できる上限: `dashboard.browser_local_origins` 既定 `[]`・最大 **32件**（`config.md` 3490行）、`browser.live.max_fps` 既定 **60**（`15`／`30`／`60`。`config.md` 3488行）、`browser.credentials.domains` 既定 `[]`・最大 **64件**（`config.md` 3489行）。[13_computer-and-browser.md](../01_features/13_computer-and-browser.md)参照 |
 | `browser` ツールの `navigate` の応答待ち（v0.14.3） | **10秒**（v0.14.2 までは5秒。他の helper は5秒のまま。`browser.md` 284行、CHANGELOG 0.14.3節 13行。v0.14.3 / `1001019`） |
-| Shared Crew の Fair admission（`dashboard.shared_crew`） | `principal_concurrency` 既定 **4**（1〜256）、`crew_concurrency` 既定 **0**（0〜1024。v0.14.2 以降、`0` は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。v0.14.0 は「session start gate の自動の幅」）、`ssm_port` 既定 **5477**、`typing_idle_seconds` 既定 **10**（3〜60）。Feature Previews で Shared Crew をオンにするまで既定として読まれる（`shared-crew.md` 1657-1667行。v0.14.3 / `1001019`。[01_features/19_shared-crew.md](../01_features/19_shared-crew.md)） |
+| Shared Crew の Fair admission（`dashboard.shared_crew`） | `principal_concurrency` 既定 **4**（1〜256）、`crew_concurrency` 既定 **0**（0〜1024。v0.14.2 以降、`0` は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。v0.14.0 は「session start gate の自動の幅」。`config.md` 1830-1831行は v0.14.3 でも `0`（auto）を自動の Crew の幅に対して解決すると記述しており、両併記。[02_configuration-keys.md](02_configuration-keys.md#shared-crew-に関わる設定)）、`ssm_port` 既定 **5477**、`typing_idle_seconds` 既定 **10**（3〜60）。Feature Previews で Shared Crew をオンにするまで既定として読まれる（`shared-crew.md` 1657-1667行。v0.14.3 / `1001019`。[01_features/19_shared-crew.md](../01_features/19_shared-crew.md)） |
 | Channels App | `agent.max_channels` 既定 1（1〜5）、`agent.max_channel_agents` 既定 3（1〜10）。チャネルは直近200メッセージを保持（`persistent-agent-channels.md` 45-47行） |
 | App リバースプロキシ | SSE 以外の応答は合計30秒、SSE は60秒以内にイベントか `:` コメント（`api-reference.md` 842・1065行） |
 
@@ -195,13 +195,14 @@
 |------|-------|-------|
 | v0.14.3の日付 | CHANGELOG.md: 2026-12-06 | Release公開日: 2026-12-07 |
 | v0.14.2の日付 | CHANGELOG.md: 2026-12-04 | Release公開日: 2026-12-05 |
+| v0.14.1の日付 | CHANGELOG.md: 2026-12-02 | Release公開日: 2026-12-02（**一致**） |
 | v0.14.0の日付 | CHANGELOG.md: 2026-11-24 | Release公開日: 2026-11-30 |
 | v0.13.1の日付 | CHANGELOG.md: 2026-11-21 | Release公開日: 2026-11-22 |
 | v0.13.0の日付 | CHANGELOG.md: 2026-11-16 | Release公開日: 2026-11-19 |
 | v0.12.2の日付 | CHANGELOG.md: 2026-11-11 | Release公開日: 2026-11-12 |
 | v0.12.1の日付 | CHANGELOG.md: 2026-11-09 | Release公開日: 2026-11-10 |
 | v0.12.0の日付 | CHANGELOG.md: 2026-11-05 | Release公開日: 2026-11-05（**一致**） |
-| v0.11.1の日付 | CHANGELOG.md: 2026-10-31 | Release公開日: 2026-10-31（**一致**。CHANGELOG に版節がある19版中、日付が一致するのは v0.12.0 とこの版の2版だけ） |
+| v0.11.1の日付 | CHANGELOG.md: 2026-10-31 | Release公開日: 2026-10-31（**一致**。v0.14.3 の固定時点では、CHANGELOG に版節がある25版中、日付が一致するのは v0.14.1・v0.12.0・この版の3版。以前の本ページは「19版中、v0.12.0 とこの版の2版だけ」と記載していました（版節が19版の時点の記述）） |
 | v0.11.0の日付 | CHANGELOG.md: 2026-10-24 | Release公開日: 2026-10-30 |
 | v0.10.0の日付 | CHANGELOG.md: 2026-10-15 | Release公開日: 2026-10-25 |
 | v0.9.0の日付 | CHANGELOG.md: 2026-10-09 | Release公開日: 2026-10-16 |

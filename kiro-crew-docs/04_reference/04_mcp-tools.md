@@ -187,7 +187,7 @@ v0.10.0〜v0.11.1 の変更のうち、本ページの範囲のものです。�
 
 ## v0.9.0でのMCP関連の変更
 
-- **画面名: Agent Capabilities → Customize**（CHANGELOG.md v0.9.0節 150-153行）。公式 `capabilities/mcp-tools`（Page updated 2026-11-11）は「Agent Capabilities → Integrations (MCP)」と記述し、`architecture/mcp.md` 641行（v0.12.2 では 978行、v0.11.1 では 824行）は「The Connections page's MCP panel」と記述します。呼び名が出典ごとに異なるため、本サイトは裁定せず、両方を示します
+- **画面名: Agent Capabilities → Customize**（CHANGELOG.md v0.9.0節 150-153行）。公式 `capabilities/mcp-tools` は Page updated 2026-11-11 の版で「Agent Capabilities → Integrations (MCP)」と記述していました。Page updated 2026-11-18 以降（v0.14.3 の固定時点は 2026-12-07）の公式15行は「0.13.0 以降は Customize → MCP Servers、それ以前は Agent Capabilities → Integrations (MCP)」と書き分けており、公式側は解消しています。`architecture/mcp.md` 641行（v0.14.3 では 1284行、v0.12.2 では 978行、v0.11.1 では 824行）は「The Connections page's MCP panel」と記述します。仕様書と公式・CHANGELOG の呼び名の差は残るため、本サイトは裁定せず、両方を示します（[01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md) と同じ扱い）
 
 ## v0.8.0でのMCP関連の変更
 

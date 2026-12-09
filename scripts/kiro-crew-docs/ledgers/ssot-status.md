@@ -85,9 +85,9 @@ v0.14.3 対応時点。出典間で食い違い、裁定しない。値は本フ
 | Shared Crew の帰属表示の表示条件 | 公式 `shared-crews/` 120-128行は Preview の条件を書かない。`shared-crew.md` 443-463行は Shared Crew preview がオンのときだけ |
 | Shared Crew の承認・質問カード | 公式 `configuration/` 206行は所有者に残る。`shared-crew.md` 664-666行は参加者のソケットが所有者向けの通知をすべて受け取る |
 | Shared Crew に入れる人を決める仕組み | 公式 `shared-crews/` は AWS Console の Users タブ。`shared-crew.md` 12-23行は Tailscale が唯一の権限者（同 433・795-797行は relay の経路も記述） |
-| Crew の登録 | 公式 `shared-crews/` は console で作成・登録。`shared-crew.md` 2421-2426行は Crew registration がこの build に無い |
 | `KIROCREW_TELEMETRY` と送出 | `metrics.md` 234-238行はローカル収集だけ。同 2952-2958行と `telemetry-otlp-export.md` 19行は自分のコレクターへの送出の明示的な有効化の1つ |
 | `browser.credentials.domains` の範囲 | 公式 `features/browser/` 101行はサインインを使えるドメイン。`browser.md` 465-466・637-638行は一括の cookie だけを絞り、1つのオリジンへのサインインは絞らない |
+| `dashboard.shared_crew.crew_concurrency` の `0` の意味（§2.1 ②） | `shared-crew.md` 1661行（v0.14.2 で変更）と CHANGELOG 0.14.2節 39行は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。`config.md` 1830-1831行（v0.14.0 から同一）は `0`（auto）を自動の Crew の幅に対して解決する |
 | Gateway の BLAS 1 スレッド化の範囲 | CHANGELOG 0.14.1節 57行は Linux のコア数の多いマシン。`cli.md` 2007-2031行はプラットフォームを限定しない |
 
 ## 解消済み

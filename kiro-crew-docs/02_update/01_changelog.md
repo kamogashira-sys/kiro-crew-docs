@@ -246,6 +246,7 @@ v0.13.0 の版節は 255-454行にあります。「**Before you upgrade**」節
 - **チャット・サイドバー・更新**: セッションの回答をサイドバーや DM から行う操作、更新の事前表示（265-310行）
   → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0140-での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md)
 - **Preview**: 承認のチャットアプリへの橋渡し、Kiro Cloud Sessions、Shared Crew over AWS SSM など（412-421行）
+  → Shared Crew は [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を参照
 
 #### 開発者向け変更（C-L3・件数のみ）
 
@@ -378,7 +379,7 @@ v0.12.0 は機能追加を含む版です（CHANGELOG.md v0.12.0節 192-194行�
 - **デスクトップと CLI**: デスクトップアプリの「閉じた後もバックグラウンドで実行」を切れます。`kirocrew://chat?sid=<key>` と `kirocrew open` がセッションをデスクトップアプリで開きます。`kirocrew app update <name> --source <dir>`、`kirocrew knowledge stats`・`dedup` などの終了コード、ダッシュボードのビルドが失敗したときに再起動前に止まる更新が加わりました（CHANGELOG.md 296-306行）
   → 詳細は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0122での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0122での変更)
 - **プレビュー（Settings > Developer > Feature Previews。Preview）**: Ultra Mode（会議役が各タスクを専用のワーカーチャットに渡す）、Explore、Bot ごとのエージェントハーネス、Session Environments（`KIROCREW_DEV_MODE` も必要）、Shared Crew（所有者のみ。Gateway の再起動後に適用）、Remote dispatch（CHANGELOG.md 312-322行）
-  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120) / [01_features/17_workflows.md](../01_features/17_workflows.md#v0120-以降の変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更通知shared-crew)
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120) / [01_features/17_workflows.md](../01_features/17_workflows.md#v0120-以降の変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更通知shared-crew) / [01_features/19_shared-crew.md](../01_features/19_shared-crew.md)
 - **性能**: ダッシュボードが多数のセッションのストリーム中も応答し、最初のメッセージの開始が早まりました。エンティティグラフと上限付きのトランスクリプトキャッシュでメモリ使用が減りました（CHANGELOG.md 308-310行）
 
 #### 既定値が変わったもの

@@ -16,6 +16,18 @@
 （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**（0.13.0・0.14.0・0.14.2 の版節）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（`dashboard.shared_crew` の設定・再起動が必要なキー）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（CLI のサブコマンドの表）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（セキュリティ）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（Docker）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/docker.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（MCP のガバナンス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/enterprise-mcp-governance.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**（決定記録2件。依頼者が承認した構成案に従って引用）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-22-a-crew-several-people-use-is-a-shared-crew.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-01-shared-crews-give-each-person-one-role.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 本ページの「公式 N行」は `shared-crews/` の `.md` companion（固定時点の取得分）の行番号、「`shared-crew.md` N行」などは v0.14.3 タグのファイルの行番号です。
 
@@ -61,7 +73,7 @@
 
 | 経路 | 人を追加する場所 | Preview・既定 | 出典 |
 |---|---|---|---|
-| ① Kiro relay の Shared Kiro Crew（AWS Console で作る Crew） | AWS Console の Crew のページの **Users** タブ（IAM Identity Center の人） | 公式 `shared-crews/` に Preview・Feature Previews の記述はありません。仕様書は、relay のチームメンバーは control plane が付与する経路で、Shared Crew の preview を待たないと書いています（`shared-crew.md` 795-797行） | 公式 `shared-crews/`、`shared-crew.md` 650-669・795-797行 |
+| ① Kiro relay の Shared Kiro Crew（AWS Console で作る Crew） | AWS Console の Crew のページの **Users** タブ（IAM Identity Center の人） | 公式 `shared-crews/` に Preview・Feature Previews の記述はありません。CHANGELOG 0.14.0節は、Shared Crew がオンのときに参加者が Bots・apps・設定を所有者と同じように使えるという項目（221行）を、Feature Previews（Preview）の見出し（217行）の下に置いています。仕様書は、relay のチームメンバーは control plane が付与する経路で、Shared Crew の preview を待たないと書いています（`shared-crew.md` 795-797行） | 公式 `shared-crews/`、`shared-crew.md` 650-669・795-797行 |
 | ② Tailscale・AWS SSM での共有 | Crew の **Settings → People** | **Preview・既定オフ**（Feature Previews の Shared Crew。所有者だけが切り替えられ、Gateway の再起動後に有効） | 公式 `configuration/` 204-206・217行、`shared-crew.md` 36-56・795-797行、`remote-and-mobile.md` 1002-1004行 |
 
 ②は「[Tailscale・AWS SSM での共有（Preview・既定オフ）](#tailscaleaws-ssm-での共有preview既定オフ)」で扱います。手順7の帰属表示の表示条件は、公式と仕様書で記述が異なります（「[出典間の食い違い](#出典間の食い違い)」）。
@@ -204,8 +216,8 @@
 
 - **有効にする方法**: 所有者が **Settings → Developer → Feature Previews** で **Shared Crew** をオンにして Gateway を再起動するか、Gateway の環境に `KIROCREW_SHARED_CREW_PREVIEW=1`（ちょうど `1` のときだけ）を設定します。config のフィールドではなく、エージェントはオンにできません（公式 `configuration/` 206行、`shared-crew.md` 36-56行、`remote-and-mobile.md` 1002-1004行）
 - オンにすると **People** タブが現れ、Tailscale でこのマシンを共有できます。入れる人を決めるのは Tailscale で、招待した人だけでなく Tailscale のアクセスルールがこのマシンに到達させる人も入れます。所有者だけが招待と取り消しをできます（公式 `configuration/` 206行。仕様書 `shared-crew.md` 12-23行も「Tailscale が唯一のアクセスの権限者で、AWS SSM のリンクがもう1つの経路」と記述）
-- Shared Crew がオンのとき **Let teammates join over AWS SSM**（再起動後に適用）で、**Invite** に **AWS SSM** タブが加わり、一時的なリンクで同じ AWS アカウントのチームメンバーが Crew を開けます（公式 `configuration/` 217行）
-- 最初の招待の前に、相手がすべてのセッションと Crew のメモリ（件数付き）を見られることの確認が1回出ます（`shared-crew.md` 626-631行）。共同作業者が接続中・作業中の間は、ホストを起こしたままにします（同 633-643行）
+- Shared Crew がオンのとき **Let teammates join over AWS SSM**（再起動後に適用）で、**Invite** に **AWS SSM** タブが加わり、1回限りのリンク（one-time link）で同じ AWS アカウントのチームメンバーが Crew を開けます（公式 `configuration/` 217行）
+- 最初の招待の前に、相手がすべてのセッションと Crew のメモリ（件数付き）を見られることの確認が1回出ます（`shared-crew.md` 626-631行）。共同作業者が接続中・作業中の間は、Gateway がホストをスリープさせません（Keep awake。同 633-643行）
 - 公式 `shared-crews/` 130行は、Settings に **People** タブがあれば所有者が Tailscale か AWS Systems Manager でマシンを共有でき、所有者がオンにするまでオフで、デスクトップアプリから開くチームメンバーには不要と書いています。この経路で追加した人は、**People** か Tailscale の tailnet から外します
 - `shared-crew.md` 795-797行は、SSM と Tailscale の経路は Shared Crew の preview がオンの間だけ存在し、relay の参加者（経路①）は preview を待たないと記述しています
 
@@ -213,7 +225,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 
 ## 設定
 
-値（既定値）は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) の「v0.14.3での変更」にまとめています。本ページに関係する設定は次のとおりです。
+値（既定値）は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md) の「[v0.14.1〜v0.14.3での変更](../04_reference/02_configuration-keys.md#v0141v0143での変更)」の「[Shared Crew に関わる設定](../04_reference/02_configuration-keys.md#shared-crew-に関わる設定)」にまとめています。本ページに関係する設定は次のとおりです。
 
 - `agent.kas_api_key_sign_in`（既定オフ）
 - `tunnel.relay_lease_url`・`tunnel.relay_lease_credential`・`tunnel.relay_lease_token_type`
@@ -249,12 +261,13 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 
 | 症状 | 確認すること |
 |---|---|
-| CLI の `start` サブコマンドが「invalid choice」になる | `start` というサブコマンドは存在しません。`kirocrew restart` を使います。前面で動かすなら `kirocrew gateway`（公式 223行） |
+| CLI の `start` サブコマンドが「invalid choice」になる | 公式は、`kirocrew restart` を使い、前面で動かすなら `kirocrew gateway` を使うと書いています（公式 223行）。`modules/cli.md` のサブコマンドの表（369-449・775行）にも `start` はありません（v0.14.3 タグの表で確認） |
 | Session Manager で `kirocrew` が「command not found」 | `bash -l` を実行するか、shell profile を `exec bash -l` にします（公式 224行） |
 | Session Manager が `TargetNotConnected`、またはインスタンスが一覧に無い | インスタンスが止まっているか、ロールに `AmazonSSMManagedInstanceCore` がありません（公式 225行） |
 | サービスが exit code 78 で `failed`、ログに `gateway.lock is held by pid` | 手で起動した Gateway が動いています。`kirocrew stop` の後に `sudo systemctl restart kirocrew`（公式 226行） |
 | ログに `cgroup v2 scope enforcement unavailable` | user systemd session がありません。`sudo loginctl enable-linger $(id -u)`（公式 227行） |
 | Health が Not connected か Degraded のまま | `tunnel.relay_lease` の3つの設定、キーのファイルがキー全体を持つこと、console でキーが消されていないことを確かめ、再起動して2分待ちます。lease のアドレスの Region が違うと、ログに `lease renewal failed` と `ClientConnectorDNSError` が出ます。キーが拒否されると `~/.kiro/crew/gateway.log` に `HTTP 401` を含む行が出ます。正常な接続は既定のログレベルで何も出さないため、ログが静かなことだけでは接続を確かめられません（公式 228行） |
+| lease のアドレスをブラウザで開くと `<UnknownOperationException/>` が表示される | 想定どおりの表示です。アドレスは API のエンドポイントで、Web ページではありません。ログを確かめます（公式 229行。`.md` companion ではコード表記の中身が空で、表示の文字列は同じ取得分の HTML で確かめました） |
 | Crew は接続するが、セッションがサインインを求める、または「Not signed in to Kiro.」と返す | Crew のキーが使われていません。**Settings → Kiro account** を開き、「KIRO_API_KEY is set, but Kiro Agent is not using it」なら `agent.kas_api_key_sign_in` を `true` にして再起動します。それ以外なら `.env` に `KIRO_API_KEY` があるかを確かめます（公式 230行） |
 | セッションは動くが、スケジュール実行・サブエージェント・メモリなどのツールが無く、`kirocrew doctor` は MCP サーバーを healthy と報告する | アカウントの MCP がオフです。**AWS Console → Kiro → Controls** の **MCP** 節で **MCP tools** をオンにして再起動します（公式 231行） |
 | ログに `Key KIRO_API_KEY in .env is not applied to the process environment` | 起動元が `KIRO_API_KEY` を設定しています。起動元から外し、Gateway を完全に止めてから起動します（公式 232行） |
@@ -279,6 +292,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 |---|---|
 | 公式 `shared-crews/` 120-128行 | チームメンバーが参加すると、セッション一覧の開始した人と絞り込み、メッセージと承認の名前、セッションに今いる人が表示されます。Preview の条件は書かれていません |
 | `shared-crew.md` 443-463行 | セッション一覧の byline と絞り込み、メッセージの byline、presence は Shared Crew preview の一部で、preview がオン・モードが `personal` でない・所有者以外が参加した、のすべてを満たすときだけ表示されます。preview がオフの Crew の relay の参加者には identity row も byline も出ません |
+| CHANGELOG 0.14.0節 231行（「Notable fixes」の Shared Crew。Feature Previews の見出しの下ではない） | Shared Crew で、参加者の割り込みメッセージに名前が付き、承認カードの Raised by と保存された lesson が実行中のターンの人を示します。Preview の条件は書かれていません |
 
 ### 承認カード・質問カードの扱い
 
@@ -288,7 +302,6 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 |---|---|
 | 公式 `configuration/` 206行（Feature Previews の Shared Crew） | 承認と質問のカードは所有者に残ります（Approval and question cards stay with the owner） |
 | `shared-crew.md` 664-666行 | 参加者のダッシュボードのソケットは所有者のソケットで、エージェントの質問カードを含む所有者向けの通知をすべて受け取ります |
-| CHANGELOG 0.14.0節 231行 | Shared Crew で、承認カードの Raised by が実行中のターンの人を示します |
 
 ### 誰が入れるかを決める仕組み
 
@@ -302,12 +315,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 
 ### Crew の登録
 
-> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**
-
-| 出典 | 記述 |
-|---|---|
-| 公式 `shared-crews/` 39-41・104行 | console で Crew を作成し、接続後の Crew configuration に Crew が登録された時刻が出ます |
-| `shared-crew.md` 2421-2426行・432行 | Crew registration はこの build に無いと記述しています。接続元 `organization` は「この build では `not_offered`」です |
+公式は、console で Crew を作成し、接続後の Crew configuration に Crew が登録された時刻が出ると書いています（公式 39-41・104行）。`shared-crew.md` 2421-2426行は、Crew registration がこの build に無いと記述しています（同 432行は、接続元 `organization` が「この build では `not_offered`」と記述）。両者が同じものを指すかは一次情報から判断できず、本サイトは同一項目として比較しません（「[未確認事項](#未確認事項)」）。
 
 ### 課金（billing）と charge
 
@@ -315,7 +323,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 
 ## v0.14.2 での変更
 
-- **Fair admission の「Concurrent tasks, whole Crew」を 0 にすると、Crew 全体の上限が外れます**: Fair admission がオンのとき、**Settings → People → Advanced** の「Concurrent tasks, whole Crew」を 0 にすると Crew 全体の上限が外れます。小さいマシンで、2つのターンが動いているだけで3通目のメッセージがキューで期限切れになることがなくなりました（CHANGELOG 0.14.2節 39行）。仕様書の `dashboard.shared_crew.crew_concurrency` の 0 の意味は、v0.14.3 では「Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。各人の上限が先に効く」です（`shared-crew.md` 1661行）。v0.14.0 の同じ行は 0 を「session start gate の自動の幅」と記述していました。既定値（0）は変わっていません
+- **Fair admission の「Concurrent tasks, whole Crew」を 0 にすると、Crew 全体の上限が外れます**: Fair admission がオンのとき、**Settings → People → Advanced** の「Concurrent tasks, whole Crew」を 0 にすると Crew 全体の上限が外れます。小さいマシンで、2つのターンが動いているだけで3通目のメッセージがキューで期限切れになることがなくなりました（CHANGELOG 0.14.2節 39行）。仕様書の `dashboard.shared_crew.crew_concurrency` の 0 の意味は、v0.14.3 では「Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。各人の上限が先に効く」です（`shared-crew.md` 1661行）。v0.14.0 の同じ行は 0 を「session start gate の自動の幅」と記述していました。既定値（0）は変わっていません。`config.md` 1830-1831行（v0.14.0 から同一）は v0.14.3 でも、`effective_limits` が `0`（auto）の値を呼び出し側が渡す自動の Crew の幅に対して解決すると記述しています。本サイトは裁定せず、[04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md#shared-crew-に関わる設定) に両併記しています
 
 ## Kiro CLI との違い
 
@@ -329,7 +337,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 - **`tunnel.relay_lease_*` の既定値と検証**: `modules/config.md` に記載が無く、`platform-context.md` の記述を超える既定値と検証の詳細は未確認です
 - **公式だけが出典の事項**: IAM Identity Center が必須であること、credit pool・seat、AWS Console の画面（Create crew・Other hosts・Users・Health）、Crew の名前の規則、ファイアウォールの名前と `on.aws` への移行、EC2 の推奨サイズは、リポジトリに対応する記述が見つからず、リポジトリ側の裏付けは未確認です
 - **課金と charge**: 公式の課金（Crew・AWS アカウント）と `shared-crew.md` 9行の charge が同じものかは未確認です
-- **lease のアドレスをブラウザで開いたときの表示**: 公式 229行は表示内容を空のコード表記で示しており、何が表示されるかは未確認です
+- **Crew の登録**: 公式の console での登録（Crew configuration の登録時刻）と、`shared-crew.md` 2421-2426行がこの build に無いと書く Crew registration が同じものかは未確認です
 - **公式 `configuration/` との関係**: 公式 `configuration/` 204行（Page updated 2026-12-07）は「0.12.0 で追加された2つの Preview（Shared Crew・Remote dispatch）には専用のページが無い」と書いたままです。`shared-crews/` との関係を公式は書いておらず、未確認です
 - **契約と料金**: Shared Kiro Crew を使える Kiro の契約と料金は、公式ページが credit pool と seat を書く範囲を超えては未確認です
 

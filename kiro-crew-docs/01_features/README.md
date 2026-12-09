@@ -2,7 +2,7 @@
 
 Kiro Crew の主要機能を解説するセクションです。**本サイトはアップデート情報ではなく、この機能解説をメインとします。**
 
-v0.12.0 で UI・プロンプトの呼称が Mate から **Bot** に変わりました（識別子・設定キー・ファイルパスは mate／crewmate のままです）。各ページの「v0.14.0 での変更」「v0.12.0 以降の変更」系の節に、v0.11.1 以降の変更をまとめています。
+v0.12.0 で UI・プロンプトの呼称が Mate から **Bot** に変わりました（識別子・設定キー・ファイルパスは mate／crewmate のままです）。各ページの「v0.14.1〜v0.14.3 での変更」「v0.14.0 での変更」「v0.12.0 以降の変更」系の節に、v0.11.1 以降の変更をまとめています。
 
 ## このセクションのページ
 
@@ -26,3 +26,4 @@ v0.12.0 で UI・プロンプトの呼称が Mate から **Bot** に変わりま
 | [16_aws-control.md](16_aws-control.md) | AWS Control（builtin App・**既定オフ**） |
 | [17_workflows.md](17_workflows.md) | Workflows（conductor・ワークフローライブラリ） |
 | [18_bots.md](18_bots.md) | Bots（永続エージェント・公式 `bots/` 配下の4ページ） |
+| [19_shared-crew.md](19_shared-crew.md) | Shared Crew（公式表示名 Shared Kiro Crew。チームで1つの Crew を使う。公式 `shared-crews/`） |

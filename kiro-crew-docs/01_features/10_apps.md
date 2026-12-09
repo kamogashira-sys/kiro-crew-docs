@@ -7,6 +7,8 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**: `src/kiro_crew/apps/builtins/*/app.json`（v0.14.0 は16件を機械抽出。`displayName`・`defaultEnabled` のみ解析）
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0。v0.11.1 の24件は `fe6f5be`）
+**出典**（v0.14.3 での再測定）: `src/kiro_crew/apps/builtins/*/app.json`（16件。ディレクトリ名・`displayName`・`defaultEnabled` は v0.14.0 と全件一致。`displayName`・`defaultEnabled` のみ解析）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**（v0.3.0 時点の20件）: 同上（全20件を機械抽出。参照: 2026-08-22 / commit `21584ea` / 版 v0.3.0）
 
 ---
@@ -16,6 +18,7 @@
 - [builtin App 16件](#builtin-app-16件)
 - [App SDKとマニフェスト](#app-sdkとマニフェスト)
 - [権限モデル（一部のみ強制）](#権限モデル一部のみ強制)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -30,7 +33,7 @@
 
 ## builtin App 16件
 
-`src/kiro_crew/apps/builtins/` の v0.14.0 の実測（commit `648afb5`）で**16件**確認されています。**`defaultEnabled: true` は0件**で、16件すべての `app.json` に `defaultEnabled: false` が明記されています（App Store で opt-in するアプリです）。v0.11.1 の実測は24件で、`command_bar`（Command Bar）と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件は `agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects` です。残る16件の表示名は v0.11.1 の記録と全件一致しました（追加0件・改名0件）。
+`src/kiro_crew/apps/builtins/` の v0.14.0 の実測（commit `648afb5`）で**16件**確認されています（v0.14.3 の実測（commit `1001019`）も16件で、一覧・既定は v0.14.0 と同じです）。**`defaultEnabled: true` は0件**で、16件すべての `app.json` に `defaultEnabled: false` が明記されています（App Store で opt-in するアプリです）。v0.11.1 の実測は24件で、`command_bar`（Command Bar）と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件は `agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects` です。残る16件の表示名は v0.11.1 の記録と全件一致しました（追加0件・改名0件）。
 
 仕様書 `modules/app-kit-platform.md` は、v0.14.0 では次のように記述します（裁定しません）。
 
@@ -47,7 +50,7 @@ CHANGELOG 0.14.0 節 147行（「Apps」）は、Notes・Code Review Sage・Agen
 **出典**（core への統合）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/app-kit-platform.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/command-bar.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
-> **ディレクトリ名と表示名が異なるものがあります**: `projects`→**Task Runner**／`file_explorer`→**Files**／`md_notebook`→**Notes**／`auto_research`→**Research Lab**／`project_scaffolder`→**Create Folders From Project**
+> **ディレクトリ名と表示名が異なるものがあります**: 現在の16件では `file_explorer`→**Files**／`md_notebook`→**Notes**／`auto_research`→**Research Lab** の3件です（v0.11.1 までの記録では、ほかに `projects`→**Task Runner**／`project_scaffolder`→**Create Folders From Project** がありました。この2件は v0.14.0 以降の `builtins/` にありません）
 
 > **概要欄の時点**: 下表は v0.14.0 の16件です。概要は v0.11.1 の `app.json` の `description` に基づきます。v0.3.0 時点の20件の表示名と `description` の先頭50文字は、v0.11.1 の `app.json` と全件一致しました。追加4件の概要は、`description` の要約です。
 
@@ -128,6 +131,16 @@ App の実行コードが承認され有効になると、その App のバッ�
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。1721-1722行）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/app-kit/publishing-guide.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。301-306・373-376・678-680行）
+
+## v0.14.1〜v0.14.3での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）の Apps の項目と、v0.14.3 の再測定です。公式 `apps/` 配下の5ページは v0.14.0 の固定時点から変わっていません。
+
+- **builtin App（S12）**: v0.14.3 の `builtins/` は16件、`defaultEnabled: true` は0件で、ディレクトリ名・`displayName`・`defaultEnabled` は v0.14.0 と全件一致しました（追加0・消滅0・改名0）
+- **Discover（v0.14.2）**: Discover は、長いレジストリでもすべての App のアイコンと詳細を表示します（CHANGELOG 0.14.2節 41行）。`app-kit-platform.md` 4155-4162行は、prewarm が1回に調べる行数の上限（`_PREWARM_MAX_ROWS`、200）を超える索引を、前の回の続きの行から調べると記述しています
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/app-kit-platform.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0での変更
 
@@ -386,7 +399,7 @@ v0.3.0のCHANGELOG（93行）は「**### Two new apps, and a store worth browsin
 | **`issue_radar`の実装年代** | `64060f3`に存在。さらに**v0.1.2のCHANGELOG（`64060f3`版628行）に「Shipping in the box」のbuiltin App 6件の1つとして「Issue Radar (GitHub/GitLab triage that remembers its notes)」と記載**されている |
 | **表示名** | `issue_radar/app.json` の `displayName` は `21584ea`でも「**Issue Radar**」のままで、CHANGELOG v0.3.0が使う「Issue Radar **Crews**」という名称は`app.json`に反映されていない |
 
-**なぜCHANGELOGが「新App」としているのか（機能が大幅に拡張されたのか、発表のタイミングの都合か等）は公式に説明がないため、本サイトは推測しません。** 上記builtin App 24件の表に両Appは含まれています（19番・13番。v0.3.0 時点の20件の表では16番・10番）。
+**なぜCHANGELOGが「新App」としているのか（機能が大幅に拡張されたのか、発表のタイミングの都合か等）は公式に説明がないため、本サイトは推測しません。** 上の「builtin App 16件」の表には `issue_radar` が10番で含まれ、`personal_shopper` は含まれません（v0.14.0 以降の `builtins/` に無いため。v0.11.1 の24件の表では19番・13番、v0.3.0 時点の20件の表では16番・10番でした）。本ページは v0.14.0 対応時点でも「24件の表に両Appは含まれる」と書いていました（前の版から残っていた誤りです）。
 
 出典: CHANGELOG.md v0.3.0節 93・95・98行（`21584ea`）／v0.1.2節 628行（`64060f3`）／`src/kiro_crew/apps/builtins/{personal_shopper,issue_radar}/app.json`（`64060f3`・`21584ea`両方で実測）。
 
@@ -411,7 +424,7 @@ v0.3.0のCHANGELOG（93行）は「**### Two new apps, and a store worth browsin
 
 ## 未確認事項
 
-- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版と、v0.12.2 の builtin App の件数**（v0.14.0 の件数は16件で確定。以下は v0.12.2 までの記述）: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版と v0.12.2 の `src/` は解析していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 24件](#builtin-app-16件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
+- **追加4件の builtin App（`aws_control`・`command_bar`・`design_tweak`・`project_scaffolder`）の導入版と、v0.12.2 の builtin App の件数**（v0.14.0 の件数は16件で確定。以下は v0.12.2 までの記述）: 本サイトが `src/` を実測したのは v0.3.0（20件）と v0.11.1（24件）の2点だけで、間の版と v0.12.2 の `src/` は解析していません。CHANGELOG の言及は機能の記述で、builtin になった時期の根拠にならないため、導入版は書きません（件数・既定有効の現在値は上記「[builtin App 16件](#builtin-app-16件)」で解消済みです。台帳は [`scripts/kiro-crew-docs/ledgers/builtin-apps.md`](../../scripts/kiro-crew-docs/ledgers/builtin-apps.md)）
 - `minCrewVersion`（旧キー名）を書いたマニフェストの扱い（v0.12.2 の公式・仕様書のどちらにも記載なし）
 - `kirocrew app init <name> [--ui] [--backend] [--cron]`（雛形の生成）は `app-kit` のドキュメント（`getting-started.md` 12-17行ほか）にだけ現れ、`modules/cli.md` と公式には記載がありません。本ページでは扱いません
 - App の権限モデル（公式と v0.12.2 の仕様書の差を含む）、MCP App の送信上限、リバースプロキシのヘッダ名、`kirocrew-client` の入手方法は、出典間で記述が異なります（上記の各 ⚠ を参照）

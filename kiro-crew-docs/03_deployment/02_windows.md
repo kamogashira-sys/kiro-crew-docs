@@ -26,6 +26,7 @@
 - [デスクトップ版の導入](#デスクトップ版の導入)
 - [OSレベルサンドボックス層の不在](#osレベルサンドボックス層の不在)
 - [機能別対応状況](#機能別対応状況)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -147,6 +148,16 @@ WindowsにはKiro CrewのOSサンドボックスバックエンド（Linuxのuse
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/windows-install.md>
 > （参照: 2026-09-13 / commit `8575209` / 版 v0.6.0）
+
+## v0.14.1〜v0.14.3での変更
+
+`docs/guides/windows-install.md` は v0.14.0 と v0.14.3 で同一ファイルです。CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）に、Windows のブラウザ自動化の修正が2つあります。いずれも `windows-install.md` には記述が無く、CHANGELOG と `browser.md` の記述です。
+
+- **Automatic で Edge を試す（v0.14.1）**: Windows で **Settings → Browser → Which browser** が **Automatic** のとき、Chrome のポリシーがデバッグを許していても Chrome が接続を拒んだ場合は、Kiro の Chromium の前に Edge を試し、Edge 自身のポリシーがデバッグを禁じていれば Edge を飛ばします（CHANGELOG 0.14.1節 59行。`browser.md` 377・424-431行）。詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md) の「v0.14.1〜v0.14.3 での変更」
+- **録画の停止（v0.14.2）**: Windows では、ドライバーがタイムアウトしたときに、ブラウザの録画と、録画が起動したプロセスがすべて止まります（CHANGELOG 0.14.2節 27行）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/browser.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0での変更
 

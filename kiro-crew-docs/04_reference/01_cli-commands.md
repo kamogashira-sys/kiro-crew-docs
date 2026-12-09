@@ -28,6 +28,7 @@
 ## 📑 このページの内容
 
 - [コマンド一覧](#コマンド一覧)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -114,6 +115,16 @@
 > **注記（v0.7.2 で訂正）**: 本ページは以前、`eval`・`telemetry`・`tailnet` は主出典 `modules/cli.md`「## Commands」節に記載が無いと注記していました。これは `21584ea`（v0.3.0）時点の `modules/cli.md` に基づく記述で、**v0.6.0 の `modules/cli.md`（191・193・194行）には既に3つとも記載されていました**（v0.7.2 では 259・261・262行、v0.9.0 では 263・265・266行）。本サイトの注記が追随していませんでした。`modules/cli.md` を主出典としても、他の一次情報だけに存在するコマンドを見落とさないよう、複数系統を横断確認する方針は変わりません（v0.9.0 時点では `config defaults`・`pod prune`・`file-delivery`・`secrets import` が `modules/cli.md` の表に無く、公式ページや別節・ガイドで確認していました。**v0.12.2 では `config defaults`（674行）と `pod prune` が表に載り、`file-delivery` は仕様書・ガイドから記述が消え、`secrets import` は引き続き表に無く「Secrets Command」節（1111行）にあります**）。
 >
 > `modules/cli.md` の表には、本サイトの表記規約上のCLIサブコマンド許可リストに未登録のコマンド群も記載されています（エージェント定義・履歴統合・AppArmorプロファイル管理など）。本ページはこれらを掲載していません。
+
+## v0.14.1〜v0.14.3での変更
+
+v0.14.1〜v0.14.3 で、`modules/cli.md` の表のサブコマンド（56語）は変わっていません（CLI 台帳 [`cli-commands.md`](../../scripts/kiro-crew-docs/ledgers/cli-commands.md)）。公式 `interfaces/cli-reference/`（Page updated 2026-11-18）も v0.14.0 の固定時点から変わっていません。挙動の変更は次の2点です（CHANGELOG 0.14.1節 57行。3版とも `Before you upgrade` 節はありません）。
+
+- **`kirocrew run TASK.md`**: 無人の run で、ツール呼び出しが得られない承認を必要としたステップを通さず、`kirocrew run` は exit 1 で終わります。`taskrunner.md` 1419行は、エラーが拒否された呼び出しの数と `hooks.auto_approve_tools` での対処を示すと記述しています（[01_features/06_autonomy.md](../01_features/06_autonomy.md) の「v0.14.1〜v0.14.3 での変更」）
+- **`kirocrew gateway`**: CHANGELOG は「コア数の多い Linux マシンで、ベクトルの比較に使う CPU が既定で減り、自分で設定した `OPENBLAS_NUM_THREADS` はそのままプールの大きさを決める」と記述しています。`modules/cli.md` 2007-2031行は、`gateway` コマンドが numpy を読み込む間だけ `OPENBLAS_NUM_THREADS=1` を設定してすぐ外すため、エージェント・MCP サーバー・シェルなどの子プロセスは引き継がないこと、運用者が `OPENBLAS_NUM_THREADS`・`GOTO_NUM_THREADS`・`OMP_NUM_THREADS` を設定していればその値を保つこと、`OMP_NUM_THREADS` は設定しないことを記述しています。CHANGELOG は Linux に限って書き、`cli.md` はプラットフォームを限定していません。本サイトは裁定しません
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/taskrunner.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0での変更
 

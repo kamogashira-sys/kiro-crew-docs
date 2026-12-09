@@ -31,6 +31,7 @@
 - [マルチインスタンス](#マルチインスタンス)
 - [System & storage（リソース監視とディスク回収）](#system--storageリソース監視とディスク回収)
 - [スナップショットと復元](#スナップショットと復元)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [未確認事項](#未確認事項)
 
@@ -219,7 +220,7 @@ ssh -L 5476:localhost:5476 user@your-host.example.com
 ### v0.12.2での変更（通知・Shared Crew）
 
 - **閉じたアプリへの通知は Web Push だけです**（`remote-and-mobile.md` 794-804行。CHANGELOG.md v0.12.0節 268行に「Push when closed」の記述があり、公式 `configuration/` ページ159行（Page updated 2026-11-11）にも記載があります）: 各端末で Settings → Notifications → Desktop alerts → **Notify me even when Kiro Crew is closed** をオンにします。ダッシュボードが Web Push の購読を登録し、ミュート・passive でない通知は、インストール済みのアプリが閉じている・バックグラウンドにあるときも届きます。Web Push にはダッシュボードを HTTPS で提供することが要り、iOS では iOS 18.4 以降と、ホーム画面に追加したアプリが要ります。オフのときは、通知にアプリを開いておく必要があります。**v0.11.1 の同ガイドは「Web Push の購読は無く、通知にはアプリを開いておく必要がある」と記述していました**
-- **Shared Crew（Preview・既定オフ）**（`remote-and-mobile.md` 928-1093行。CHANGELOG.md v0.12.0節 321行）: Feature Previews で Shared Crew をオンにして Gateway を再起動するか、Gateway の環境に `KIROCREW_SHARED_CREW_PREVIEW=1` を設定すると、Settings > People と直接リンクが現れます。直接リンクをオンにする（既定オフ）と、Gateway は Crew のマシンの Tailscale アドレスでも待ち受け、Settings > People にトークンの付かないリンクが出ます。**既定（`dashboard.shared_crew.local_authorization` が `false`）では、Tailscale のアクセスルールでこのマシンに到達でき、検証済みでタグの無い人なら、Crew の招待が無くても開けます。** 入れる人を決めるのは Tailscale で、Crew 側に待機リストや承認の手順はありません。そのマシン自身の Tailscale アカウントは、設定・API キー・招待を含む所有者の権限を持ちます。最初の招待の前に、チームメンバーがすべてのセッションと Crew のメモリを見られることを確認する警告が 1 回出ますが、この警告は直接リンクでのアクセスを止めません。運用の詳細はガイドの該当節と `docs/system-specs/modules/shared-crew.md` を参照してください。本サイトのセキュリティ解説は [01_features/09_security.md](../01_features/09_security.md) を参照してください
+- **Shared Crew（Preview・既定オフ）**（`remote-and-mobile.md` 928-1093行。CHANGELOG.md v0.12.0節 321行）: Feature Previews で Shared Crew をオンにして Gateway を再起動するか、Gateway の環境に `KIROCREW_SHARED_CREW_PREVIEW=1` を設定すると、Settings > People と直接リンクが現れます。直接リンクをオンにする（既定オフ）と、Gateway は Crew のマシンの Tailscale アドレスでも待ち受け、Settings > People にトークンの付かないリンクが出ます。**既定（`dashboard.shared_crew.local_authorization` が `false`）では、Tailscale のアクセスルールでこのマシンに到達でき、検証済みでタグの無い人なら、Crew の招待が無くても開けます。** 入れる人を決めるのは Tailscale で、Crew 側に待機リストや承認の手順はありません。そのマシン自身の Tailscale アカウントは、設定・API キー・招待を含む所有者の権限を持ちます。最初の招待の前に、チームメンバーがすべてのセッションと Crew のメモリを見られることを確認する警告が 1 回出ますが、この警告は直接リンクでのアクセスを止めません。運用の詳細はガイドの該当節と `docs/system-specs/modules/shared-crew.md` を参照してください。本サイトのセキュリティ解説は [01_features/09_security.md](../01_features/09_security.md) を参照してください。**v0.14.3 対応で、Shared Crew の専用ページ [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を設けました**（AWS Console の Shared Kiro Crew と、Tailscale・AWS SSM での共有の両方を扱います）。この箇条の `dashboard.shared_crew.local_authorization` は v0.12.2 の `remote-and-mobile.md` 944行の記述です。v0.14.0・v0.14.3 の `remote-and-mobile.md`・`shared-crew.md` にこのキーの語はありません（v0.14.3 の `shared-crew.md` 1657-1667行の既定の表にもありません）
 
 出典: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/remote-and-mobile.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
@@ -443,6 +444,18 @@ kirocrew restore snapshot.tar.gz      # replace/mergeを自動判定
 **出典**: <https://kiro.dev/docs/crew/features/snapshot/>（Page updated 2026-09-11）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.14.1〜v0.14.3での変更
+
+公式 `running-24-7/`（Page updated 2026-10-28）・`features/multi-instance/`（2026-11-18）・`system/`（2026-11-18）は v0.14.0 の固定時点から変わっていません。CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）の常駐化に関わる項目は次のとおりです。
+
+- **Shared Kiro Crew と Amazon EC2**: 公式の新ページ `shared-crews/`（Page updated 2026-12-02）は、チームで使う Crew を EC2 で常駐させる手順（Amazon Linux 2023、Session Manager、`kirocrew service install`、`loginctl enable-linger`、ダッシュボードのポート転送）とファイアウォールの許可名を記述しています。本サイトの [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を参照してください
+- **リモート crew の停止の案内（v0.14.1）**: リモート crew への接続が、マシンが止まっていると報告したとき、Kiro Crew は `ssh_host` を指すのではなく、マシンを起動して接続し直すよう伝えます（CHANGELOG 0.14.1節 61行）。`instances.md` 1832行は、Connect が「the remote machine is stopped (start it, then Connect)」で失敗すると記述しています
+- **Gateway の CPU（v0.14.1）**: Gateway が numpy を BLAS 1 スレッドで動かす変更は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md) の「v0.14.1〜v0.14.3での変更」を参照してください
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/instances.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**: <https://kiro.dev/docs/crew/shared-crews/>（Page updated 2026-12-02）
 
 ## v0.14.0での変更
 

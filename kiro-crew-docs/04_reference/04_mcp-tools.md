@@ -6,6 +6,8 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（v0.14.0 での再検証・管理対象 MCP サーバ数の一致・ツール数）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/agent-mcp-and-skill-reach.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/enterprise-mcp-governance.md>、<https://kiro.dev/docs/crew/capabilities/mcp-tools/>（Page updated 2026-11-18）、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（v0.14.3 での再確認。目録表 3139-3149行は v0.14.0 の 3124-3134行と同じ内容）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ---
 
@@ -72,7 +74,7 @@ v0.11.1 で追加された `session_continue`・`session_rename`・`session_gene
 >
 > 以前の本ページは、v0.7.2 時点の食い違い（`mcp.md` の「Managed servers」節が3サーバ、inventory 表が7サーバ、`mcp-shareability.md` が「All seven managed servers」）が v0.9.0 で 8 サーバに一致して解消したと記載していました。その解消は v0.11.1 以降では成り立ちません。v0.6.0 タグの inventory 表は、`kirocrew-dashboard`（当時は `chat_folder_*` の4ツールのみ）を加えた4サーバでした。
 
-公式 `capabilities/mcp-tools`（Page updated 2026-11-11）は、管理対象サーバのうち常時有効の 2 つ（`kirocrew-core`・`kirocrew-cron`）だけを記述しています。仕様書が常時有効に加える `kirocrew-guide`・`kirocrew-mate` は公式にありません。
+公式 `capabilities/mcp-tools`（Page updated 2026-11-11。v0.14.3 の固定時点の 2026-12-07 の版の25-34行も同じ）は、管理対象サーバのうち常時有効の 2 つ（`kirocrew-core`・`kirocrew-cron`）だけを記述しています。仕様書が常時有効に加える `kirocrew-guide`・`kirocrew-mate` は公式にありません。
 
 **出典**（管理対象サーバ）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/mcp.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。211-216・2304-2319行）

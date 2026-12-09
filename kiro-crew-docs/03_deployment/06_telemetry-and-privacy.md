@@ -6,6 +6,9 @@
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2。本節の本文は v0.11.1 タグ（`fe6f5be`）の 256-338行と同一で、v0.9.0 タグ（`99e6253`）の 243-325行とも同一）
 **出典**（v0.14.0 での再検証・`telemetry.enabled` の既定・Privacy 章・無効化の経路・トレース）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/telemetry-otlp-export.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（v0.14.3 での再検証・公開ビルドが同梱する送出先・送出の条件の訂正）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/telemetry-otlp-export.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/README.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3。いずれも v0.14.0 タグと同一ファイル（`metrics.md` は1939行の1行だけが異なる））
+**出典**（同上）: <https://kiro.dev/docs/crew/configuration/>（Page updated 2026-12-07）
 
 ---
 
@@ -113,11 +116,13 @@ kirocrew telemetry status         # 送信内容を正確に表示
 
 **v0.6.0 でメトリクスの計測範囲が広がりました。** CHANGELOG は「Every turn reports its tokens, spend and latency across cron, heartbeat, …」と記述しています。
 
-`docs/system-specs/modules/metrics.md` は、これを OpenTelemetry SDK（Apache-2.0 / CNCF）上に構築された **local-first** のメトリクステレメトリと説明し、**Default OFF**（`telemetry.enabled: false`）と明記しています。無効時は「all metric call sites are cheap no-ops and nothing is written or exported, **byte-identical to no telemetry**」であり、`mcp_gateway.enabled`／`skills.lazy_load` と同じ opt-in 規約に従います。
+`docs/system-specs/modules/metrics.md` は、これを OpenTelemetry SDK（Apache-2.0 / CNCF）上に構築された **local-first** のメトリクステレメトリと説明しています。v0.12.2 の `metrics.md` は **Default OFF**（`telemetry.enabled: false`）と明記していました（v0.14.3 の `metrics.md` 7-8行は「Local recording is on by default」（`telemetry.enabled: true`）。「[v0.14.0での変更](#v0140での変更)」）。無効時は「all metric call sites are cheap no-ops and nothing is written or exported, **byte-identical to no telemetry**」であり、`mcp_gateway.enabled`／`skills.lazy_load` と同じ opt-in 規約に従います。
 
 ### 収集と送出は別のスイッチ
 
-`docs/guides/telemetry-otlp-export.md` は「Collection and egress are deliberately separate switches」と明記しています。**収集を有効にしてもデータはどこにも送られません。**
+`docs/guides/telemetry-otlp-export.md` は「Collection and egress are deliberately separate switches」と明記しています。v0.12.2 のガイド（22-24行）は「収集を有効にしてもデータはどこにも送られない」と記述していました。
+
+> **v0.14.3 の記述（v0.14.0 対応時点の本ページの書き換え漏れを訂正）**: v0.14.3 のガイド（v0.14.0 タグと同一ファイル）は、ローカル記録は既定でオン、自分のコレクターへの送出は既定でオフと書きます（10-13行）。自分のコレクターへの送出には、エンドポイントの設定と、既定によらない明示的な収集の有効化（設定ファイルに `"enabled": true` を書く、または `KIROCREW_TELEMETRY=1`）の両方が要ります（19・24-27行。`metrics.md` 2952-2958行も同じ）。例外は公開ビルドが同梱する送出先 `kiro-telemetry` で、記録がオンなら（既定でも選んだ場合でも）`PRODUCT_METRICS` の一覧を Kiro telemetry のエンドポイントへ送ります（ガイド 186-195行）。下の表の「v0.12.2 まで」の行と、この後の段落の送出の条件は v0.12.2 時点の記述です。本ページは v0.14.0 対応時点で、これらを書き換えていませんでした。
 
 | 設定 | 既定 | 意味 |
 |---|---|---|
@@ -126,7 +131,7 @@ kirocrew telemetry status         # 送信内容を正確に表示
 | `telemetry.otlp_endpoints` | **`[]`（空）** | 追加のコレクターはありません（下記「[複数のコレクター](#複数のコレクターtelemetryotlp_endpoints)」） |
 | OTLP エクスポータ用パッケージ（`opentelemetry-exporter-otlp-proto-http`） | **未インストール**（v0.12.2 まで。v0.13.0 以降は基本依存） | 別途インストールするまで、OTLP エクスポータはインポートできません |
 
-送出（egress）にはエンドポイント（`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` のエントリ）の設定**と** OTLP エクスポータ用パッケージのインストールの**両方**が必要です。ローカルシンクは OTLP に置き換わるのではなく**追加**されるため、エンドポイントを設定してもダッシュボードは動き続けます。エンドポイントを設定していてもパッケージが無い場合、Kiro Crew は警告を記録してローカルのみのまま動きます（起動に失敗しません）。
+v0.12.2 までは、送出（egress）にはエンドポイント（`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` のエントリ）の設定**と** OTLP エクスポータ用パッケージのインストールの**両方**が必要でした（v0.14.3 の条件は上の注記）。ローカルシンクは OTLP に置き換わるのではなく**追加**されるため、エンドポイントを設定してもダッシュボードは動き続けます。エンドポイントを設定していてもパッケージが無い場合、Kiro Crew は警告を記録してローカルのみのまま動きます（起動に失敗しません）。
 
 **エクスポータのインストール方法**（`telemetry-otlp-export.md` 34-50行）:
 
@@ -136,7 +141,11 @@ kirocrew telemetry status         # 送信内容を正確に表示
 
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。** `docs/system-specs/modules/metrics.md`（800行・1809行。v0.11.1 では 552行・1481行、v0.9.0 タグでは 470行・1332行）は、この仕組みを `kirocrew[otlp]` extra として表現しています。`docs/guides/telemetry-otlp-export.md`（46-49行）は `pip install "kirocrew[otlp]"` がサポート対象のコマンドではないと記述し、ソースチェックアウトでは `pip install -e ".[otlp]"` を示しています。
 
-環境変数 `KIROCREW_TELEMETRY` は、`1`・`true`・`yes`・`on` で収集を有効にし、`0`・`false`・`no`・`off` で強制的に無効にします。設定フラグより優先されますが、制御するのは**ローカル収集だけ**で、ネットワーク送出を有効にすることはありません。`telemetry.enabled` が `false` で `KIROCREW_TELEMETRY` も未設定のときは何も記録されません。
+環境変数 `KIROCREW_TELEMETRY` は、`1`・`true`・`yes`・`on` で収集を有効にし、`0`・`false`・`no`・`off` で強制的に無効にします。設定フラグより優先されますが、制御するのは**ローカル収集だけ**で、ネットワーク送出を有効にすることはありません（`metrics.md` 234-238行）。
+
+> ⚠ **出典間で記述が食い違っています。本サイトは裁定しません。**（`KIROCREW_TELEMETRY` と送出。v0.14.3）
+> - **`metrics.md` 234-238行**: `KIROCREW_TELEMETRY` は「local collection only」を制御し、ネットワーク送出を有効にすることはない
+> - **`metrics.md` 2952-2958行・`telemetry-otlp-export.md` 19行**: 自分のコレクターへの送出に要る明示的な有効化の1つが、`KIROCREW_TELEMETRY` を真にすること`telemetry.enabled` が `false` で `KIROCREW_TELEMETRY` も未設定のときは何も記録されません。
 
 ### `telemetry.enabled` の切り替え方
 
@@ -164,7 +173,7 @@ kirocrew telemetry status         # 送信内容を正確に表示
 - 最大 16 エントリを読みます。形式の誤ったエントリは、エントリとフィールドを名指しする警告（値は書かない）を 1 回出して読み飛ばし、他のエントリは動き続けます
 - すべてのエントリが、収集の無効化（`telemetry.enabled`・`KIROCREW_TELEMETRY`）と、ポリシーの `capabilities.telemetry` の `otlp_hosts` のゲートを通ります。Settings → Privacy は各エントリを名前で、メトリクスの送出先として一覧表示します（`metrics.md` 657行付近、`telemetry-otlp-export.md` 93-171行）
 - エントリは `headers_env` に書いたヘッダーだけを送ります。`OTEL_EXPORTER_OTLP_METRICS_HEADERS`・`OTEL_EXPORTER_OTLP_HEADERS` などのプロセス全体の変数は `otlp_endpoint` にだけ適用されます
-- ビルドは独自のコレクターをコードで同梱できます（`TelemetryProvider.otlp_destinations`）。公開ビルドは何も同梱しません。同梱されたコレクターは設定から消せず、収集の無効化とポリシーのホスト制限には従います。エンタープライズビルドはローカル設定の `otlp_endpoint`・`otlp_endpoints` を無視します（`telemetry-otlp-export.md` 155-171行）
+- ビルドは独自のコレクターをコードで同梱できます（`TelemetryProvider.otlp_destinations`）。v0.12.2 のガイド（158行）は「公開ビルドは何も同梱しない」と記述していました。v0.14.3 のガイド 169-171行は、公開ビルドが `kiro-telemetry` を1つ同梱すると記述しています（Settings → Privacy と `kirocrew telemetry status` に `kiro-telemetry` として表示。186-191行）。本ページは v0.14.0 対応時点でも v0.12.2 の記述のままでした。同梱されたコレクターは設定から消せず、収集の無効化とポリシーのホスト制限には従います。エンタープライズビルドはローカル設定の `otlp_endpoint`・`otlp_endpoints` を無視します（`telemetry-otlp-export.md` 155-171行）
 - ローカルの JSONL シンクは絞り込まれず、収集したすべてを記録します（同 397-444行）。送出先ごとの絞り込みは、メトリクスを減らす方向にだけ働きます
 
 CHANGELOG の v0.12.0〜v0.12.2 の節に、`otlp_endpoints`・`otlp_hosts` の説明はありません。
@@ -175,7 +184,7 @@ CHANGELOG の v0.12.0〜v0.12.2 の節に、`otlp_endpoints`・`otlp_hosts` の�
 - v0.7.2 のガイド `telemetry-otlp-export.md` は、309-312行で `service.instance.id` を SDK の検出器が生成するプロセスごとの新しい値と記述し（gateway の再起動のたびに系列が新しくなる）、157行では同じ属性がインストールを識別するものでプロセスを識別するものではないとも記述しており、ガイド内で記述が分かれていました。v0.9.0 のガイドは、永続化されたインストール識別子に統一されています（320行）。CHANGELOG に対応する記述は見当たりません
 - 累積系の5つの instrument は、単調増加の sum ではなく、プロセス開始からの合計値を保持するゲージとしてエクスポートされます。`rate()`・`increase()` のようなカウンタ用の関数は適用せず、連続するサンプルの差を取ります（ガイドの記述）
 
-> ⚠️ **`telemetry.enabled` の説明は、出典によって異なります。本サイトは裁定しません。** 公式 configuration ページ（Page updated 2026-11-11）は、`telemetry.enabled` を「Enables local latency and fault-rate metrics; it does not export them」と記載し、README（336-338行。v0.9.0 タグでは 323-325行）は `telemetry.enabled` を「local-only performance metrics that never leave your machine」と記述しています。一方、`metrics.md`（144行・153-157行）と `telemetry-otlp-export.md`（20-24行・93-171行）は、`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` を設定し、OTLP エクスポータ用パッケージをインストールした場合に、メトリクスが OTLP で送出されると記述しています。
+> ⚠️ **`telemetry.enabled` の説明は、出典によって異なります。本サイトは裁定しません。**（v0.12.2 時点の記述。v0.14.0 以降の公式 configuration ページと README は公開ビルドの送出を書いており、この食い違いは解消しています。「[公式とリポジトリの記述](#公式とリポジトリの記述)」）公式 configuration ページ（Page updated 2026-11-11）は、`telemetry.enabled` を「Enables local latency and fault-rate metrics; it does not export them」と記載し、README（336-338行。v0.9.0 タグでは 323-325行）は `telemetry.enabled` を「local-only performance metrics that never leave your machine」と記述しています。一方、`metrics.md`（144行・153-157行）と `telemetry-otlp-export.md`（20-24行・93-171行）は、`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` を設定し、OTLP エクスポータ用パッケージをインストールした場合に、メトリクスが OTLP で送出されると記述しています。
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/metrics.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/telemetry-otlp-export.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）（`metrics.md` 375-398行のみ版 v0.11.1・commit `fe6f5be` の行）
@@ -258,8 +267,8 @@ v0.9.0 から v0.11.1 までで、本ページの範囲の変更は次の 1 点�
 ## 未確認事項
 
 - アンケートが利用者に表示される条件と画面上の位置（「アプリ内 session-pulse アンケート」）
-- 公式 configuration ページ・README（`telemetry.enabled` はローカルのみ）と、仕様書・ガイド（`telemetry.otlp_endpoint` または `telemetry.otlp_endpoints` の設定時は OTLP で送出できる）の記述の食い違いは、裁定していません。v0.12.2 の `otlp_endpoints` の追加で、送出できる範囲は仕様書側で広がっています
-- Settings の Developer > Telemetry タブの内容
+- v0.12.2 までの公式 configuration ページ・README（`telemetry.enabled` はローカルのみ）と、仕様書・ガイド（OTLP で送出できる）の記述の食い違いは、解消しました。v0.14.3 の公式 `configuration/`（Page updated 2026-12-07）121・192行と README 362-372行は、`telemetry.enabled` が性能メトリクスを制御し、公開ビルドが製品メトリクスを Kiro telemetry に送ると記述しています（「[公式とリポジトリの記述](#公式とリポジトリの記述)」）。「ローカルのみ」の記述は、v0.14.3 の公式 `configuration/` と README のどちらにもありません
+- Settings の Developer > Telemetry タブの内容。CHANGELOG 0.14.2節 41行は、**Settings → Developer → Telemetry → Spend** が Bot 自身の作業を **Bots** の下に出すと記述しています（Spend タブがあること）。`metrics.md` 1343-1351行の Telemetry パネル（Latency・Startup・Spend・Context のタブ）と同じ画面かは未確認です
 - 本ページの匿名ハートビートの記述は、v0.12.2 タグ（`b659923`）と v0.11.1 タグ（`fe6f5be`）の README「Anonymous usage telemetry」節（本文は v0.9.0 タグ `99e6253` と同一）で確認済みです。この節は v0.8.0 で改訂されており（Install path・First-send flag の項目名、receipt secret、初回送信の保留）、v0.7.2 以前の本ページはその改訂前の記述でした
 
 ## 関連リンク

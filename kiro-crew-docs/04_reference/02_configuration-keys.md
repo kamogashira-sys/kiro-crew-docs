@@ -30,6 +30,7 @@
 
 - [設定ファイル](#設定ファイル)
 - [主な設定キー](#主な設定キー)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -123,6 +124,46 @@
 | **`telegram.bot_token`**（v0.3.0） | `""`（空） | **Telegramのbot token（@BotFather発行）。v0.3.0でmulti-accountが撤回され、単一トークンのみが受理されるようになった**。従来のaccount mapは**parseされ保持されるが読まれない**。**`config.md` 753行は「prefer the `TELEGRAM_BOT_TOKEN` credential」と記述しており、設定ファイルに直接書くよりも認証情報（環境変数・`.env`）経由が推奨されます**（[01_features/11_interfaces.md](../01_features/11_interfaces.md)参照） |
 | **`knowledge.auto_ingest_artifacts`**（v0.3.0） | **`false`** | **Knowledge Libraryへのローカルartifact自動取り込み。v0.3.0でopt-in（既定オフ）化された**。有効にすると既存のartifactもバックフィルされる（[01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md)参照） |
 | **`knowledge.embed_timeout_secs`** | `10.0` | Knowledge Libraryの1リクエストあたり埋め込みタイムアウト（秒）。0・未設定は組み込みの既定値10秒になる |
+
+## v0.14.1〜v0.14.3での変更
+
+`modules/config.md` は v0.14.0 と v0.14.3 で同一ファイルで、既定値が変わった設定はありません。公式 `configuration/`（Page updated 2026-12-07）は、v0.14.0 の固定時点（2026-11-19）の版に `mcp_gateway.enabled` の行（117行。既定 `true`、0.14.0 以降は既定オン）が加わり、それより後の行が1行ずれました。以下は、Shared Crew の新ページ（[01_features/19_shared-crew.md](../01_features/19_shared-crew.md)）が使う設定と、v0.14.2 の修正です。
+
+### Shared Crew に関わる設定
+
+| キー | 既定 | 内容と出典 |
+|---|---|---|
+| `agent.kas_api_key_sign_in` | `false`（既定オフ。ダッシュボードのスイッチなし。再起動が必要） | オンで、保存済みのサインインが無く `KIRO_API_KEY` が Gateway の環境かデータホームの `.env` にあるとき、Kiro Agent のエンジンがキーでサインインします。保存済みのサインインがあれば、期限切れでもそちらが優先されます（`kas-auth.md` 36-47行、`config.md` 3704行（再起動が必要なキーの一覧）、CHANGELOG 0.14.0節 95行、公式 `installation/` 181行） |
+| `tunnel.relay_lease_url` | 公式・仕様書に既定値の記載なし | relay の lease のアドレス。空なら Region の組み込みの URL を使い、Region を指定しなければ us-east-1（`platform-context.md` 1227-1237行）。Shared Kiro Crew では Kiro console の Region（`us-east-1` か `eu-central-1`）のアドレスを設定します（公式 `shared-crews/` 78-82行） |
+| `tunnel.relay_lease_credential` | 同上 | lease の資格のありか（`secret://NAME` かファイル。値そのものではない）。`kiro-sign-in` は個人のサインインを使う（`platform-context.md` 1190-1193・1230-1231行、公式 `shared-crews/` 83・91行） |
+| `tunnel.relay_lease_token_type` | 同上 | `API_KEY` がチームのキー（`platform-context.md` 1193行、公式 `shared-crews/` 84行） |
+| `tunnel.relay_enabled` | 未設定（`null`） | `true`（`kirocrew remote-control on`）で host、`false`（`off`）で host しない。未設定のときは、個人のサインイン・チームのキー・ワークロード ID で host します（`platform-context.md` 1185-1196行）。`config.md` 865-869行は、既定が `false` から未設定に移り、保存済みの `false` は保たれると記述しています（移った版は記載がありません） |
+| `dashboard.shared_crew.*` | 下の表 | Shared Crew の Fair admission・リスナー。Feature Previews で Shared Crew をオンにするまで、すべての値が既定として読まれます（`config.md` 1820-1833行） |
+
+`tunnel.relay_lease_*` の3キーは `modules/config.md` に記載がありません。
+
+`dashboard.shared_crew` の既定（`shared-crew.md` 1657-1667行）:
+
+| キー | 既定 | 意味 |
+|---|---|---|
+| `admission_enabled` | `false` | Fair admission（オフは1人で運用する既定） |
+| `principal_concurrency` | `4` | 1人が同時に動かす root の実行（1〜256） |
+| `crew_concurrency` | `0` | Crew 全体の root の実行。`0` は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）で、各人の上限が先に効く（0〜1024）。v0.14.0 の同じ行は、`0` を「session start gate の自動の幅」と記述していました |
+| `containment_enabled` | `true` | 人ごとの slice（Fair admission がオンの間だけ適用） |
+| `hard_limits` | `false` | slice を強制できないときに作業を拒否する |
+| `tailnet_direct` | `false` | このマシンの Tailscale アドレスでも待ち受ける。リテラルの `true` だけがオン |
+| `ssm` | `false` | AWS SSM のポート転送用に loopback のポートでも待ち受ける（招待制）。リテラルの `true` だけがオン |
+| `ssm_port` | `5477` | SSM のリスナーの loopback のポート（1024〜65535） |
+| `typing_idle_seconds` | `10` | 他の人のコンポーザのロックが外れるまでのアイドル秒数（3〜60） |
+
+### v0.14.2 の修正
+
+- **`KIROCREW_BIND=0.0.0.0`**: `KIROCREW_BIND=0.0.0.0` のとき、デスクトップアプリが Gateway の再起動の後に「Session expired」を出さずにサインインします（CHANGELOG 0.14.2節 37行）。`instances.md` 2101-2102行は、loopback のリテラルか `0.0.0.0` に bind した Gateway は、同じポートで他方の loopback のファミリーにも bind すると記述しています
+- **Fair admission の `crew_concurrency` 0**: 上の表のとおり、`0` の意味が「Crew 全体の上限なし」になりました（CHANGELOG 0.14.2節 39行。既定値は変わっていません）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/shared-crew.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/platform-context.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/kas-auth.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/instances.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**: <https://kiro.dev/docs/crew/shared-crews/>（Page updated 2026-12-02）・<https://kiro.dev/docs/crew/configuration/>（Page updated 2026-12-07）・<https://kiro.dev/docs/crew/installation/>（Page updated 2026-12-07）
 
 ## v0.14.0での変更
 
@@ -304,7 +345,7 @@ App の権限モデル全体は [10_apps.md](../01_features/10_apps.md) を参�
 | `KIROCREW_BUNDLED_KAS_DIR` | 同梱の KAS エンジンのディレクトリ。デスクトップアプリが自分のコピーに設定し、Docker イメージは `BUNDLE_KAS=1` でビルドしたとき `/usr/local/share/kirocrew/kas` を ENV に設定する。ボリュームの `kirocrew kas install` で入れたエンジンが優先される。`kirocrew kas status` は `(built into the app)` と表示（`docker.md` 442-479行、`windows-install.md` 178-182行。v0.12.2 の記述。CHANGELOG に説明なし） |
 | `KIROCREW_DISABLE_DESKTOP_INTEGRATION` | `1` で、Linux の AppImage が launcher とアイコンを XDG データディレクトリに自動で置く・修復する動作を止める（`install.md` 584-597行。CHANGELOG.md v0.12.0節 306行） |
 | `KIROCREW_BIND` | Gateway の bind アドレス。ポリシーの `bind_address` のリストが許可しない値は拒否され、Gateway は `127.0.0.1` に bind する（`remote-and-mobile.md` 249-255行。v0.12.2 の記述。CHANGELOG に説明なし） |
-| `KIROCREW_SHARED_CREW_PREVIEW` | `1` で Shared Crew（Preview）を、Feature Previews のスイッチの代わりにオンにする（`remote-and-mobile.md` 928-931行。CHANGELOG.md v0.12.0節 321行） |
+| `KIROCREW_SHARED_CREW_PREVIEW` | `1` で Shared Crew（Preview）を、Feature Previews のスイッチの代わりにオンにする（`remote-and-mobile.md` 928-931行。CHANGELOG.md v0.12.0節 321行）。v0.14.3 の `shared-crew.md` 40行は、ちょうど `1` のときだけオンと記述しています（[01_features/19_shared-crew.md](../01_features/19_shared-crew.md)） |
 | `KIROCREW_DEBUG` | `1` で、デバッグ専用のコマンド（`kirocrew perf sample`）を使えるようにする（`cli.md` 403行） |
 | `KIROCREW_DISABLE_GPU` | `1` で、GPU が使えない、またはレンダリングが失敗するホストの Windows デスクトップアプリの GPU を無効にする。恒久化は `setx KIROCREW_DISABLE_GPU 1`（`windows-install.md`） |
 | `KIROCREW_WORKSPACE` | ワークスペースのルートを変更する（`modules/cli.md` の環境変数表） |

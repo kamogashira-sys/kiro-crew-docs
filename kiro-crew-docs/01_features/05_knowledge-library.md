@@ -5,6 +5,8 @@
 **出典**: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+**出典**（v0.14.1〜v0.14.3での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**（v0.12.0〜v0.12.2での変更）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/knowledge.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 **出典**（同上）: <https://kiro.dev/docs/crew/features/knowledge/>（Page updated 2026-11-18）
@@ -27,6 +29,7 @@
 - [ハイブリッド検索](#ハイブリッド検索)
 - [埋め込みは共有in-process機構](#埋め込みは共有in-process機構)
 - [重複排除](#重複排除)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.13.0〜v0.14.0での変更](#v0130v0140での変更)
 - [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -115,6 +118,10 @@ Knowledge Library の初回検索時には、共有embedderのバックグラウ
 ## 重複排除
 
 「1つのドキュメント・複数の場所」の原則で管理されます。2つのソースが同じドキュメントを持つ場合、1つの保存済みコピーと `source_locations` 行で管理され、片方が消えても別のソースが保持していれば削除されません。完全一致（ハッシュ）の重複は取り込み時にゲートされ、あいまい一致（埋め込みベース）は事後の掃き掃除で処理されます。
+
+## v0.14.1〜v0.14.3での変更
+
+- **抽出できなかったファイルを1回だけ読み直します（v0.14.2）**: 障害で Knowledge がフォルダソースのファイルから何も抽出できなかった場合、Knowledge はそのファイルをもう1回読みます（CHANGELOG 0.14.2節 45行）。仕様書 `knowledge.md` 315行（v0.14.3 で追加）は、抽出の障害でエンティティも要約も無いまま `done` として保存されたファイルを、抽出プールのあるフォルダソースの走査で1回だけ読み直すと記述しています。対象は、すべての項目が `active`・要約もエンティティも無い・編集されていない（`created_at = updated_at`）・カットオフ時刻より前に作られたファイルだけで、編集・アーカイブ済みの項目を含むファイルは選ばれません。担当のコンポーネントは `knowledge/folder_extraction_backfill.py` です（`knowledge.md` 123行）。設定キーの追加はありません。公式 `features/knowledge/` にこの記述はありません（固定時点の `.md` は v0.14.0 対応時点と同じ内容です）
 
 ## v0.13.0〜v0.14.0での変更
 
@@ -299,7 +306,7 @@ Knowledge Libraryの支出（LLM抽出のコスト）が境界づけられまし
 
 ## 未確認事項
 
-- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（v0.12.2 の固定時点は Page updated 2026-11-09。2026-11-18 の版は未再確認）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
+- `knowledge.pool_idle_ttl_secs`（既定 300、`0` で無効）は、公式 Knowledge ページ（v0.12.2 の固定時点は Page updated 2026-11-09。v0.14.0・v0.14.3 の固定時点の 2026-11-18 の版にも `pool_idle_ttl` の語はありません）と CHANGELOG（v0.8.0〜v0.12.2）に記載がなく、仕様書だけが記載しています（v0.12.2 の `knowledge.md` 627行）。`knowledge.extraction_pool_size`（既定 3、1..10）と `knowledge.extraction_effort`（既定は空で、空は `high` として扱われる。再起動が必要）は、公式ページの設定表と仕様書（`knowledge.md` 609行・17-30行）が一致しています。以前この項目に書いていた「`knowledge.extraction_pool_size` の既定値は仕様書で確認できません」は、v0.11.1 の仕様書 531行にも記載があり、成り立っていませんでした
 - `knowledge.max_ingest_file_mb`・`knowledge.embed_rate_limit` は、公式 Knowledge ページ（Page updated 2026-11-09 の版。2026-11-18 の版でも同じ項目を確認）の設定表に載っています。v0.14.0 の `knowledge.md` 354行には記載があります（旧記述: `knowledge.md` には記載が見つかりません）（`learn-cron-dashboard.md` 5820行ほかに `knowledge.max_ingest_file_mb` の語があります）。本サイトは公式ページの記述だけを根拠に書いています
 - 公式 Knowledge ページの Page updated 2026-09-25 の版の本文は台帳に保存されていないため、2026-11-09 の版との差分は取れません。「[v0.12.0〜v0.12.2での変更](#v0120v0122での変更)」の公式ページの項目が、2026-09-25 の版にもあったかどうかは判断できません
 

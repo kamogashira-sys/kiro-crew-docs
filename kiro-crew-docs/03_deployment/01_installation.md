@@ -18,6 +18,8 @@
 **出典**（v0.12.2）: <https://kiro.dev/docs/crew/installation/>（v0.12.2 の固定時点は Page updated 2026-10-20。本文の変更なし。v0.14.0 の固定時点は Page updated 2026-11-25 で、本文が変わっています）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-11）・<https://kiro.dev/docs/crew/features/agent-backends/>（Page updated 2026-11-11）
 **出典**（v0.14.0 での再検証・LTS・公式 installation/ の更新・内蔵 KAS エンジン）: <https://kiro.dev/docs/crew/installation/>、<https://kiro.dev/docs/crew/lts/>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/install.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>（installation/ は Page updated 2026-11-25、lts/ は 2026-11-21）
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（v0.14.1〜v0.14.3での変更・Sign in to Kiro・LTS の更新）: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-12-07）、<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-30）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/kas-auth.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ---
 
@@ -28,6 +30,7 @@
 - [チャネル（stable/insider/nightly）](#チャネルstableinsidernightly)
 - [Kiro Crew LTS（Enterprise Management 向け）](#kiro-crew-ltsenterprise-management-向け)
 - [前提要件](#前提要件)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -89,7 +92,7 @@ curl -fsSL https://download.crew.kiro.dev/cli.sh | sh -s -- --version 0.6.0
 
 ## Kiro Crew LTS（Enterprise Management 向け）
 
-> **本節は公式 `lts/` ページ（Page updated 2026-11-11）だけを出典にしています。リポジトリの `docs/guides/`・`docs/system-specs/`・`README.md`・`CHANGELOG.md`（v0.12.2）には、`--channel lts`・`KiroCrew-LTS` を含む LTS の記述が見つかりませんでした（`docs/build/desktop-app.md` に「LTS」の語が1か所ありますが、本サイトの出典にしない `docs/build/` です）。リポジトリ側の裏付けは未確認です。**
+> **本節は公式 `lts/` ページ（Page updated 2026-11-11）だけを出典にしています。リポジトリの `docs/guides/`・`docs/system-specs/`・`README.md`・`CHANGELOG.md`（v0.12.2）には、`--channel lts`・`KiroCrew-LTS` を含む LTS の記述が見つかりませんでした（`docs/build/desktop-app.md` に「LTS」の語が1か所ありますが、本サイトの出典にしない `docs/build/` です）。リポジトリ側の裏付けは未確認です。**（v0.12.2 時点の記録です。v0.14.0 以降は、リポジトリにも LTS の記述があります: `docs/guides/install.md` 179行（サインインしていない LTS のインストール）・717行（`EDITION=oss` または `EDITION=lts`）、`README.md` 372行（enterprise (LTS) build）、`harness-parity.md` 81・83行（LTS ビルドの floor）、`docs/build/release.md` 1728行（LTS edition は専用の `lts` チャネルから出る）。「[v0.14.0での変更](#v0140での変更)」も参照）
 
 公式 `lts/` ページは、Kiro Crew LTS を、組織が Enterprise Management（Kiro の組織向け統制機能）で Kiro を統制している場合の Kiro Crew の版と説明しています。組織から利用を指示された開発者向けのページです。起動時に組織の Enterprise Management の制御を取得して適用します。**Enterprise Management は、US East (N. Virginia)（`us-east-1`）で作成した新しい Kiro プロファイルでプレビュー**です。
 
@@ -140,6 +143,17 @@ curl -fsSL https://download.crew.kiro.dev/cli.sh | sh -s -- --version 0.6.0
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 出典（v0.8.0〜v0.10.0 の同梱の記述）: CHANGELOG.md v0.8.0節 214-218・666-668行（`99e6253`）、`docs/guides/install.md` 573-577行（`99e6253`）。
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
+
+## v0.14.1〜v0.14.3での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）と、v0.14.3 の固定時点の公式ページで確認できた変更です。
+
+- **公式 `installation/` に「Sign in to Kiro」節が加わりました（Page updated 2026-12-07）**: v0.14.0 の固定時点（Page updated 2026-11-25）の版との差分は、この節（173-184行）の追加だけです。0.14.0 以降、サインイン・サインアウト・アカウントの切り替えは **Settings → Kiro account** にあり、AWS Builder ID・Company SSO（Company sign-in URL と任意の AWS Region）・GitHub・Google を選べます。ローカルのデスクトップのインストールはブラウザのコールバックで、リモートやヘッドレスの Gateway はデバイスコードでサインインします（175行）。Kiro Agent（内蔵エンジン）はここでサインインしたアカウントで動き、ここにサインインが無ければ Kiro CLI がサインインしているアカウントを使います。Kiro CLI ハーネスは Kiro CLI のサインイン（`kiro-cli login`）だけで動きます（179-180行）。`agent.kas_api_key_sign_in` を `true`（既定オフ、ダッシュボードのスイッチなし）にすると、Kiro Agent はマシンに設定された `KIRO_API_KEY` でサインインし、カードは **Running on KIRO_API_KEY** と表示します（181行。CHANGELOG 0.14.0節 95・147行が同じ機能を記述）。キーを使う運用は [01_features/19_shared-crew.md](../01_features/19_shared-crew.md)、設定キーは [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md)
+- **Company SSO のフォーム（v0.14.2）**: Company SSO のサインインのフォームは、そのサインインが成功した後でだけ開始 URL と Region を覚えます。打ち間違えた URL が毎回フォームに入ることがなくなりました（CHANGELOG 0.14.2節 39行。`kas-auth.md` 430-437行）
+- **公式 `lts/` の更新（Page updated 2026-11-30）**: v0.14.0 の固定時点（Page updated 2026-11-21）の版との差分は9行の1文だけで、「Kiro Enterprise Management is in preview for Kiro profiles in …」が「… is available for Kiro profiles in …」になりました。下の「v0.14.0での変更」の LTS の箇条の内容（Region・版 `0.2.0`・Remote Control オフ）は、v0.14.3 の固定時点でも同じです
+
+**出典**: <https://kiro.dev/docs/crew/installation/>（Page updated 2026-12-07）・<https://kiro.dev/docs/crew/lts/>（Page updated 2026-11-30）
+**出典**: CHANGELOG.md 0.14.2節 39行・0.14.0節 95・147行（`1001019`）
 
 ## v0.14.0での変更
 
@@ -417,7 +431,7 @@ CHANGELOGは以下2件を新機能として挙げています。**ただし上�
 - デスクトップアプリがKiro CLIを同梱するか（公式 `installation/` ページ（Page updated 2026-10-20）と、CHANGELOG v0.11.0節・`install.md` 661-668行の記述差。**継続**。v0.9.0 の `README.md`・`windows-install.md` との食い違いからは当事者が入れ替わりました。上記「[前提要件](#前提要件)」参照）
 - 既定ハーネスが KAS の新規インストールで kiro-cli が要るか（`install.md` 51-57行・`cli.md` 1760行・CHANGELOG v0.12.0節 218行と、`install.md` 41・47・670-672行・`windows-install.md` 208行・公式 `features/agent-backends/` ページ23行（Page updated 2026-11-11）の記述差。**継続**。v0.12.2 で当事者の組み合わせが変わりました。上記「[v0.12.2での変更](#v0122での変更)」参照。裁定しない）
 - 公式 `installation/` ページの `--version 0.1.0` の例と `install.md` の「`0.1.0` はインストーラで入れられない」記述の差（**継続**。上記「[チャネル](#チャネルstableinsidernightly)」参照）
-- 公式 `installation/` ページ（チャネルは3つ）と公式 `lts/` ページ（専用の `lts` チャネル）の記述差、および LTS のリポジトリ側の記述が見つからないこと（**新規**。上記「[Kiro Crew LTS](#kiro-crew-ltsenterprise-management-向け)」参照。裁定しない）
+- 公式 `installation/` ページ（チャネルは3つ）と公式 `lts/` ページ（専用の `lts` チャネル）の記述差、（**継続**。上記「[Kiro Crew LTS](#kiro-crew-ltsenterprise-management-向け)」参照。裁定しない）。v0.12.2 対応時点でここに挙げていた「LTS のリポジトリ側の記述が見つからないこと」は、v0.14.0 以降のリポジトリに LTS の記述があるため外しました（`--channel lts`・`KiroCrew-LTS` の語そのものが `docs/guides/`・`README.md` にあるかは確かめていません）
 
 > 以前ここに記載していた2件は**解消**したため外しました。
 > - **Node.jsの下限**: 公式`installation/`ページ・`install.md` 40行とも「22」で一致していました（v0.6.0〜v0.7.2。上記「[v0.3.0での変更](#v030での変更)」の注記参照）。**v0.9.0 で `install.md` 側が `22.12.0` に変わり、再び書き分けが生じています**（上の未確認事項。v0.12.2 でも継続）

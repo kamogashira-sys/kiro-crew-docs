@@ -45,6 +45,7 @@
 - [Heartbeat（分類外・実在する第6の仕組み）](#heartbeat分類外実在する第6の仕組み)
 - [Task Runner](#task-runner)
 - [Subagents](#subagents)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [v0.14.0 での変更](#v0140-での変更)
 - [未確認事項](#未確認事項)
 
@@ -515,6 +516,17 @@ v0.7.2 の仕様書（`taskq.md` 9-10行・`subagent.md` 308-311行、`c67c506`�
 - **メモリ上限が全同時エージェントの合計に適用される**。上限が同時実行中の全エージェントにまとめて適用されるようになり、小さなspawnを多数行ってホストのメモリを食い潰すことができなくなりました（CHANGELOG 218行）
 
 出典: CHANGELOG.md v0.3.0節（`21584ea`）。
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）と、v0.14.3 の仕様書で確認できた変更です。S15（Subagent の自動サイジングの上限）・S17（Cron の最小間隔）・S26・S27 の値は変わっていません（`config.md` はタグ間で同一）。
+
+- **Task Runner: 承認が得られない無人の run はステップを失敗にします（v0.14.1）**: 無人の `kirocrew run` は、ツール呼び出しが得られない承認を必要としたステップを通さず、exit 1 で終わります（CHANGELOG 0.14.1節 57行）。`taskrunner.md` 1419行は、承認を得られずに拒否された呼び出しのあるステップを、宣言されたステータスファイルの失敗と同じく失敗にし、再試行も再計画もしないと記述しています。エラーは拒否された呼び出しの数と `hooks.auto_approve_tools` での対処を示します。CLI の一覧は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md)
+- **Cron: スクリプトのジョブが開いたセッションを閉じられます（v0.14.2）**: スクリプトを動かす cron ジョブは、自分が開いたセッションを管理して閉じられます（CHANGELOG 0.14.2節 45行）。`learn-cron-dashboard.md` 1598行は `ScriptContext` に `ctx.close_session()` を挙げ、1612行は、タブの ✕ と同じく実行中のターンを取り消し、トランスクリプトを `closed` で保存してセッションを終わらせると記述しています。同 1611行は、スクリプトが `cron-`・`workflow-` で始まるセッション名を付けると拒否されると記述しています（この名前の扱いは CHANGELOG に説明が無く、仕様書の差分にだけあります）
+- **Subagents: 作業フォルダが残っている run を続けられます（v0.14.2）**: フォルダがまだディスクにあるサブエージェントの run を続けられます（CHANGELOG 0.14.2節 33行）。`subagent.md` 126-136行は、run の途中で Gateway が止まった、または run がファイルを残したために、cwd を指定しない run の作業ディレクトリが残っている場合、続き（continuation）の起動がそのディレクトリを許可すると記述しています。ディレクトリは渡されたパスではなく会話のキーから導き、リンク・`..` で外へ出るパス・内側のディレクトリ・別の会話のディレクトリ・続きでない起動は従来どおり拒否されます
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/taskrunner.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/subagent.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0 での変更
 

@@ -136,7 +136,7 @@ Ubuntu 23.10 以降（`kernel.apparmor_restrict_unprivileged_userns=1`）では�
 
 ### Kiro Crew LTS で、ゲートウェイエラーが出る
 
-公式 `lts/` ページ（Page updated 2026-11-11）によれば、Kiro Crew LTS にはサインインのダイアログが無く、Kiro CLI のサインインを使います。端末で `kiro-cli login` を実行して組織のシングルサインオンでサインインしてからアプリを開き、サインインを求めるゲートウェイエラーが出たら **Retry** を選びます。サインイン後もエラーが続くときは、`kiro-cli login` をやり直し、個人アカウントでなく組織のシングルサインオンを使ったかを確かめます。LTS の詳細は [01_installation.md](01_installation.md) の「Kiro Crew LTS」節を参照してください（本節の内容は公式 `lts/` ページだけが出典で、リポジトリ側の記述は見つかりませんでした）。
+公式 `lts/` ページ（Page updated 2026-11-11）によれば、Kiro Crew LTS にはサインインのダイアログが無く、Kiro CLI のサインインを使います。端末で `kiro-cli login` を実行して組織のシングルサインオンでサインインしてからアプリを開き、サインインを求めるゲートウェイエラーが出たら **Retry** を選びます。サインイン後もエラーが続くときは、`kiro-cli login` をやり直し、個人アカウントでなく組織のシングルサインオンを使ったかを確かめます。LTS の詳細は [01_installation.md](01_installation.md) の「Kiro Crew LTS」節を参照してください（本節の内容は公式 `lts/` ページだけが出典です。v0.12.2 対応時点はリポジトリ側に LTS の記述が見つかりませんでしたが、v0.14.0 以降のリポジトリには LTS のインストール・ビルドの記述があります。サインインの手順そのものに当たるリポジトリの記述は確かめていません）。
 
 ### Windows: インストール後に `python: command not found`
 
@@ -194,7 +194,7 @@ v0.9.0 の `docker.md` 197-207行・254-311行（`99e6253`）は、原因を次�
 エージェントバックエンドがハンドシェイクに応答しませんでした。よくある原因:
 
 1. **`kiro-cli`が未インストール**: ダッシュボードの**Set up Kiro**ページで案内される、または`kirocrew doctor`が欠落を報告。**v0.11.0 以降のデスクトップアプリは Kiro CLI を同梱せず**、利用者が導入した kiro-cli を検出し、見つかるまで **Set up Kiro** ページがインストールとサインインのコマンドを表示します（`install.md` 661-668行。v0.11.1 では 585-592行）。`BUNDLE_KIRO_CLI=1` でビルドしたアプリだけが同梱版を持ち、その場合は同梱版が `PATH` 上に無いため、ページが同梱バイナリの絶対パス付きサインインコマンドを表示します。**v0.8.0〜v0.10.0 のデスクトップアプリは同梱版を持ち**、同じ表示をしていました。v0.9.0 以前のアプリから更新して自前の kiro-cli を入れていなければ、<https://kiro.dev/cli/> の手順で入れます（サインインは引き継がれます）。wheel・ソース・Docker・リモートGatewayではGatewayホストへの導入が必要です（[01_installation.md](01_installation.md)参照。公式 `installation/` ページは同梱の記述のままで、食い違いがあります）
-2. **ログインしていない**: `kiro-cli login` を実行
+2. **サインインしていない**: 0.14.0 以降は **Settings → Kiro account** でサインインします（[01_installation.md](01_installation.md) の「v0.14.1〜v0.14.3での変更」）。Kiro CLI ハーネスでは `kiro-cli login` を実行します（公式 `troubleshooting/` 69行。Page updated 2026-12-07。v0.14.0 の固定時点（2026-11-18）の同じ行は「`kiro-cli login` を実行」だけでした）
 3. **MCP設定が壊れている**: `kirocrew setup --agent-only --clean` でエージェントを最初から再構築
 4. **初回起動が遅い**: MCPサーバの初期化に60秒以上かかることがある。待つ
 

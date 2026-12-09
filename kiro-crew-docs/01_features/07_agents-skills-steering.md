@@ -49,7 +49,7 @@ v0.9.0 の CHANGELOG は「Agent Capabilities is now Customize」と記載して
 > ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**
 >
 > - CHANGELOG v0.9.0節、公式 agents ページ（Page updated 2026-11-11）、公式 Knowledge ページ（Page updated 2026-11-18）: 画面名は **Customize**
-> - 公式 agent-templates（2026-10-12）・steering（2026-10-12）・hooks（2026-11-11）・skills（2026-09-25）・prompts（2026-09-12）ページ: 画面名は **Agent Capabilities**
+> - 公式 agent-templates（2026-10-12）・steering（2026-10-12）・hooks（2026-11-18。v0.12.2 対応時点は 2026-11-11。v0.14.3 の固定時点でも15・110行は「Agent Capabilities → Hooks」）・skills（2026-09-25）・prompts（2026-09-12）ページ: 画面名は **Agent Capabilities**
 > - CHANGELOG v0.12.0節 228行: **Capabilities**（「Capabilities > Knowledge > Sources」）
 >
 > v0.9.0 の仕様書 `steering-viewer.md` 3行は「The Steering tab under Customize」と記載しています。

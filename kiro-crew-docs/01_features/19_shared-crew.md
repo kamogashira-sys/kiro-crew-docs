@@ -133,7 +133,7 @@
 
 - 接続は `tunnel.relay_lease_credential` のファイルからだけキーを読み、`.env` からは読みません。`.env` の `KIRO_API_KEY` は推論用です。**キーは両方の場所に要ります**（公式 91行）
 - このマシンでは Kiro にサインインしません（Crew は自分のキーで動き、人のサインインは関わらない、と公式が書いています。公式 93行）
-- `.env` の変更は Gateway の稼働中に反映されます。Gateway のログに `Key KIRO_API_KEY in .env is not applied to the process environment` が出たら、起動元（シェル・サービス・コンテナ）の値が優先されています。起動元から外し、Gateway を完全に止めてから起動します。サービスが値を継ぐのは unit か `/etc/kirocrew/kirocrew.env` だけです。ダッシュボードからの再起動は Gateway の環境を保つので、値は消えません（公式 70行）
+- 公式は、`.env` の変更は Gateway を完全に止めて起動し直さなくても稼働中に反映されると書いています（原文は "normally" の限定付き）。ただし Gateway のログに `Key KIRO_API_KEY in .env is not applied to the process environment` が出たら、起動元（シェル・サービス・コンテナ）の値が優先されています。起動元から外し、Gateway を完全に止めてから起動します。サービスが値を継ぐのは unit か `/etc/kirocrew/kirocrew.env` だけです。ダッシュボードからの再起動は Gateway の環境を保つので、値は消えません（公式 70行）
 - 再起動後の確認: `kirocrew doctor` の `auth owner` 行が `KIRO_API_KEY` を示し、Crew のダッシュボードの **Settings → Kiro account** が「Running on KIRO_API_KEY」と表示します。`kirocrew kas whoami` は「Not signed in to Kiro Crew.」のままで、次の行がキーを示します（公式 95-100行）
 - console は presence（最後の heartbeat・今の接続人数）だけを表示し、セッションやその内容は表示しません（公式 106行）
 
@@ -279,7 +279,7 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 - このリリースには人ごとの権限がありません（公式 26・112行、`shared-crew.md` 25-26行）
 - 仕様書は Shared Crew を「Status: proof of concept」と記述しています。すべてのスイッチが既定のままなら、Gateway は1人で運用する Crew として動き、直接の tailnet リスナーは何も bind しません（`shared-crew.md` 32-34行）
 - Shared Crew がオンの間、Connected computers はオフです（`shared-crew.md` 75-76行）
-- `dashboard.shared_crew` の既定値以外の上限（人ごとのサブエージェント数・キューの深さ・期限・ストレージ・slice の CPU とメモリなど）は、1台のホストで測った proof of concept の試験目標で、製品の約束ではないと仕様書が書いています（`shared-crew.md` 1669-1676行）
+- `dashboard.shared_crew` の設定キーではない、モジュール定数（`config.sections_shared_crew`）の上限（人ごとのサブエージェント数・キューの深さ・期限・ストレージ・slice の CPU とメモリなど）は、1台のホストで測った proof of concept の試験目標で、製品の約束ではないと仕様書が書いています（`shared-crew.md` 1669-1676行）
 - 仕様書は、この build に無いものとして、Enterprise sign-in・人ごとの grant・revocation feed・workload identity・Crew registration・inference budget を挙げ、タスクごとの認可の層は無いと書いています（`shared-crew.md` 2421-2426行）
 
 ## 出典間の食い違い

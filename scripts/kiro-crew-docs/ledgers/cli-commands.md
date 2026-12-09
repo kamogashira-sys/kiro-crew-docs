@@ -45,6 +45,8 @@
 >
 > **⚠ 表に無いが仕様書の別節に出る語（裁定しない・許可リストには追加していません）**: `gateway-pid`（`cli.md` 1741行「Gateway PID Command」節。デスクトップアプリ用の読み取り専用プローブで JSON を1行出力。v0.9.0 には無い）／`bench`・`perf`（`cli.md` 19・31行が登録元モジュールを挙げ、利用は `knowledge.md` 105行・`memory-skills-hooks.md` 3676行に出る）／`mcp-dashboard`・`mcp-work`・`mcp-crew-log`・`mcp-debug`・`mcp-panel`・`mcp-guide`（内部の MCP stdio サーバ。`cli.md` 141-143行）。`file-delivery approve`（「Owner-verified secret sends」の表。`cli.md` 1721行）と `secrets import`（「Secrets Command」節。`cli.md` 963行）は、従来どおり「## Commands」節の表に無い。README の `kirocrew` 語は v0.9.0 と同じ（`config`・`doctor`・`gateway`・`logs`・`service`・`setup`・`telemetry`）。公式 cli-reference は変更なし（`kas`・`memory forget`・`chat --agent`・`snapshot --max-archive-gib` は載っていません）。
 
+> **v0.14.3再測定（2026-12-10・`1001019`）**: 同じ抽出方法で **56件**（新規0件・消滅0件・改名0件。語の集合は v0.14.0 と同一）。`modules/cli.md` のタグ間の差分は 2007-2031行（gateway が numpy を BLAS 1 スレッドで動かす節の挿入）と 2139行（Doctor 項番 20 の文言）だけで、表（369-449・775行）の行番号も v0.14.0 と同じです。公式 cli-reference は Page updated 2026-11-18 のまま、README は v0.14.0 と同一です。公式の新ページ `shared-crews/` が使う `kirocrew` の語（config・doctor・gateway・kas・logs・remote-control・restart・service・setup・status・stop・token）はすべて `ALLOWED_CLI_COMMANDS` に登録済みです。同ページが「invalid choice」になると書く `start` は `cli.md` の表に無い語で、定数には追加していません。
+>
 > **v0.14.0再測定（2026-12-01・`648afb5`）**: 同じ抽出方法（`modules/cli.md` の「## Commands」節の表で、セルが `` `kirocrew <語> `` で始まるもの）で **56件**（新規12件。消滅0件・改名0件）。
 >
 > | 版 | `modules/cli.md` の表に載るサブコマンド数 |

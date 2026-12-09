@@ -1,14 +1,16 @@
-# 公式54ページ 1対1割当台帳
+# 公式55ページ 1対1割当台帳
 
-- **取得日**: 2026-12-01（v0.14.0対応で再確認。URL集合は v0.12.2 対応時点と同じ54件。新規0・消滅0）
-- **出典**: `https://kiro.dev/sitemap.xml`（`docs/crew/` 配下の抽出。54件）
-- **検証**: `check-coverage.py` の入力データ。54行すべてに担当ページまたは不扱い理由があること（未割当0件）を機械検証する
-- **公式 Page updated・`.md` sha256 列（固定時点）**: v0.14.0 タグのスナップショットの `PIN.json`（ref `v0.14.0`・commit `648afb5`・reference_date 2026-12-01）の `official_page_updated`・`official_md_sha256` の値。`measure-ssot.py --page-updated-diff`・`--expect-ledger-current`（`make check-kiro-crew-ledger-current`）が、新しく取得した `PIN.json` と URL ごとに比べる。版更新では対象版の `PIN.json` の値で更新する。sha256 は `.md` companion の内容から計算した値だけを置き、内容そのものは置かない
+- **取得日**: 2026-12-10（v0.14.3対応で再確認。URL集合は v0.14.0 対応時点の54件に新規1件（`shared-crews/`）・消滅0件で55件）
+- **出典**: `https://kiro.dev/sitemap.xml`（`docs/crew/` 配下の抽出。55件）
+- **検証**: `check-coverage.py` の入力データ。55行すべてに担当ページまたは不扱い理由があること（未割当0件）を機械検証する
+- **公式 Page updated・`.md` sha256 列（固定時点）**: v0.14.3 タグのスナップショットの `PIN.json`（ref `v0.14.3`・commit `1001019`・reference_date 2026-12-10）の `official_page_updated`・`official_md_sha256` の値。`measure-ssot.py --page-updated-diff`・`--expect-ledger-current`（`make check-kiro-crew-ledger-current`）が、新しく取得した `PIN.json` と URL ごとに比べる。版更新では対象版の `PIN.json` の値で更新する。sha256 は `.md` companion の内容から計算した値だけを置き、内容そのものは置かない
 
 > **v0.3.0再確認（2026-08-22・v0.3.0タグ`21584ea`）**: sitemap実測43件＝台帳記録44行（ヘッダ含む）で一致確認済み（変化なし・S1）。（v0.3.0 対応。コミット `aaaefa9`）
 >
 > **v0.6.0再構築（2026-09-13・v0.6.0タグ`8575209`）**: sitemap実測**49件**（43→49、**新規6件・消滅0件**）。新規は `features/agent-backends/`・`features/computer-use/`・`features/browser/`・`features/workflows/`・`apps/aws-control/`・`system/`。番号は振り直したため、v0.4.1以前の台帳の #N とは対応しない。（v0.6.0 対応。コミット `1333ec1`）
 
+> **v0.14.3再確認（2026-12-10・v0.14.3タグ`1001019`）**: sitemap実測**55件**（v0.14.0 対応時点の54件に**新規1件・消滅0件**）。新規は単独ページ `shared-crews/`（H1「Shared Kiro Crew」、Page updated 2026-12-02）で、依頼者の判断（専用ページを1本新設）に従い `01_features/19_shared-crew.md` に割り当てました。既存54ページのうち6ページ（`installation/`・`lts/`・`capabilities/mcp-tools/`・`features/memory/`・`configuration/`・`troubleshooting/`）で「公式 Page updated」と `.md` sha256 が変化しました（`measure-ssot.py --page-updated-diff`）。担当ページの変更はありません。（v0.14.3 対応）
+>
 > **v0.14.0再確認（2026-12-01・v0.14.0タグ`648afb5`）**: sitemap実測**54件**（URL集合は v0.12.2 対応時点と一致。**新規0件・消滅0件**）。54ページ中28ページで「公式 Page updated」と `.md` sha256 が変化しました（`measure-ssot.py --page-updated-diff`）。`bots/` 配下の4ページの担当を、依頼者の判断（Bots 専用ページを1本新設）に従い `01_features/18_bots.md` に変更しました。`lts/` の担当は `03_deployment/01_installation.md` のままです。（v0.14.0 対応）
 >
 > **v0.12.2再確認（2026-11-17・v0.12.2タグ`b659923`）**: sitemap実測**54件**（v0.11.1 の49件に**新規5件・消滅0件**）。新規は `bots/`・`bots/how-bots-work/`・`bots/manage-bots/`・`bots/quickstart/`・`lts/`。既存49ページのうち21ページで「公式 Page updated」と `.md` sha256 が変化しました。`lts/` の担当は `03_deployment/01_installation.md`。`bots/` 配下の4ページは Bots 専用ページの新設までの暫定として `01_features/07_agents-skills-steering.md` に割り当てています（`check-coverage.py` が「未割当」の語を持つ行を未割当として扱うため。`bots/` は同ページが出典として引用し、他の3ページは本文に未反映）。（v0.12.2 対応）
@@ -20,8 +22,8 @@
 | # | 公式URL | 担当ページ（`01_features/` 配下） | 備考 | 公式 Page updated（固定時点） | `.md` sha256（固定時点） |
 |---|--------|--------------------------------|------|---|---|
 | 1 | `/docs/crew/` | `01_architecture.md` | トップページ。製品概要 | 2026-10-20 | `ef0deb99637d4edf8bc2c23fa783d9e74c2326a5c7cae1899910609f54f5d6b6` |
-| 2 | `/docs/crew/installation/` | `03_deployment/01_installation.md` | 01_features 外（導入セクション） | 2026-11-25 | `b3a1a84f53b3181311a1589cf318105dc4275335f28c5e9e0e51aa5870103e29` |
-| 3 | `/docs/crew/lts/` | `03_deployment/01_installation.md` | **v0.12.2 対応時点の sitemap で新規**（2026-11-01 の台帳に無い）。LTS（長期サポート） | 2026-11-21 | `5629a279a79f6631985af953affc30ca5e41cc27af3e3a33f93330df7b03539f` |
+| 2 | `/docs/crew/installation/` | `03_deployment/01_installation.md` | 01_features 外（導入セクション） | 2026-12-07 | `ab73785f25abf889fdf98282ecd19a5aaced49944e5da875c381cc9ea375dda9` |
+| 3 | `/docs/crew/lts/` | `03_deployment/01_installation.md` | **v0.12.2 対応時点の sitemap で新規**（2026-11-01 の台帳に無い）。LTS（長期サポート） | 2026-11-30 | `e7d7bad51df3ef131fd9371ea06504c7929b0b5614edf1ba699424254cad1f14` |
 | 4 | `/docs/crew/running-24-7/` | `03_deployment/03_running-24-7.md` | 同上 | 2026-10-28 | `a1403e774f6e3c4ad6a40f63a53f4b63442275eeaab790f534699cb1b0457ebe` |
 | 5 | `/docs/crew/bots/` | `18_bots.md` | **v0.12.2 対応時点の sitemap で新規**。v0.14.0 対応で Bots 専用ページ `18_bots.md` に割り当て（依頼者の判断。v0.12.2〜v0.13.x は `07_agents-skills-steering.md` に暫定割当） | 2026-11-11 | `c128274dc1be3dd13b2f3da2932e5578f4382a390db72193d114ce6239cd1cb4` |
 | 6 | `/docs/crew/bots/quickstart/` | `18_bots.md` | **v0.12.2 対応時点の sitemap で新規**。v0.14.0 対応で Bots 専用ページ `18_bots.md` に割り当て（依頼者の判断。v0.12.2〜v0.13.x は `07_agents-skills-steering.md` に暫定割当） | 2026-11-11 | `ab258fe82ce4308955851d677e21934dfe33f2a7c3a2c5accaa734dc49b4827d` |
@@ -36,7 +38,7 @@
 | 15 | `/docs/crew/capabilities/` | `07_agents-skills-steering.md` | Agent Capabilities の索引 | 2026-11-18 | `3fa950f8941ebde49f1d97e36fa713dc6bd3a0fd69ef85dee8d6ee7d24cf54cf` |
 | 16 | `/docs/crew/capabilities/agents/` | `07_agents-skills-steering.md` |  | 2026-11-11 | `d500fada2a77c55ad7151c90690fb4ff74ec59acbfa95ff9dd12f30d9ebe2881` |
 | 17 | `/docs/crew/capabilities/agent-templates/` | `07_agents-skills-steering.md` |  | 2026-10-12 | `eb4149bf1a1e5960b38a8a88c89abf7ddb1812eeb88f1ee2193dbb3175b00713` |
-| 18 | `/docs/crew/capabilities/mcp-tools/` | `08_mcp-integration.md` |  | 2026-11-18 | `e94eebce5ee3444f62890d3e2b301d7523b02768b33a2ef41bbf01ff490e3aeb` |
+| 18 | `/docs/crew/capabilities/mcp-tools/` | `08_mcp-integration.md` |  | 2026-12-07 | `64f02151a18bbec7daac036cdf7ebd1bf83cf4f433a18984f34b934c60262c99` |
 | 19 | `/docs/crew/capabilities/skills/` | `07_agents-skills-steering.md` |  | 2026-09-25 | `b1cccd1377db35a40e3ea837278576df1ca820855bb567a0f631f692babfcb46` |
 | 20 | `/docs/crew/capabilities/steering/` | `07_agents-skills-steering.md` |  | 2026-10-12 | `34e75f1c8329c6b16a513090e850450c75383f83d3578ea98916b5c065d6ce52` |
 | 21 | `/docs/crew/capabilities/hooks/` | `07_agents-skills-steering.md` |  | 2026-11-18 | `4a04a4be03f1f2ebfab94cb3de995876338a0f8af8ea4dbda58cd376c82f1912` |
@@ -49,7 +51,7 @@
 | 28 | `/docs/crew/features/multi-instance/` | `03_deployment/03_running-24-7.md` |  | 2026-11-18 | `21a71333cb8914664565ff8c497e73b948ee4168606f8f055e06524b47614239` |
 | 29 | `/docs/crew/features/task-runner/` | `06_autonomy.md` |  | 2026-09-25 | `c6f2c0b022167b6c0608bfb30a88d80ad2ede75110bc4e063793c7c43bb8d192` |
 | 30 | `/docs/crew/features/workflows/` | `17_workflows.md` | **v0.6.0で公式に新設**。conductor・ワークフローライブラリ | 2026-11-18 | `89e09de51825e1002eae58861369919be381f30da704a3e9600fada492fb0b6a` |
-| 31 | `/docs/crew/features/memory/` | `04_memory-and-learning.md` |  | 2026-11-18 | `731eaf852339861ef5480188c33f83f91575ab0d89e95b666c0d8615de6cf9bb` |
+| 31 | `/docs/crew/features/memory/` | `04_memory-and-learning.md` |  | 2026-12-07 | `73af65241b2bd5ecca1e98d71c24a4085f99b4e2f34c465772a49a83fc3fd21e` |
 | 32 | `/docs/crew/features/knowledge/` | `05_knowledge-library.md` |  | 2026-11-18 | `cf42f3b67268262057c9c2e7bcac31392a0e9b101aa8cdf89ddc604963f99d2c` |
 | 33 | `/docs/crew/features/snapshot/` | `03_deployment/03_running-24-7.md` | 表示名「Snapshot & restore」 | 2026-09-11 | `a9953aad7df19756bddc90bacde46e9f2ee2db0ea3faedac3bbf0c461582dd24` |
 | 34 | `/docs/crew/features/browser/` | `13_computer-and-browser.md` | **v0.6.0で公式に新設**（従来はモジュール仕様書のみが出典） | 2026-11-07 | `157c4d9394edeb38114e441c42f2ee17e70377fc1757f0c0e7f0da945ed2435d` |
@@ -70,13 +72,14 @@
 | 49 | `/docs/crew/apps/publishing/` | `10_apps.md` |  | 2026-11-18 | `b0f362eb9e08f360bedaadabca10fbf20e755be556cfa7e37b4381a5edd4a274` |
 | 50 | `/docs/crew/apps/aws-control/` | `16_aws-control.md` | **v0.6.0で公式に新設**。builtin App・既定オフ | 2026-09-12 | `9fb7c06ddeae772c6721459759f68cedc05e623e6d25341500404e7af91f57f7` |
 | 51 | `/docs/crew/system/` | `03_deployment/03_running-24-7.md` | **v0.6.0で公式に新設**。System & storage 節 | 2026-11-18 | `716d6d31bac8fb47fe3862f141643147b73a395f2f4dbd7479d917e2ce321938` |
-| 52 | `/docs/crew/configuration/` | `04_reference/02_configuration-keys.md` | 01_features 外 | 2026-11-19 | `2e3df1feee92a6da5562e79da60be9625c164414e68b8227f3de5d9273b43ba0` |
+| 52 | `/docs/crew/configuration/` | `04_reference/02_configuration-keys.md` | 01_features 外 | 2026-12-07 | `755c6e3527e4f47f126ac345b803abb2e322ba731bb28471502c235ff846aedd` |
 | 53 | `/docs/crew/security/` | `09_security.md` ＋ `03_deployment/04_security-hardening.md` | 二層構成 | 2026-11-19 | `99322e3cac486849952180c21a34ce4f1f39e2c3cde0a21419b38d4d397066fc` |
-| 54 | `/docs/crew/troubleshooting/` | `03_deployment/05_troubleshooting.md` | 01_features 外 | 2026-11-18 | `0c626c86f68916bebbc44f639af3063eddcc92465beea98d8079140b99673140` |
+| 54 | `/docs/crew/troubleshooting/` | `03_deployment/05_troubleshooting.md` | 01_features 外 | 2026-12-07 | `b47e7cc4a56a1b81d62561818ba497c46cec912f591a3c3b436cdeff99becd5b` |
+| 55 | `/docs/crew/shared-crews/` | `19_shared-crew.md` | **v0.14.3 対応時点の sitemap で新規**（2026-12-01 の台帳に無い）。単独ページ（H1「Shared Kiro Crew」）。依頼者の判断で専用ページを1本新設 | 2026-12-02 | `359c51b832e6ba23c587f9b8ada31e5c587382afb18b531ff76df1670dd88fc1` |
 
 ## 検証結果
 
-- **54行すべてに担当ページが割り当てられている（未割当0件）**
+- **55行すべてに担当ページが割り当てられている（未割当0件）**
 - **v0.6.0 で前提が変わった点**: Computer Use・ブラウザ自動化（`13_computer-and-browser.md`）は v0.4.1 まで「公式ページに専用ページが無く、モジュール仕様書 `modules/{computer-use,browser}.md` のみが出典」でしたが、**v0.6.0 で公式に `features/computer-use/`・`features/browser/` が新設**され、割当対象になりました
-- テレメトリ（`06_telemetry-and-privacy.md`）は引き続き**公式54ページに専用ページが無く**、README の独立セクションと `modules/metrics.md`・`guides/telemetry-otlp-export.md` が出典です（割当対象外）
+- テレメトリ（`06_telemetry-and-privacy.md`）は引き続き**公式55ページに専用ページが無く**、README の独立セクションと `modules/metrics.md`・`guides/telemetry-otlp-export.md` が出典です（割当対象外）
 - `system/`（v0.6.0新設）は `03_deployment/03_running-24-7.md` の「System & storage」節が担当します

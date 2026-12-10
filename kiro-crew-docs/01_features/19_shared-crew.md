@@ -153,6 +153,12 @@
 
 仕様書の記述: Crew switcher の relay の群は「Remote Crews」という見出しで、`TEAM` の Crew の行は「Shared」、`PERSONAL` の Crew の行は「Private」と表示されます。Remote Crew の「Shared with me」節も同じ2つの語を使います（`shared-crew.md` 2191-2204行）。
 
+### ブラウザで開けるか（未確認）
+
+仕様書は、relay 経由で開く Crew（Crew switcher の「Remote Crews」の行）について、ブラウザでも開けると記述しています。開く人が自分のダッシュボードをブラウザで開いている場合、行の Connect を選ぶとダッシュボードが新しいタブを開き、開く人の PC のゲートウェイがトークンを発行して、開くたびに別のオリジン `http://kcr-<sid>.localhost:<port>` で Crew を中継します。この要求はダッシュボードの所有者だけが出せ、ローカルからの直接の要求に限られます（`shared-crew.md` 2209-2217行）。
+
+ただし、この記述が AWS Console で作る Shared Kiro Crew にも当てはまるかは未確認です。仕様書は `TEAM` 型の行を「Shared」と表示すると書いていますが（同 2201行）、`TEAM` 型が AWS Console の Crew かどうかを書いていません。公式 `shared-crews/` が書いている開き方は、デスクトップアプリだけです（公式 13・134・144行）。
+
 ## 運用（キーの入れ替え・停止・更新）
 
 公式「Managing your Crew」（148-156行）の記述です。
@@ -328,12 +334,16 @@ Tailscale の直接リンク（既定オフ）など、v0.12.2 時点の詳し�
 ## Kiro CLI との違い
 
 - Shared Crew の共有・参加者の権利・帰属表示・relay の接続は、Crew Gateway 自身の機能です。AWS Console の Crew のページ、Users タブ、Health、課金は、Kiro のサービス側（AWS Console・Kiro console）の記述で、公式 `shared-crews/` だけが出典です
-- 公式は、Crew API key を作った後にこのページのリンクを Kiro CLI に渡すとセットアップを任せられると書いています（公式 18行）。Kiro CLI 単体の機能は [q-cli-docs](https://github.com/kamogashira-sys/q-cli-docs) を参照してください
+- 公式は、Crew API key を作った後にこのページのリンクを Kiro CLI に渡すとセットアップを任せられると書いています（公式 18行）。これは Crew のマシンを設定する使い方で、Shared Crew を開く操作ではありません。Kiro CLI 単体の機能は [q-cli-docs](https://github.com/kamogashira-sys/q-cli-docs) を参照してください
+- 公式 `shared-crews/` と `shared-crew.md` には、Kiro CLI や Kiro IDE から Shared Crew を開く方法の記述がありません。開く側として書かれているのは Kiro Crew のデスクトップアプリです（ブラウザについては[ブラウザで開けるか（未確認）](#ブラウザで開けるか未確認)）。記述がないことは、できないことの明記ではありません。本サイトは、できる・できないを断定しません
+- 名前が似た機能に、画面（ダッシュボード）なしで動かす `kirocrew gateway --headless` と `kirocrew chat --headless` があります（CHANGELOG.md v0.14.0節「Kiro Crew without a dashboard」85-89行）。CHANGELOG はどちらも、その PC で Gateway を起動する機能、またはローカルの Gateway でチャットを実行する機能として書いており、Shared Crew に接続する用途の記述はありません。詳細は [11_interfaces.md の「Crew API とヘッドレスの Gateway」](11_interfaces.md#crew-api-とヘッドレスの-gateway)を参照してください。Kiro CLI のヘッドレス実行は Kiro CLI 単体の別の機能です（[q-cli-docs](https://github.com/kamogashira-sys/q-cli-docs)）
 
 ## 未確認事項
 
 - **帰属表示と preview**: AWS Console 経由の Shared Kiro Crew で、手順7の帰属表示が Shared Crew preview のオン・オフに左右されるかは未確認です（上の食い違い。確定には `src/` の解析が要り、今回の承認範囲（S12）の外です）
 - **アクセスが終わるまでの時間と heartbeat の間隔**: Users タブから外した人のアクセスが「5分以内」に終わる仕組み（公式 116行）と、heartbeat が毎分という間隔（公式 104行）は、リポジトリの `docs/` に対応する記述が見つからず未確認です
+- **ブラウザで開く経路の対象**: 仕様書が書く relay の Crew をブラウザのタブで開く経路（`shared-crew.md` 2209-2217行）が、AWS Console で作る Shared Kiro Crew にも当てはまるかは未確認です（[ブラウザで開けるか（未確認）](#ブラウザで開けるか未確認)）
+- **Kiro CLI・Kiro IDE から開けるか**: 公式・仕様書に記述がなく、未確認です
 - **`tunnel.relay_lease_*` の既定値と検証**: `modules/config.md` に記載が無く、`platform-context.md` の記述を超える既定値と検証の詳細は未確認です
 - **公式だけが出典の事項**: IAM Identity Center が必須であること、credit pool・seat、AWS Console の画面（Create crew・Other hosts・Users・Health）、Crew の名前の規則、ファイアウォールの名前と `on.aws` への移行、EC2 の推奨サイズは、リポジトリに対応する記述が見つからず、リポジトリ側の裏付けは未確認です
 - **課金と charge**: 公式の課金（Crew・AWS アカウント）と `shared-crew.md` 9行の charge が同じものかは未確認です

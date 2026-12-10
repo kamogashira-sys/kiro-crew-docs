@@ -53,7 +53,8 @@ Kiro Crew は **OSS であり、一次情報がリポジトリ（GitHub `kirodot
 | 削除済み・移行専用の仕様書 | 既に存在しない機能の記録 |
 | `## [Unreleased]` | 未リリース（固定版では節自体が存在しない。復活時に備え除外方針を維持） |
 | プレリリース（`-insider.N`・`-rc.N`） | 安定版のみを版番号として扱う |
-| `kiro.dev/llms.txt`・`kiro.dev/changelog/crew/` | どちらも Crew の記述がある（`llms.txt` に `## Crew` 節、`changelog/crew/` に版系列ページとパッチ版ページ。取得ごとの実測は [公式ドキュメント構造](../kiro-crew-docs/00_information/02_official-docs-structure.md) を正本とする）。一次情報ヒエラルキーのどこに置くかが未決定（UPDATE_GUIDE §3.2）のため、版・日付の正本にも、公式ページの URL 網羅の正本（sitemap）にもしない |
+| `kiro.dev/llms.txt` | 公式ドキュメントの索引。公式ページの URL と件数の正本は sitemap とする（UPDATE_GUIDE §3.2） |
+| `kiro.dev/changelog/crew/` を版・日付・変更内容の正本にすること | 参考として、日付を CHANGELOG・Release と並べた第3の系統で併記するだけにする（UPDATE_GUIDE §3.2）。取得ごとの実測は [公式ドキュメント構造](../kiro-crew-docs/00_information/02_official-docs-structure.md) |
 
 ### 公式 docs 取得時の注意
 

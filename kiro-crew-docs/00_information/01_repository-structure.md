@@ -33,7 +33,7 @@
 
 > 検算（v0.14.3 タグ）: 108＋317＋56＋26＋42＋19＋7＋7＋6＋2＋1＋317＋1＝**909**。
 >
-> 決定記録の扱い: v0.14.3 対応では、依頼者が承認した Shared Crew の新ページの構成案に従い、[01_features/19_shared-crew.md](../01_features/19_shared-crew.md) が決定記録2件（`2026-11-22-a-crew-several-people-use-is-a-shared-crew.md`・`2026-11-01-shared-crews-give-each-person-one-role.md`）を、呼称と、現行の挙動としては扱わない将来のロールの記述として引いています。`docs/decisions/` 全体を出典にするかどうかは、引き続き人の判断事項です。
+> 決定記録の扱い: v0.14.3 対応では、依頼者が承認した Shared Crew の新ページの構成案に従い、[01_features/19_shared-crew.md](../01_features/19_shared-crew.md) が決定記録2件（`2026-11-22-a-crew-several-people-use-is-a-shared-crew.md`・`2026-11-01-shared-crews-give-each-person-one-role.md`）を、呼称と、現行の挙動としては扱わない将来のロールの記述として引いています。その後、依頼者の決定（2026-12-10）で、`docs/decisions/` は条件付きで出典にすることになりました（用途は呼称・理由・意図に限り、挙動の根拠にしない。引用前に `Supersedes:` で置き換えられていないかを確かめる。手順書 §3.5・[03_information-sources.md](03_information-sources.md)）。
 >
 > **出典**: <https://github.com/kirodotdev/KiroCrew/tree/v0.14.3/docs>
 > （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3。v0.14.1 タグの件数は commit `1a3278d`、v0.14.2 タグの件数は commit `1fc2f30`）
@@ -84,7 +84,7 @@
 > **出典**: <https://github.com/kirodotdev/KiroCrew/tree/v0.12.2/docs>
 > （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 >
-> 上表の `docs/request-for-change/`・`docs/decisions/` の増加は件数の記録です。RFC は設計提案と決定の記録であり、本サイトは出典にしません（[03_information-sources.md](03_information-sources.md)）。`docs/decisions/` を出典にするかどうかは人の判断事項のため、今回の版更新でもいずれの決定記録も出典にしていません。
+> 上表の `docs/request-for-change/`・`docs/decisions/` の増加は件数の記録です。RFC は設計提案と決定の記録であり、本サイトは出典にしません（[03_information-sources.md](03_information-sources.md)）。当時は `docs/decisions/` を出典にするかどうかが未決定だったため、この版更新ではいずれの決定記録も出典にしていません（2026-12-10 に条件付きで出典にすると決定。[03_information-sources.md](03_information-sources.md)）。
 >
 > `docs/system-specs/modules/shared-crew.md`（冒頭の見出しは「Shared Crew」）は v0.11.1 タグに存在しない新規ファイルです。`docs/architecture/agent-mcp-and-skill-reach.md` は、Crew が書く4つのエージェントがそれぞれどの MCP サーバーとスキルを持つかを扱う文書です（冒頭の記述）。
 
@@ -106,7 +106,7 @@
 >
 > 途中の版の `docs/` 配下の件数は、v0.10.0 タグが388ファイル、v0.11.0 タグが429ファイルです。v0.11.1 タグの件数は v0.11.0 タグと同じです。
 >
-> 上表の `docs/request-for-change/`・`docs/decisions/` の増加は件数の記録です。RFC は設計提案と決定の記録であり、本サイトは出典にしません（[03_information-sources.md](03_information-sources.md)）。`docs/decisions/` を出典にするかどうかは人の判断事項のため、今回の版更新ではいずれの決定記録も出典にしていません。
+> 上表の `docs/request-for-change/`・`docs/decisions/` の増加は件数の記録です。RFC は設計提案と決定の記録であり、本サイトは出典にしません（[03_information-sources.md](03_information-sources.md)）。当時は `docs/decisions/` を出典にするかどうかが未決定だったため、この版更新ではいずれの決定記録も出典にしていません（2026-12-10 に条件付きで出典にすると決定。[03_information-sources.md](03_information-sources.md)）。
 
 ## docs/配下の内訳
 
@@ -125,7 +125,7 @@
 | `docs/build/` | 6 | ビルド・リリース手順。**原則解説対象外だが、`release.md`・`changelog.md` はリリース運用の一次情報として参照する** |
 | `docs/blog/` | 2 | 補助 |
 | `docs/feature-map/` | 1 | 機能とUI面の対応表 |
-| `docs/decisions/` | 317 | **v0.7.2 タグには無く、v0.8.0 タグ以降にあるディレクトリ**（v0.8.0 タグで3件、v0.9.0 タグで7件、v0.10.0 タグで20件、v0.11.0 タグ・v0.11.1 タグで30件、v0.12.2 タグで67件、v0.14.0 タグで309件、v0.14.1 タグで311件、v0.14.2 タグで315件、v0.14.3 タグで317件）。チームの人が下したプロダクト・設計上の決定の記録で、`README.md` 1件＋決定記録316件（v0.14.0 タグは決定記録308件、v0.12.2 タグは66件）。1決定1ファイル（`YYYY-MM-DD-<slug>.md`）で、記録済みのエントリは編集・改名・削除されない（`docs/decisions/README.md` 22・25行）。v0.9.0 タグの7件は v0.12.2 タグでも内容が変わっていません。一方、v0.11.1 タグにあった決定記録29件のうち1件（`README.md` の索引も更新されている）（`2026-10-27-a-crewmate-the-person-created-is-listed-with-an-empty-chat.md`）は v0.12.2 タグで内容が変わっています（下の「未確認事項」）。**`docs/decisions/` 全体を出典にするかどうかは人の判断事項です。v0.14.3 対応では、依頼者が承認した構成案に従い [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) が決定記録2件を引いています（上の「[v0.14.3 での変更](#v0143-での変更)」の「決定記録の扱い」）。それ以外の決定記録は出典にしていません** |
+| `docs/decisions/` | 317 | **v0.7.2 タグには無く、v0.8.0 タグ以降にあるディレクトリ**（v0.8.0 タグで3件、v0.9.0 タグで7件、v0.10.0 タグで20件、v0.11.0 タグ・v0.11.1 タグで30件、v0.12.2 タグで67件、v0.14.0 タグで309件、v0.14.1 タグで311件、v0.14.2 タグで315件、v0.14.3 タグで317件）。チームの人が下したプロダクト・設計上の決定の記録で、`README.md` 1件＋決定記録316件（v0.14.0 タグは決定記録308件、v0.12.2 タグは66件）。1決定1ファイル（`YYYY-MM-DD-<slug>.md`）で、記録済みのエントリは編集・改名・削除されない（`docs/decisions/README.md` 22・25行）。v0.9.0 タグの7件は v0.12.2 タグでも内容が変わっていません。一方、v0.11.1 タグにあった決定記録29件のうち1件（`README.md` の索引も更新されている）（`2026-10-27-a-crewmate-the-person-created-is-listed-with-an-empty-chat.md`）は v0.12.2 タグで内容が変わっています（下の「未確認事項」）。**`docs/decisions/` は条件付きで出典にします**（依頼者の決定、2026-12-10。用途は呼称・理由・意図に限り、挙動の根拠にしない。[03_information-sources.md](03_information-sources.md)）。引いている決定記録は [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) の2件です（上の「[v0.14.3 での変更](#v0143-での変更)」の「決定記録の扱い」） |
 | `docs/`直下 | 1 | `README.md`（索引） |
 
 > 検算（v0.12.2 タグ）: 108＋197＋33＋24＋40＋15＋7＋7＋6＋2＋1＋67＋1＝**508**。v0.11.1 タグとの差は新規79件・削除0件（429＋79＝508）で、内訳は RFC 36・`docs/decisions/` 37・`docs/guides/` 3・`docs/architecture/` 1・`docs/ci/` 1・`docs/system-specs/` 1 です。

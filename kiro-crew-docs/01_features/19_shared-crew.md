@@ -26,7 +26,7 @@
 （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**（MCP のガバナンス）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/guides/enterprise-mcp-governance.md>
 （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
-**出典**（決定記録2件。依頼者が承認した構成案に従って引用）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-22-a-crew-several-people-use-is-a-shared-crew.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-01-shared-crews-give-each-person-one-role.md>
+**出典**（決定記録2件。呼称と意図だけに使う。手順書 §3.5 の条件で引用し、v0.14.3 の `docs/decisions/` にこれらを置き換えた記録が無いことを確認）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-22-a-crew-several-people-use-is-a-shared-crew.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/decisions/2026-11-01-shared-crews-give-each-person-one-role.md>
 （参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 本ページの「公式 N行」は `shared-crews/` の `.md` companion（固定時点の取得分）の行番号、「`shared-crew.md` N行」などは v0.14.3 タグのファイルの行番号です。

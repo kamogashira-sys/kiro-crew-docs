@@ -1,6 +1,6 @@
 # 02_update — 更新履歴
 
-Kiro Crew の更新履歴です。**`kiro.dev/changelog/crew/` は存在しない**ため、GitHub CHANGELOG.md と Releases が唯一の一次情報です。
+Kiro Crew の更新履歴です。版ごとの変更点と日付の正本は、GitHub の CHANGELOG.md と Releases です。kiro.dev にも Crew の changelog（`kiro.dev/changelog/crew/`）がありますが、一次情報ヒエラルキーのどこに置くかを本サイトは決めていないため、版・日付の正本にしていません（kiro.dev 側の日付との対応は [00_information/02_official-docs-structure.md](../00_information/02_official-docs-structure.md#changelogcrew-の実在)）。本ページは以前「`kiro.dev/changelog/crew/` は存在しない」と記載していました。
 
 ## このセクションのページ
 

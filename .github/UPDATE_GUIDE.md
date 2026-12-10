@@ -29,7 +29,7 @@ Kiro Crew（OSS）の公式サイト・リポジトリの更新に、推測ゼ�
 
 - **OSS** であり、一次情報がリポジトリ（GitHub `kirodotdev/KiroCrew`）と公式サイト（`kiro.dev/docs/crew/`）の二重構造
 - 版番号あり（`vX.Y.Z`）
-- 版ごとの変更点の一次情報は GitHub の `CHANGELOG.md` と Releases。kiro.dev の `changelog/crew/` の扱いは §3.2 の確認方法に従う
+- 版ごとの変更点の一次情報は GitHub の `CHANGELOG.md` と Releases。kiro.dev の `changelog/crew/` は参考（日付の第3系統）として扱う（§3.2）
 - main ブランチが日次で動く
 - 提供形態が複数ある（デスクトップアプリ／ワンライナー／Docker／ソース）
 - OS で機能差がある（Windows に `not yet` の項目がある）
@@ -78,19 +78,20 @@ Kiro Crew（OSS）の公式サイト・リポジトリの更新に、推測ゼ�
 - 削除済み・移行専用の仕様書（`post-launch-removals.md` 等。冒頭に `removed`／`no longer exist`／`legacy`／`deprecated` の断りがあるもの）。版によって同名ファイルの性質が変わるため、固定版の本文で断りの有無を確認する。現行の判定はモジュール台帳 [`ledgers/modules.md`](../scripts/kiro-crew-docs/ledgers/modules.md)
 - `## [Unreleased]`（固定版に節があるかを毎回確認する。復活した場合に備えて除外方針は維持する）
 - プレリリース（`-insider.N`・`-rc.N`）
+- kiro.dev の `llms.txt`（公式ドキュメントの索引。公式ページの URL と件数の正本は sitemap）
 
 > 公開文書側の正本は [00_information/03_information-sources.md](../kiro-crew-docs/00_information/03_information-sources.md) の「出典にしないもの」表です。本節と食い違ったら公開文書側を実測で再確認し、両方を同期します。
 
-**kiro.dev の `llms.txt` と `changelog/crew/` は、前提を置かずに毎回確認します。** 一次情報ヒエラルキーのどこに置くかは未決定（人の判断事項）です。
+**kiro.dev の `changelog/crew/` は参考として扱います**（依頼者の決定、2026-12-10）。版ごとの日付を、CHANGELOG 日付と Release 公開日に並べた第3の系統として併記するだけにし、版・日付の正本にも、変更内容の根拠にもしません。変更内容の根拠はタグ版 CHANGELOG と Release 本文です（§3 の順位4）。3系統の日付は裁定しません。
+
+版更新では、`changelog/crew/` に対象版・経由版の日付が載っているかを確かめ、載っていれば公開文書の日付の表に併記します（載っていない版は「載っていない」と書く）。
 
 ```bash
-# kiro.dev changelog/crew の有無（HTTP ステータス）と、系列ページの有無
+# kiro.dev changelog/crew の有無（HTTP ステータス）。版系列ページ（0-N/）とパッチ版ページ（0-N-M/）は URL を変えて同じように確かめる
 curl -sS -o /dev/null -w '%{http_code}\n' -A "Mozilla/5.0" "https://kiro.dev/changelog/crew/"
-# llms.txt に crew の言及があるか（行番号付き）
-curl -sS -A "Mozilla/5.0" "https://kiro.dev/llms.txt" | grep -n -i 'crew'
 ```
 
-公開文書の一部と `.github/WORKFLOW.md` には、これらについての前提を書いた箇所があります。確認結果が前提と異なる場合は PR 本文⑥（§15）に書き、前提の修正は版更新とは別の PR で行います（版更新 PR の差分を版更新に限定するため）。
+確認結果が公開文書の記述と異なる場合は PR 本文⑥（§15）に書き、公開文書の修正は版更新とは別の PR で行います（版更新 PR の差分を版更新に限定するため）。
 
 ### 3.3 Zenn 記事の位置づけ
 
@@ -99,6 +100,21 @@ curl -sS -A "Mozilla/5.0" "https://kiro.dev/llms.txt" | grep -n -i 'crew'
 ### 3.4 実機確認の位置づけ
 
 1〜7 で確定しない挙動にだけ使います。本サイトでは実機確認を必須にしません。
+
+### 3.5 `docs/decisions/`（決定記録）の位置づけ
+
+KiroCrew の `docs/decisions/` は、メンテナーが下した製品・設計上の決定を1件1ファイルで記録したもので、記録後は書き換えず、考えが変わったときは新しい記録が `Supersedes:` 行で古い記録を指します（`docs/decisions/README.md` の Rules）。次の条件で出典にしてよいことにします（依頼者の決定、2026-12-10）。
+
+- **用途は、呼称・理由（Why）・意図に限る。** 挙動・既定値・設定キー・件数の根拠にはしない。決定が実装されたとは限らないため、挙動は仕様書（順位1）で確かめ、仕様書に無ければ「決定記録にはあるが仕様書で確認できない」と書く
+- **引用する前に、置き換えられていないかを確かめる。** 対象版の `docs/decisions/` を引用するファイル名で grep し、それを指す `Supersedes:` 行が無いことを確認する。置き換えられていれば、置き換えた側の記録を読む
+
+```bash
+# <file> を置き換えた記録が無いこと（出力が空であること）
+grep -n 'Supersedes:.*<file>' <対象版の repo>/docs/decisions/*.md
+```
+
+- 出典行は他の GitHub 出典と同じ形式（参照日・commit・版）で書く
+- `docs/request-for-change/`（RFC）は、引き続き出典にしない（§3.2）
 
 ## 4. 日付・版番号・SHA・名称の正規化ルール
 
@@ -252,7 +268,7 @@ Star 数・Fork 数・コントリビューター数（日々変動）／コミ�
 ## 9. Kiro Crew 固有の制約（C-1〜C-7）
 
 1. 一次情報が「公式サイト」ではなく「OSS リポジトリ」
-2. kiro.dev の `changelog/crew/` の扱いが未決定（§3.2 の確認方法で毎回確認する）
+2. kiro.dev にも Crew の changelog（`changelog/crew/`）があるが、版・日付の正本にしない（§3.2。日付の第3系統として併記するだけ）
 3. 版番号の日付が2系統で食い違う
 4. リポジトリに Kiro CLI のリファレンスが同梱されている（スコープ境界必須）
 5. main ブランチが日次で動く（参照時点の記録必須）

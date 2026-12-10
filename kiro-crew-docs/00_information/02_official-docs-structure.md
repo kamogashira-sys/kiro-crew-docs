@@ -150,7 +150,7 @@ kiro.dev には Crew 用の changelog パスがあります（2026-11-17 に `cu
 - 版系列ページには版ごとのエントリと日付が載ります（ページ上の日付は英語形式の表記で、以下は ISO 形式に直して書きます）。`changelog/crew/` では 0.12.0 のエントリ（見出し「Bots for Everyone and a Browser You Can Take Over」）が 2026-11-05、0.12.1 が 2026-11-10（Latest Patches）、`changelog/crew/0-11/` では 0.11.0 が 2026-10-30、0.11.2 が 2026-11-04、0.11.1 が 2026-10-31 です
 - 2026-11-17 取得時点では、`changelog/crew/0-12/` の本文に `0.12.2` の文字列はありませんでした（`0.12.0` と `0.12.1` のみ）。v0.14.0 対応時の再確認では、同ページの本文に `0.12.2` の文字列があります
 
-本サイトは、`changelog/crew/` を一次情報ヒエラルキーのどこに置くかを決めていません（人の判断事項。手順書 §3.2）。版と日付の正本は引き続き GitHub の `CHANGELOG.md` と Releases です。kiro.dev 側の日付との対応は次のとおりで、**3系統の日付を併記するだけで、裁定しません**。
+本サイトは、`changelog/crew/` を参考として扱います（依頼者の決定、2026-12-10。手順書 §3.2）。版と日付の正本、変更内容の根拠は、GitHub の `CHANGELOG.md` と Releases です。kiro.dev 側の日付との対応は次のとおりで、**3系統の日付を併記するだけで、裁定しません**。
 
 | 版 | kiro.dev `changelog/crew/` | `CHANGELOG.md` の版節 | GitHub Release 公開日 |
 |---|---|---|---|
@@ -170,7 +170,7 @@ kiro.dev には Crew 用の changelog パスがあります（2026-11-17 に `cu
 
 ## `llms.txt` の Crew 節
 
-<https://kiro.dev/llms.txt>（2026-11-17 取得）の166行（v0.14.0 対応時点の 2026-12-01 取得では181行）に `## Crew` 節があり、`kiro.dev/docs/crew` 配下の54URLが載っています。v0.14.0 対応時点では、この54URLの集合は sitemap の英語 `docs/crew/` 54URLと一致していました。v0.14.3 対応時点（2026-12-10 取得、406行）では、`## Crew` 節（181-239行）の URL は `shared-crews` を含む54件で、`docs/crew/troubleshooting` は `## Optional` 節（382行）にあります。ファイル全体の `kiro.dev/docs/crew` の URL は55件で、sitemap の55件と一致します。`changelog/crew` の URL は `llms.txt` に載っていません。本ページは以前「`llms.txt` に crew の言及が0件」と記載していました（詳細は [03_information-sources.md](03_information-sources.md)）。
+<https://kiro.dev/llms.txt>（2026-11-17 取得）の166行（v0.14.0 対応時点の 2026-12-01 取得では181行）に `## Crew` 節があり、`kiro.dev/docs/crew` 配下の54URLが載っています。v0.14.0 対応時点では、この54URLの集合は sitemap の英語 `docs/crew/` 54URLと一致していました。v0.14.3 対応時点（2026-12-10 取得、406行）では、`## Crew` 節（181-239行）の URL は `shared-crews` を含む54件で、`docs/crew/troubleshooting` は `## Optional` 節（382行）にあります。ファイル全体の `kiro.dev/docs/crew` の URL は55件で、sitemap の55件と一致します。`changelog/crew` の URL は `llms.txt` に載っていません。本ページは以前「`llms.txt` に crew の言及が0件」と記載していました（詳細は [03_information-sources.md](03_information-sources.md)）。本サイトは `llms.txt` を出典にしません（依頼者の決定、2026-12-10。手順書 §3.2）。公式ページの URL と件数の正本は sitemap です。上の観測は記録として残します。
 
 > **出典**: <https://kiro.dev/llms.txt>（参照: 2026-11-17）
 
@@ -180,7 +180,6 @@ kiro.dev には Crew 用の changelog パスがあります（2026-11-17 に `cu
 
 ## 未確認事項
 
-- `changelog/crew/` を一次情報ヒエラルキーのどこに置くか（人の判断事項。手順書 §3.2）
 - kiro.dev `changelog/crew/` の日付と、GitHub の `CHANGELOG.md`・Release の日付が版によって異なる理由（0.11.0 は kiro.dev が Oct 30、`CHANGELOG.md` が 2026-10-24、Release が 2026-10-30。理由は一次情報に説明が見つかっていません）
 - `changelog/crew/0-12/` に 0.12.2 が載っていない理由（2026-11-17 取得時点）
 

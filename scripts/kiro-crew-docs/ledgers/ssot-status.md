@@ -62,7 +62,6 @@ v0.14.3 対応時点。出典間で食い違い、裁定しない。値は本フ
 | ハーネス数 | 公式 `features/agent-backends/` の表は9行（MiMo Code を含む）。`harness-parity.md` 35行は12（GitHub Copilot CLI・Strands・Google Antigravity を含む）。`agent-host-contract.md` の記述も出典内で異なる |
 | Cron のタイムゾーン既定 | 公式 `features/cron/` は、設定のタイムゾーンがなければ UTC。`learn-cron-dashboard.md`・CHANGELOG v0.12.0節は、ジョブ・設定にゾーンがなければコンピュータ（ホスト）のゾーン（検出できなければ UTC） |
 | `file-delivery` | v0.11.1 の `docs/`（`cli.md`・`security.md`・`messaging.md`・`feature-map/README.md`）にあった `kirocrew file-delivery approve` の記述が、v0.12.2 の `docs/` に無い。公式 `security/` ページと CHANGELOG の過去の版の節には残る。コマンドの存否は一次情報から判断できない |
-| 公式 `changelog/crew/` と `llms.txt` の位置づけ | `kiro.dev/changelog/crew/` は HTTP 200 で版系列ページ（v0.14.3 対応時点の sitemap は 0-1〜0-14 とパッチ版ごとの 0-14-1・0-14-2 の計18件）がある。`llms.txt` に Crew 節（181行。v0.14.3 対応時点は `shared-crews` を含む54 URL で、`troubleshooting` は Optional 節）がある。一次情報ヒエラルキーのどこに置くかは人の判断事項（手順書 §3.2） |
 | `docs/decisions/` の変更 | `docs/decisions/README.md` は記録済みのエントリを編集しないと規定するが、v0.11.1 の決定記録29件のうち1件が v0.12.2 で内容が変わっている（`README.md` の索引も変わっている）。理由は未確認 |
 | Remote Crew の既定（`instances.enabled`） | 公式 `features/multi-instance/` は既定オフ（Opt-in）。CHANGELOG 0.14.0節 56-58行・`config.md` 970行は既定オン |
 | Bot のセッションを自分の Sessions 一覧に出すか | 公式 `bots/how-bots-work/`・`bots/manage-bots/` は既定オフ。CHANGELOG 0.14.0節 100行・`crew-mode.md` 2960-2975行は既定オン |
@@ -123,6 +122,8 @@ v0.14.3 対応時点。出典間で食い違い、裁定しない。値は本フ
 | MCP の画面の導線（公式側） | v0.14.0 対応（v0.14.3 で確認・本文を訂正） | 公式 `capabilities/mcp-tools/` 15行が 0.13.0 以降の Customize → MCP Servers を記述。仕様書 `mcp.md` 1284行の呼び名との差は継続 |
 | LTS のリポジトリ側の記述 | v0.14.0 対応（v0.14.3 で本文を訂正） | `install.md` 179・717行、README 372行、`harness-parity.md` 81・83行、`docs/build/release.md` 1728行に LTS の記述がある |
 | kiro.dev の 0.13.0 の日付 | v0.14.3 対応 | `changelog/crew/0-13/` の本文で 2026-11-19 と確認（2026-12-10 取得） |
+| 公式 `changelog/crew/` と `llms.txt` の位置づけ（人の判断事項） | 2026-12-10（依頼者の決定。版更新とは別の PR） | `changelog/crew/` は参考として、版ごとの日付を CHANGELOG・Release と並べた第3の系統で併記するだけにする。`llms.txt` は出典にしない（公式ページの URL と件数の正本は sitemap）。手順書 §3.2 |
+| `docs/decisions/` を出典にするか（人の判断事項） | 2026-12-10（依頼者の決定。版更新とは別の PR） | 条件付きで出典にする。用途は呼称・理由・意図に限り、挙動・既定値の根拠にしない。引用前に `Supersedes:` で置き換えられていないかを確かめる。手順書 §3.5 |
 
 解消済みの食い違いを併記し続けない（`.github/UPDATE_GUIDE.md` §18）。
 

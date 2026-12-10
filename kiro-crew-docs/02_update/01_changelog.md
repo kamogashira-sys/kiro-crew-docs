@@ -3,14 +3,17 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
-（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**: <https://github.com/kirodotdev/KiroCrew/releases>
-（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ---
 
 ## 📑 このページの内容
 
+- [v0.14.3](#v0143)
+- [v0.14.2](#v0142)
+- [v0.14.1](#v0141)
 - [v0.14.0](#v0140)
 - [v0.13.1](#v0131)
 - [v0.13.0](#v0130)
@@ -39,7 +42,110 @@
 
 ---
 
-> このページは **v0.1.2〜v0.14.0** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+> このページは **v0.1.2〜v0.14.3** をCHANGELOG.mdに版節があるもの（v0.11.2 は v0.11.2 タグの CHANGELOG.md と Release 本文）から要約しています。CHANGELOG.mdは開発者向けの詳細記述（PR番号付き・1項目10行超）のため、そのまま転記せず、利用者に影響する変更に絞っています。
+
+### v0.14.3
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-12-06 |
+| GitHub Release 公開日 | 2026-12-07 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.14.3>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0143---2026-12-06>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+
+v0.14.3 の版節は v0.14.3 タグの `CHANGELOG.md` 5-18行にあり、`### Notable fixes` だけで「**Before you upgrade**」節はありません。2系統の日付は1日ずれています。本サイトは裁定せず、両方を記載します。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **ブラウザ**: エディションのサインインがバックグラウンドで完了できないとき、タブがブロックされたページで止まらずサインインページへ進む（11行）。`navigate` の応答待ちが5秒から10秒に（13行）
+  → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0141v0143-での変更)
+- **Amazon Ergo**: reasoning effort が使え、画像は送られず、コンテキストメーターが 1M トークンの窓を示す（15行）
+  → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0141v0143-での変更)
+- **MCP サーバー**: 1つのサーバーの失敗が全エージェントの MCP サーバーの同時起動数を下げなくなった（17行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0141v0143での変更)
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG の版節に開発者向けだけの項目: 0件
+
+### v0.14.2
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-12-04 |
+| GitHub Release 公開日 | 2026-12-05 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.14.2>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0142---2026-12-04>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+
+v0.14.2 の版節は v0.14.3 タグの `CHANGELOG.md` 19-46行にあり、`### Notable fixes` だけで「**Before you upgrade**」節はありません。2系統の日付は1日ずれています。本サイトは裁定せず、両方を記載します。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **ブラウザ**: エディションのサインインが、ページが組み立てるサインインのリンクや別ホストへのリダイレクトでも動き、失敗時はタブがサイト名とすべきことを示す。送信中の切断からの再接続、Windows の録画の停止（25・27行）
+  → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0141v0143-での変更) / [03_deployment/02_windows.md](../03_deployment/02_windows.md#v0141v0143での変更)
+- **チャットと MCP サーバー**: KAS で前のチャットが起動に失敗したサーバーを次のターンで再試行、kiro-cli の番号付きバックアップの削除（29行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0141v0143での変更)
+- **チャットの一覧と履歴**: 再起動で信頼済みのチャットが先頭に来なくなった。チャットの削除でアーカイブした履歴も消える（31行）
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#v0141v0143-での変更) / [01_features/03_chat.md](../01_features/03_chat.md#v0141v0143-での変更)
+- **エージェントのチャット**: すべてのシェルコマンドを拒否する agent ファイルを名指しする。ディスクに残るフォルダのサブエージェントの run を続けられる（33行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0141v0143での変更) / [01_features/06_autonomy.md](../01_features/06_autonomy.md#v0141v0143-での変更)
+- **Bots と Board**: Approvals 節でのエージェントファイルの修復ほか（35行）
+  → 詳細は [01_features/18_bots.md](../01_features/18_bots.md#v0141v0143-での変更)
+- **デスクトップアプリとダッシュボード**: `KIROCREW_BIND=0.0.0.0` での再起動後のサインイン、セキュリティの override カードの表示（37行）
+  → 詳細は [04_reference/02_configuration-keys.md](../04_reference/02_configuration-keys.md#v0141v0143での変更) / [01_features/09_security.md](../01_features/09_security.md#v0141v0143での変更)
+- **Company SSO と Shared Crew**: Company SSO のフォームは成功したサインインの URL と Region だけを覚える。Fair admission の「Concurrent tasks, whole Crew」を 0 にすると Crew 全体の上限が外れる（39行）
+  → 詳細は [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0141v0143での変更) / [01_features/19_shared-crew.md](../01_features/19_shared-crew.md#v0142-での変更)
+- **Discover と Spend**: 長いレジストリでもすべての App のアイコンと詳細、Spend の Bots（41行）
+  → 詳細は [01_features/10_apps.md](../01_features/10_apps.md#v0141v0143での変更) / [01_features/18_bots.md](../01_features/18_bots.md#v0141v0143-での変更)
+- **シェルコマンドと AWS アクセス**: 長い値を含む単純なローカルのファイル操作の行を拒否しない。AWS 認証情報を提供しないホストでの案内（43行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0141v0143での変更)
+- **スケジュールされたスクリプトと Knowledge**: スクリプトの cron が開いたセッションを閉じられる。抽出できなかったファイルを Knowledge が1回読み直す（45行）
+  → 詳細は [01_features/06_autonomy.md](../01_features/06_autonomy.md#v0141v0143-での変更) / [01_features/05_knowledge-library.md](../01_features/05_knowledge-library.md#v0141v0143での変更)
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG の版節に開発者向けだけの項目: 0件
+
+### v0.14.1
+
+| 日付系統 | 値 |
+|---------|-----|
+| CHANGELOG.md | 2026-12-02 |
+| GitHub Release 公開日 | 2026-12-02 |
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/releases/tag/v0.14.1>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md#0141---2026-12-02>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+
+v0.14.1 の版節は v0.14.3 タグの `CHANGELOG.md` 47-62行にあり、`### Notable fixes` だけで「**Before you upgrade**」節はありません。2系統の日付は同じ日です。
+
+#### 利用者に影響する変更（C-L1/C-L2）
+
+- **チャットと MCP サーバー**: KAS の新しいチャットがスリープ時間を数えず、`waitForReady` のサーバーを先に起動する。MCP gateway daemon の再起動の繰り返しの解消、enterprise のホストでの stdio サーバーの共有（53行）
+  → 詳細は [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md#v0141v0143での変更) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0141v0143-での変更)
+- **エージェントと Bots**: KAS で kiro-cli の AWS ツールの allow ルールが他の権限ルールを無効にしない。Add abilities でのコピー（55行）
+  → 詳細は [01_features/09_security.md](../01_features/09_security.md#v0141v0143での変更) / [01_features/18_bots.md](../01_features/18_bots.md#v0141v0143-での変更)
+- **Gateway と run**: ベクトルの比較の CPU、承認が得られない無人の `kirocrew run` が exit 1（57行）
+  → 詳細は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0141v0143での変更) / [01_features/06_autonomy.md](../01_features/06_autonomy.md#v0141v0143-での変更)
+- **ブラウザ**: Windows の Automatic で Edge を試す。エディションのサインインのリダイレクト（59行）
+  → 詳細は [01_features/13_computer-and-browser.md](../01_features/13_computer-and-browser.md#v0141v0143-での変更)
+- **Claude Code ハーネスとリモート crew**: ブラウザのライブビューのカード、停止したマシンの案内（61行）
+  → 詳細は [01_features/15_agent-backends.md](../01_features/15_agent-backends.md#v0141v0143-での変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0141v0143での変更)
+
+#### 開発者向け変更（C-L3・件数のみ）
+
+- CHANGELOG の版節に開発者向けだけの項目: 0件
+
+#### Shared Kiro Crew（公式の新ページ）について
+
+公式の新ページ `shared-crews/`（Page updated 2026-12-02）は、v0.14.1〜v0.14.3 の CHANGELOG の版節ではなく、公式サイトに加わったページです。本サイトは [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を設けました。
 
 ### v0.14.0
 
@@ -77,7 +183,7 @@ v0.14.0 の版節は v0.14.0 タグの `CHANGELOG.md` 5-218行にあります。
   → 詳細は [01_features/10_apps.md](../01_features/10_apps.md) / [01_features/08_mcp-integration.md](../01_features/08_mcp-integration.md)
 - **更新・ハーネス**: 自動で入る更新、KAS 既定エンジン・Antigravity（62-67行・86-91行）
   → 詳細は [03_deployment/01_installation.md](../03_deployment/01_installation.md) / [01_features/15_agent-backends.md](../01_features/15_agent-backends.md)
-- **Preview（Feature Previews で有効にするもの）**: Remote dispatch・Session Environments・Shared Crew などは Preview のままです（159-163行）
+- **Preview（Feature Previews で有効にするもの）**: Remote dispatch・Session Environments・Shared Crew などは Preview のままです（159-163行）。Shared Crew は [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を参照（公式 `shared-crews/` は Preview に触れていません）
 
 #### 開発者向け変更（C-L3・件数のみ）
 
@@ -140,6 +246,7 @@ v0.13.0 の版節は 255-454行にあります。「**Before you upgrade**」節
 - **チャット・サイドバー・更新**: セッションの回答をサイドバーや DM から行う操作、更新の事前表示（265-310行）
   → 詳細は [01_features/03_chat.md](../01_features/03_chat.md#v0140-での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md)
 - **Preview**: 承認のチャットアプリへの橋渡し、Kiro Cloud Sessions、Shared Crew over AWS SSM など（412-421行）
+  → Shared Crew は [01_features/19_shared-crew.md](../01_features/19_shared-crew.md) を参照
 
 #### 開発者向け変更（C-L3・件数のみ）
 
@@ -272,7 +379,7 @@ v0.12.0 は機能追加を含む版です（CHANGELOG.md v0.12.0節 192-194行�
 - **デスクトップと CLI**: デスクトップアプリの「閉じた後もバックグラウンドで実行」を切れます。`kirocrew://chat?sid=<key>` と `kirocrew open` がセッションをデスクトップアプリで開きます。`kirocrew app update <name> --source <dir>`、`kirocrew knowledge stats`・`dedup` などの終了コード、ダッシュボードのビルドが失敗したときに再起動前に止まる更新が加わりました（CHANGELOG.md 296-306行）
   → 詳細は [04_reference/01_cli-commands.md](../04_reference/01_cli-commands.md#v0122での変更) / [03_deployment/01_installation.md](../03_deployment/01_installation.md#v0122での変更)
 - **プレビュー（Settings > Developer > Feature Previews。Preview）**: Ultra Mode（会議役が各タスクを専用のワーカーチャットに渡す）、Explore、Bot ごとのエージェントハーネス、Session Environments（`KIROCREW_DEV_MODE` も必要）、Shared Crew（所有者のみ。Gateway の再起動後に適用）、Remote dispatch（CHANGELOG.md 312-322行）
-  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120) / [01_features/17_workflows.md](../01_features/17_workflows.md#v0120-以降の変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更通知shared-crew)
+  → 詳細は [01_features/02_sessions.md](../01_features/02_sessions.md#preview-機能v0120) / [01_features/17_workflows.md](../01_features/17_workflows.md#v0120-以降の変更) / [03_deployment/03_running-24-7.md](../03_deployment/03_running-24-7.md#v0122での変更通知shared-crew) / [01_features/19_shared-crew.md](../01_features/19_shared-crew.md)
 - **性能**: ダッシュボードが多数のセッションのストリーム中も応答し、最初のメッセージの開始が早まりました。エンティティグラフと上限付きのトランスクリプトキャッシュでメモリ使用が減りました（CHANGELOG.md 308-310行）
 
 #### 既定値が変わったもの

@@ -8,27 +8,27 @@
 
 | 区分 | 版 | タグ commit |
 |---|---|---|
-| 現在の固定参照時点 | v0.14.0 | `648afb5` |
-| 前回の固定参照時点 | v0.12.2 | `b659923` |
+| 現在の固定参照時点 | v0.14.3 | `1001019` |
+| 前回の固定参照時点 | v0.14.0 | `648afb5` |
 
-固定参照時点の正本はルート `README.md` の「更新範囲と参照時点」。経由版は v0.13.0（`b8a44bd`）・v0.13.1（`e9178c0`）（`PIN.json` の `via`）。
+固定参照時点の正本はルート `README.md` の「更新範囲と参照時点」。経由版は v0.14.1（`1a3278d`）・v0.14.2（`1fc2f30`）（`PIN.json` の `via`）。v0.14.0 対応時点の経由版は v0.13.0（`b8a44bd`）・v0.13.1（`e9178c0`）。
 
 ## `[要検証]`
 
-v0.14.0 対応時点。**`[要検証]` の項目はありません。** S12（builtin App 数と `defaultEnabled`）は、依頼者の承認（`SRC_ANALYSIS: APPROVED`）のうえで v0.14.0 タグの `src/` を別に clone して実測し、確定しました（16件・`defaultEnabled: true` は0件。台帳 `builtin-apps.md`）。
+v0.14.3 対応時点。**`[要検証]` の項目はありません。** S12（builtin App 数と `defaultEnabled`）は、依頼者の承認（`SRC_ANALYSIS: APPROVED`。範囲は S12 だけ）のうえで v0.14.3 タグの `src/` を別に clone して実測し、確定しました（16件・`defaultEnabled: true` は0件で、v0.14.0 の一覧と全件一致。台帳 `builtin-apps.md`）。
 
 `src/` を出典とする値は、`fetch-snapshot.sh` が `src/` を取得しないため、承認（G1）を得て別に測るまで `[要検証]` に戻る（`.github/UPDATE_GUIDE.md` §7.1）。今回の解析範囲は S12 の `app.json`（`displayName`・`defaultEnabled`）だけで、`src/` を出典とする他の値（Memory V2 の実装、`kind_routing` の実際の挙動、`kirocrew-core` のツール完全一覧、`builtins/` から8件が無くなった経緯など）は、各ページの未確認事項に置いている。
 
 ## 未確定（両併記）
 
-v0.14.0 対応時点。出典間で食い違い、裁定しない。値は本ファイルに書かない（各ページと `04_reference/05_limits.md` を参照）。
+v0.14.3 対応時点。出典間で食い違い、裁定しない。値は本ファイルに書かない（各ページと `04_reference/05_limits.md` を参照）。
 
 ### 継続（前回までの項目）
 
 | ID・項目 | 食い違いの内容 |
 |---|---|
-| S3a 版の日付 | CHANGELOG 日付と Release 公開日（2系統）。CHANGELOG に版節がある22版中20版で食い違い、v0.11.1 と v0.12.0 のみ一致。v0.11.2 は v0.12.0 以降のタグの `CHANGELOG.md` に版節がなく、v0.11.2 タグ自身の `CHANGELOG.md` にだけ版節がある。理由は一次情報に記述がなく未確認 |
-| S11 拒否コマンドルール件数 | v0.14.0 の `security.md` 7498-7509行は件数を文書に書かず `GET /api/security/posture` で導出すると記述。CHANGELOG 0.14.0節は組み込みルール3件の追加を記述（総数ではない）。公式 security・hooks ページにも件数の記載がなく、確認できない。件数を現行値として書かない |
+| S3a 版の日付 | CHANGELOG 日付と Release 公開日（2系統）。CHANGELOG に版節がある25版中22版で食い違い、v0.11.1・v0.12.0・v0.14.1 のみ一致（v0.14.0 対応時点は22版中20版）。v0.11.2 は v0.12.0 以降のタグの `CHANGELOG.md` に版節がなく、v0.11.2 タグ自身の `CHANGELOG.md` にだけ版節がある。理由は一次情報に記述がなく未確認 |
+| S11 拒否コマンドルール件数 | v0.14.3 の `security.md` 7535-7546行（v0.14.0 の 7498-7509行と同じ内容）は件数を文書に書かず `GET /api/security/posture` で導出すると記述。CHANGELOG 0.14.0節は組み込みルール3件の追加を記述（総数ではない）。公式 security・hooks ページにも件数の記載がなく、確認できない。件数を現行値として書かない |
 | S13 メッセージングチャネル数 | 公式ページ（設定ガイド7・一覧10）・README（10）・仕様書（10）で数が異なる |
 | S24 コンテキストバジェット | 公式 memory ページ（約55Kトークン）とリポジトリの固定値（33,000文字）。`check-consistency.py` の `DUAL_NOTATION` で両併記を検査する |
 | S22 サンドボックスの呼称 | 公式 docs の `auto` と、内部ティアの `standard`。`check-consistency.py` の `DUAL_NOTATION` で検査する |
@@ -62,7 +62,7 @@ v0.14.0 対応時点。出典間で食い違い、裁定しない。値は本フ
 | ハーネス数 | 公式 `features/agent-backends/` の表は9行（MiMo Code を含む）。`harness-parity.md` 35行は12（GitHub Copilot CLI・Strands・Google Antigravity を含む）。`agent-host-contract.md` の記述も出典内で異なる |
 | Cron のタイムゾーン既定 | 公式 `features/cron/` は、設定のタイムゾーンがなければ UTC。`learn-cron-dashboard.md`・CHANGELOG v0.12.0節は、ジョブ・設定にゾーンがなければコンピュータ（ホスト）のゾーン（検出できなければ UTC） |
 | `file-delivery` | v0.11.1 の `docs/`（`cli.md`・`security.md`・`messaging.md`・`feature-map/README.md`）にあった `kirocrew file-delivery approve` の記述が、v0.12.2 の `docs/` に無い。公式 `security/` ページと CHANGELOG の過去の版の節には残る。コマンドの存否は一次情報から判断できない |
-| 公式 `changelog/crew/` と `llms.txt` の位置づけ | `kiro.dev/changelog/crew/` は HTTP 200 で版系列ページ（0-1〜0-13。v0.14.0 対応時点の sitemap）がある。`llms.txt` に Crew 節（181行・54 URL）がある。一次情報ヒエラルキーのどこに置くかは人の判断事項（手順書 §3.2） |
+| 公式 `changelog/crew/` と `llms.txt` の位置づけ | `kiro.dev/changelog/crew/` は HTTP 200 で版系列ページ（v0.14.3 対応時点の sitemap は 0-1〜0-14 とパッチ版ごとの 0-14-1・0-14-2 の計18件）がある。`llms.txt` に Crew 節（181行。v0.14.3 対応時点は `shared-crews` を含む54 URL で、`troubleshooting` は Optional 節）がある。一次情報ヒエラルキーのどこに置くかは人の判断事項（手順書 §3.2） |
 | `docs/decisions/` の変更 | `docs/decisions/README.md` は記録済みのエントリを編集しないと規定するが、v0.11.1 の決定記録29件のうち1件が v0.12.2 で内容が変わっている（`README.md` の索引も変わっている）。理由は未確認 |
 | Remote Crew の既定（`instances.enabled`） | 公式 `features/multi-instance/` は既定オフ（Opt-in）。CHANGELOG 0.14.0節 56-58行・`config.md` 970行は既定オン |
 | Bot のセッションを自分の Sessions 一覧に出すか | 公式 `bots/how-bots-work/`・`bots/manage-bots/` は既定オフ。CHANGELOG 0.14.0節 100行・`crew-mode.md` 2960-2975行は既定オン |
@@ -76,6 +76,19 @@ v0.14.0 対応時点。出典間で食い違い、裁定しない。値は本フ
 | LTS ビルドの呼称（enterprise ビルドとの対応） | v0.12.2 の `computer-use.md` は enterprise ビルド、v0.14.0 は LTS ビルド。同じものを指すかは一次情報に記述がなく未確認 |
 | Slack の再起動が必要なチャネル設定 | 公式 `configuration/` は Slack のスラッシュコマンドに「Changes need a restart」。`messaging.md` 1286-1295行は例外が2つで `slack.command` は live |
 | 公式 CLI リファレンスと `cli.md` | `memory forget --file`・`memory import-text`・`usage`・`resume` などを公式 cli-reference（Page updated 2026-11-18）が載せない |
+
+### 新規（v0.14.3 対応で追加）
+
+| ID・項目 | 食い違いの内容 |
+|---|---|
+| Shared Crew の呼称（§2.1 ③） | 公式 `shared-crews/` の「Shared Kiro Crew」、リポジトリの「Shared Crew」（決定記録 2026-11-22）、内部の型 `TEAM`・`relay_team` |
+| Shared Crew の帰属表示の表示条件 | 公式 `shared-crews/` 120-128行は Preview の条件を書かない。`shared-crew.md` 443-463行は Shared Crew preview がオンのときだけ |
+| Shared Crew の承認・質問カード | 公式 `configuration/` 206行は所有者に残る。`shared-crew.md` 664-666行は参加者のソケットが所有者向けの通知をすべて受け取る |
+| Shared Crew に入れる人を決める仕組み | 公式 `shared-crews/` は AWS Console の Users タブ。`shared-crew.md` 12-23行は Tailscale が唯一の権限者（同 433・795-797行は relay の経路も記述） |
+| `KIROCREW_TELEMETRY` と送出 | `metrics.md` 234-238行はローカル収集だけ。同 2952-2958行と `telemetry-otlp-export.md` 19行は自分のコレクターへの送出の明示的な有効化の1つ |
+| `browser.credentials.domains` の範囲 | 公式 `features/browser/` 101行はサインインを使えるドメイン。`browser.md` 465-466・637-638行は一括の cookie だけを絞り、1つのオリジンへのサインインは絞らない |
+| `dashboard.shared_crew.crew_concurrency` の `0` の意味（§2.1 ②） | `shared-crew.md` 1661行（v0.14.2 で変更）と CHANGELOG 0.14.2節 39行は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。`config.md` 1830-1831行（v0.14.0 から同一）は `0`（auto）を自動の Crew の幅に対して解決する |
+| Gateway の BLAS 1 スレッド化の範囲 | CHANGELOG 0.14.1節 57行は Linux のコア数の多いマシン。`cli.md` 2007-2031行はプラットフォームを限定しない |
 
 ## 解消済み
 
@@ -105,6 +118,11 @@ v0.14.0 対応時点。出典間で食い違い、裁定しない。値は本フ
 | `knowledge.max_ingest_file_mb` の仕様書の記述 | v0.14.0 対応 | `knowledge.md` 354行・`learn-cron-dashboard.md` 6926-6927行に記述がある |
 | 「自分自身に応答する会話は1時間に90ターン」の設定 | v0.14.0 対応 | `messaging.md` 822-836行に記述がある（v0.12.2 の `messaging.md` にも同じ節があり、前回までの「見つからない」は誤り） |
 | enterprise ビルドが公開されているか | v0.14.0 対応 | 公式 `lts/` が LTS エディションを説明している |
+| Settings > Memory の画面の場所 | v0.14.3 対応 | 公式 `features/memory/`（Page updated 2026-12-07）282・314行が、0.14.0 以降を Settings → Memory、それより前を Settings → Overview の Memory カードと書き分けた（CHANGELOG・仕様書と一致） |
+| `telemetry.enabled` は「ローカルのみ」か（公式・README と仕様書・ガイド） | v0.14.0 対応（v0.14.3 で本サイトの残りの記述を訂正） | 公式 `configuration/` 192行・README 362-372行が公開ビルドの Kiro telemetry への送出を記述。「ローカルのみ」の記述は無い |
+| MCP の画面の導線（公式側） | v0.14.0 対応（v0.14.3 で確認・本文を訂正） | 公式 `capabilities/mcp-tools/` 15行が 0.13.0 以降の Customize → MCP Servers を記述。仕様書 `mcp.md` 1284行の呼び名との差は継続 |
+| LTS のリポジトリ側の記述 | v0.14.0 対応（v0.14.3 で本文を訂正） | `install.md` 179・717行、README 372行、`harness-parity.md` 81・83行、`docs/build/release.md` 1728行に LTS の記述がある |
+| kiro.dev の 0.13.0 の日付 | v0.14.3 対応 | `changelog/crew/0-13/` の本文で 2026-11-19 と確認（2026-12-10 取得） |
 
 解消済みの食い違いを併記し続けない（`.github/UPDATE_GUIDE.md` §18）。
 
@@ -116,16 +134,16 @@ v0.14.0 対応時点。出典間で食い違い、裁定しない。値は本フ
 
 ## 監視項目の現在値
 
-v0.14.0 対応時点。監視の頻度とリスクは `.github/UPDATE_GUIDE.md` §12。
+v0.14.3 対応時点。監視の頻度とリスクは `.github/UPDATE_GUIDE.md` §12。
 
 | 項目 | 現在値 |
 |---|---|
-| S11 拒否ルール件数 | 確認できない（上の表。v0.14.0 は組み込みルール3件の追加が CHANGELOG にあるが総数ではない） |
-| S12 builtin App 数と `defaultEnabled` | 16件・既定有効0件（v0.14.0 の `src/` 実測。台帳 `builtin-apps.md`） |
+| S11 拒否ルール件数 | 確認できない（上の表。v0.14.0 は組み込みルール3件の追加が CHANGELOG にあるが総数ではない。v0.14.2 の git/tar floor の変更はルールの追加・削除ではない） |
+| S12 builtin App 数と `defaultEnabled` | 16件・既定有効0件（v0.14.3 の `src/` 実測。v0.14.0 と同じ一覧。台帳 `builtin-apps.md`） |
 | S22 サンドボックス既定モード | `auto`（`config.md` 3860行） |
 | S23① 匿名利用テレメトリ | 送信フィールド5、既定オン（README 278-307行） |
 | S23② メトリクス／OTLP エクスポート | `telemetry.enabled` 既定オン（0.13.0 以降。ローカル記録。エクスポートは明示的な opt-in。`metrics.md` 7-8行。v0.12.2 までは既定 OFF） |
-| 既知ギャップ | v0.14.0 で11点（＋別枠のリソース上限。`security-deep-dive.md` 743-890行。v0.12.2 は9点） |
+| 既知ギャップ | 11点（＋別枠のリソース上限。`security-deep-dive.md` 743-890行。v0.14.0・v0.14.3 で同一ファイル。v0.12.2 は9点） |
 | Crew log | v0.8.0 から既定オン（`KIROCREW_CREW_LOG=0` で無効。`crew-log-core.md` 179行） |
 | `mcp.honour_auto_approve` | 既定オン（要再起動。v0.12.2 の `architecture/mcp.md` 223・462行。v0.14.0 では未再確認） |
 | 既定ハーネス | 新規インストールは KAS（`harness-parity.md`。公式ページは Kiro CLI。上の表） |

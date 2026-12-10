@@ -25,6 +25,7 @@
 - [`/side`（サイドカンバセーション）](#sideサイドカンバセーション)
 - [`@` メンションによるファイル添付](#-メンションによるファイル添付)
 - [テーマ](#テーマ)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -104,6 +105,16 @@
 ダッシュボードは完全にスキン変更可能です。**テーマ**は素のカラーパレットから、フル「experience pack」（フォント・サンドボックス化されたオーバーレイ・音声・ペルソナ）まで幅広く、Settings → Display の**1つのThemeドロップダウン**の裏に全スペクトルがあります。複数インストールして1つを選択する形式です。
 
 **テーマはKiroCrewのAppではなく、`useTheme`の上に構築された独立したサブシステムです。** `theme.json` は `"formatVersion": 1` を必須で宣言する必要があります。
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）で確認できたチャットの変更です。
+
+- **チャットを削除すると、アーカイブした履歴も消えます（v0.14.2）**: チャットの削除でアーカイブした履歴も消え、同じ名前の新しいチャットに古いチャットのメッセージが出なくなりました（CHANGELOG 0.14.2節 31行）。`history.md` 1096-1104行は、`delete_session` がセッションの JSONL ファイルと、その名前のすべての `archive/` の分割ファイル（`rotate`・`compact`・`foreign-dedup`・`file-changes`）を消すと記述しています
+- **Amazon Ergo（v0.14.3）**: Ergo 1.0 でコンポーザの reasoning effort の操作が使え、選んだ値がモデルに届きます。添付した画像は Ergo に送られず（Ergo はテキストだけを読むため、と CHANGELOG が書いています）、画像が添付されなかったことがモデルに伝わります。コンテキストメーターは、Ergo の 1M トークンの窓について使用・残り・合計を示します（CHANGELOG 0.14.3節 15行）。`providers.md` 2153行は Reasoning effort の対象に Ergo を挙げ、`acp-client.md` 5902行は Ergo の行を `supports_image: false` と記述しています。`providers.md` 2153行は、KAS ではセッションの options が `effortLevel` を持つときだけ effort を受けるとも書いており、どの経路で effort が使えるかは CHANGELOG と仕様書から一つに読めません（未確認）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/history.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/providers.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0 での変更
 

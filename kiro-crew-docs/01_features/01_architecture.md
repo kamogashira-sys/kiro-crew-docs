@@ -118,11 +118,11 @@ v0.11.0 以降、**ハーネスの選択を保存していない新規インス�
 
 Kiro Crew は次の3層の上に成り立っています。
 
-1. **ACP ハーネス** — エージェントの**ランタイム**（エージェント本体ではない）。`kiro-cli` はベースラインのハーネスです（既定は v0.11.0 以降、出典間で食い違います。[v0.11.1 での変更](#v0111-での変更)）。LLM 接続・ツール実行（bash・ファイル読み書き・grep・glob）・MCP サーバ管理・セッション永続化・コンテキスト圧縮、そして **ACP**（Agent Client Protocol。任意のオーケストレータが操作できる JSON-RPC 2.0 の stdio インターフェース）を持ちます。選択できる他のハーネスも同じトランスポートを実装し、差分は capability で区別されます（`overview.md` 19-24行）。
-2. **エージェント設定**（`~/.kiro/agents/` 配下、またはプロジェクト固有の `<project>/.kiro/agents/` の JSON）— ハーネスに「どう振る舞うか」を指示します（システムプロンプト・有効なツール・MCP サーバ）。`overview.md` が「既定のバックエンド」と書く `kiro-cli` では `kiro-cli acp --agent <name>` として動作し、Kiro Crew は自身の `kirocrew.json` をここに生成・更新します。他のハーネスには、ACP プロバイダの seam を通じて同等の投影が渡されます（同 25-29行）。
+1. **ACP ハーネス** — エージェントの**ランタイム**（エージェント本体ではない）。`kiro-cli` は v0.12.2 までの `overview.md` が「既定でベースラインのハーネス」と書いていたハーネスです。v0.14.0 以降の `overview.md` 19-21・36-40行は、既定を KAS とし、Kiro CLI ハーネスを選べる下限（`oss` ビルドの floor）と書いています（[v0.14.0 での変更](#v0140-での変更)。既定は出典間で食い違います）。LLM 接続・ツール実行（bash・ファイル読み書き・grep・glob）・MCP サーバ管理・セッション永続化・コンテキスト圧縮、そして **ACP**（Agent Client Protocol。任意のオーケストレータが操作できる JSON-RPC 2.0 の stdio インターフェース）を持ちます。選択できる他のハーネスも同じトランスポートを実装し、差分は capability で区別されます（`overview.md` 19-24行）。
+2. **エージェント設定**（`~/.kiro/agents/` 配下、またはプロジェクト固有の `<project>/.kiro/agents/` の JSON）— ハーネスに「どう振る舞うか」を指示します（システムプロンプト・有効なツール・MCP サーバ）。Kiro CLI ハーネスでは `kiro-cli acp --agent <name>` として動作し（v0.14.3 の `overview.md` 26-31行。v0.12.2 までの同ファイルは `kiro-cli` を「既定のバックエンド」と書いていました）、Kiro Crew は自身の `kirocrew.json` をここに生成・更新します。他のハーネスには、ACP プロバイダの seam を通じて同等の投影が渡されます（同 25-29行）。
 3. **Kiro Crew** — **Gateway**。複数のサーフェス（CLI・チャネル・ダッシュボード・デスクトップアプリ）を、選択されたハーネスに多重化し、ランタイムが意図的に持たない機能（スケジューリング・記憶・複数セッションなど）を追加する**単一の asyncio プロセス**です。
 
-> **以前の記述の訂正**: 本ページは以前、層 1 を「kiro-cli」、層 2 を「ランタイムは常に kiro-cli」と記載していました。これは v0.7.2 以前の `overview.md` の記述（「the runtime is always kiro-cli」）に基づくもので、**v0.9.0 以降の同ファイルは「ACP harness」を層 1 とし、kiro-cli を既定でベースラインのハーネスと記述しています（v0.11.1 の `overview.md` も同文です。既定については [v0.11.1 での変更](#v0111-での変更) の食い違いを参照）**。選択できるハーネスの一覧と Preview・Developer Mode の扱いは「[プロバイダは acp 固定](#プロバイダは-acp-固定)」と [15_agent-backends.md](15_agent-backends.md) を参照してください。
+> **以前の記述の訂正**: 本ページは以前、層 1 を「kiro-cli」、層 2 を「ランタイムは常に kiro-cli」と記載していました。これは v0.7.2 以前の `overview.md` の記述（「the runtime is always kiro-cli」）に基づくもので、**v0.9.0 以降の同ファイルは「ACP harness」を層 1 とし、kiro-cli を既定でベースラインのハーネスと記述しています（v0.11.1・v0.12.2 の `overview.md` も同文です。v0.14.0 以降の同ファイルは既定を KAS と書きます。既定については [v0.11.1 での変更](#v0111-での変更) の食い違いを参照）**。選択できるハーネスの一覧と Preview・Developer Mode の扱いは「[プロバイダは acp 固定](#プロバイダは-acp-固定)」と [15_agent-backends.md](15_agent-backends.md) を参照してください。
 
 ## Kiro CLI との差分
 
@@ -155,7 +155,7 @@ Kiro Crew は次の3層の上に成り立っています。
 
 ## プロバイダは acp 固定
 
-**Kiro Crew は ACP プロバイダ専用です**: `agent.provider` は `acp` に固定されます。ハーネスの選択は別の設定 `agent.acp_backend` です。`overview.md` 35-37行は `kiro-cli` を必須のベースラインかつ既定と記述し、`harness-parity.md` 89行（v0.11.0 以降。v0.12.2 では 90行）は `kiro-cli` を無条件に選べる最低ラインとし、選択なしの既定を KAS と記述します（食い違いは [v0.11.1 での変更](#v0111-での変更)）。`LLMProvider` という抽象インターフェースは薄い接点として残されており、factory が選ぶ具体プロバイダは `AcpProvider` だけです。共有ランタイム用の `AcpSessionProvider` が 2 つ目の具象サブクラスとして存在します（`providers.md` 3-6行）。
+**Kiro Crew は ACP プロバイダ専用です**: `agent.provider` は `acp` に固定されます。ハーネスの選択は別の設定 `agent.acp_backend` です。`overview.md` 35-37行（v0.12.2 まで）は `kiro-cli` を必須のベースラインかつ既定と記述し、`harness-parity.md` 89行（v0.11.0 以降。v0.12.2 では 90行）は `kiro-cli` を無条件に選べる最低ラインとし、選択なしの既定を KAS と記述します。v0.14.3 の `harness-parity.md` 81行（H1。v0.14.0 から同文）は、`oss` ビルドでは `ACP_BACKEND_KIRO` が選べる最低ラインのままで、LTS ビルドでは最低ラインが `ACP_BACKEND_KAS` になり、Kiro CLI のハーネスはリモートポリシーが許すときだけ選べると記述しています（食い違いは [v0.11.1 での変更](#v0111-での変更)）。`LLMProvider` という抽象インターフェースは薄い接点として残されており、factory が選ぶ具体プロバイダは `AcpProvider` だけです。共有ランタイム用の `AcpSessionProvider` が 2 つ目の具象サブクラスとして存在します（`providers.md` 3-6行）。
 
 > v0.7.2 以前の本ページは「KiroACP 専用」「実在する具体プロバイダは1つだけ」と記載していました。v0.9.0 以降の `providers.md`（v0.11.1 でも同文）は上記のとおり `AcpSessionProvider` に言及し、`agent.provider` はハーネスの選択子ではないと明記しています（5・8-9行）。
 
@@ -211,9 +211,9 @@ v0.11.1 の `overview.md`（676-679行。v0.9.0 では 673-676行で同内容）
 ## 未確認事項
 
 - メッセージングチャネルの件数: 出典ごとに異なります（リポジトリ `overview.md` は件数なし、公式トップは 7 つの名前、`modules/cli.md` は WhatsApp のオプトイン）。本サイトは裁定せず件数を書きません（上記「Kiro CLI との差分」参照）
-- 既定のハーネス: v0.11.0 以降、CHANGELOG・`harness-parity.md`・`guides/install.md`（v0.12.2）は KAS、`overview.md`・公式 `features/agent-backends` は Kiro CLI と記述が食い違っています（v0.12.2 でも継続）（上記「[v0.11.1 での変更](#v0111-での変更)」参照）
-- 選択できるハーネスの数: `harness-parity.md`（10）と `claude-code-provider.md`・公式 `features/agent-backends`（8）で異なります（上記「[v0.12.2 での変更](#v0122-での変更)」参照）。「Experimental」の表示が仕様書にあるかは確認できていません
-- 上記以外の本ページの記述は `docs/architecture/overview.md` と `docs/system-specs/modules/providers.md`（v0.12.2）で確認済みです。`overview.md` は v0.11.1 から差分がありません
+- 既定のハーネス: v0.11.0 以降、CHANGELOG・`harness-parity.md`・`guides/install.md` は KAS と記述し、公式 `features/agent-backends`（Page updated 2026-11-18。23行）は Kiro CLI を Default backend と記述して、記述が食い違っています（v0.14.3 でも継続）。v0.12.2 までは `overview.md` も Kiro CLI の側でしたが、v0.14.0 以降の `overview.md` 19-21・36-40行は KAS の側です（上記「[v0.14.0 での変更](#v0140-での変更)」「[v0.11.1 での変更](#v0111-での変更)」参照）
+- 選択できるハーネスの数: v0.14.0 以降、`harness-parity.md` 7-17・35行と `claude-code-provider.md` 8-10行はどちらも12で、仕様書同士の差は解消しました。公式 `features/agent-backends` の表（23-31行）は9行で、仕様書と異なります（v0.14.3 でも継続。v0.12.2 時点は `harness-parity.md` 10・`claude-code-provider.md` と公式 8。上記「[v0.14.0 での変更](#v0140-での変更)」「[v0.12.2 での変更](#v0122-での変更)」参照）。「Experimental」の表示が仕様書にあるかは確認できていません
+- 上記以外の本ページの記述は `docs/architecture/overview.md` と `docs/system-specs/modules/providers.md`（v0.12.2）で確認済みです。`overview.md` は v0.11.1 から v0.12.2 まで差分がなく、v0.14.0 で既定のハーネスの記述が変わりました。v0.14.3 の `overview.md` は v0.14.0 と同一です
 
 ## 関連リンク
 

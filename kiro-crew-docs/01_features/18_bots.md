@@ -10,6 +10,8 @@
 **出典**: <https://kiro.dev/docs/crew/bots/manage-bots/>（Page updated 2026-11-18）
 **出典**（0.13.0・0.14.0 の Bots の節）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（v0.14.1〜v0.14.3 の修正）: <https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 **出典**（Show in my Sessions のスイッチ）: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
 
@@ -21,6 +23,7 @@
 - [使い方](#使い方)
 - [仕組み](#仕組み)
 - [設定](#設定)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [出典間で記述が食い違っている点](#出典間で記述が食い違っている点)
 - [制限事項](#制限事項)
 - [Kiro CLI との違い](#kiro-cli-との違い)
@@ -85,6 +88,15 @@ Bot の作成は、チャットで既存の Bot に頼む方法と、**Bots** �
 | 削除 | **Customize → Bots → Edit → Danger Zone → Delete bot**。ワークスペース・メモリ・過去のトランスクリプトは残ります。組み込みの Bot を削除しても自動では再作成されません |
 
 **v0.14.0 の CHANGELOG が記述する追加**（0.14.0 節 97-101行。公式 4ページは記述していません）: Profile card の **Make a copy**（残すルール・目標・スケジュール・スキルを選べる）、削除した Bot のメモリを New bot ダイアログの Advanced settings で引き継ぐこと、取り込んだ Bot の組み込みダッシュボード、Schedules タブの **Only between**（Heartbeat を活動時間帯に限る）、Profile card の **Summarize old messages at**、**Workers can conduct**（既定オフ）、Bots ページの **Bots on your other crews**（開いている Remote Crew の Bot の一覧）。0.14.0 節 103-107行は、conductor が worker に許すスキルを指定できること、Bot の worker 上限が worker が開く全セッションを深さを問わず数えること、`/chat?new=1&prefill=...` に `&bot=<name>` を付けて Bot を指定できることを記述しています。
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）の Bots の項目です。公式 `bots/` 配下の4ページは v0.14.0 の固定時点から変わっていません。
+
+- **Approvals 節でエージェントファイルを確かめて修復できます（v0.14.2）**: Bot の **Approvals** 節で、エディタの外で変更されたエージェントファイルを確認して修復できます（CHANGELOG 0.14.2節 35行）。`crew-mode.md` 1355-1372行は、最後の確認から変わったファイルは `materialization_changed` になり、チャットのエラー行の修正の案内がその Bot のエディタの **Approvals** 節を開くこと、確認できない変更のキーがあると `409 unreviewable_drift` で拒否することを記述しています
+- **Add abilities と kiro-cli の AWS ツール（v0.14.1）**: Kiro のエージェントエンジン（KAS）で、kiro-cli の AWS ツールの allow ルールと AWS ツールの grant の設定があっても、**Edit bot → Abilities → Add abilities** でエージェントの能力をコピーできるようになりました（CHANGELOG 0.14.1節 55行。権限ルールの扱いは [09_security.md](09_security.md) の「v0.14.1〜v0.14.3での変更」）
+- **Spend の Bots（v0.14.2）**: **Settings → Developer → Telemetry → Spend** が、Bot 自身の作業を **Bots** の下に出します（CHANGELOG 0.14.2節 41行）。`learn-cron-dashboard.md` 206-209行は、Bot 自身のチャット、その返信スレッド、Bot のサービスエージェントで動くすべてのターン（Bot が開く worker のチャットを含む）を1つの `bot` の層にまとめて **Bots** と表示し、サブエージェントの断片は `subagent` のままと記述しています
+- **小さな修正（v0.14.2）**: Kiro Crew 自身のエンジンで、Bot の worker がエージェントのプロンプトを2回ではなく1回受け取ります。Board パネルは worker のチャットが開いても現在の表示を保ちます（いずれも CHANGELOG 0.14.2節 35行。対応する仕様書の行は特定していません）
 
 ## 出典間で記述が食い違っている点
 

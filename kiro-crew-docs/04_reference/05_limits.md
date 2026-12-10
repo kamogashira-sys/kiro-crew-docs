@@ -3,7 +3,7 @@
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
 **出典**: 各ページに記載の一次情報を集約（詳細出典は各節を参照。主要な一次情報は <https://kiro.dev/docs/crew/> と <https://github.com/kirodotdev/KiroCrew>）
-（参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3。v0.14.1〜v0.14.3 で値が変わった項目は件数系（S1〜S6）・`crew_concurrency` の意味・`browser` ツールの `navigate` の応答待ち・版の日付だけで、それ以外の値は v0.14.0 と同じです）
 
 > **行番号について**: v0.13.0〜v0.14.0 で値が変わった項目、または v0.13.0 以降に追加された項目は、v0.14.0 タグ（`648afb5`）の行番号を書いています。それ以外の項目の行番号は、項目ごとに書いた版のタグ（v0.12.2 の `b659923`、v0.11.1 の `fe6f5be`、または v0.9.0 の `99e6253`）のもので、v0.14.0 では行がずれています。それらの項目の値は、v0.14.0 の仕様書の同じ記述（キー名・定数名で検索）で確認できたものを、各行に版を書いています。
 
@@ -26,16 +26,16 @@
 
 | 項目 | 値 |
 |------|-----|
-| 公式docsのcrewページ数 | **54**（v0.11.1 の 49 から、`bots/`・`bots/how-bots-work/`・`bots/manage-bots/`・`bots/quickstart/`・`lts/` の5ページが増加） |
-| リポジトリ`docs/`配下ファイル数 | **901**（v0.14.0タグ。v0.12.2タグは508、v0.11.1タグは429、v0.9.0タグは349、v0.8.0タグは298、v0.7.2タグは281） |
+| 公式docsのcrewページ数 | **55**（v0.14.3 の固定時点。v0.14.0 の54から `shared-crews/` の1ページが増加。v0.12.2 で v0.11.1 の49から `bots/`・`bots/how-bots-work/`・`bots/manage-bots/`・`bots/quickstart/`・`lts/` の5ページが増加） |
+| リポジトリ`docs/`配下ファイル数 | **909**（v0.14.3タグ。v0.14.0タグは901、v0.12.2タグは508、v0.11.1タグは429、v0.9.0タグは349、v0.8.0タグは298、v0.7.2タグは281） |
 | リポジトリ`docs/system-specs/`配下ファイル数 | **108**（`.md` は105。v0.11.1タグは107（`.md` は104）で、v0.12.2 で `modules/shared-crew.md` が1ファイル増加。v0.9.0タグも107でファイルの集合は同一。v0.7.2タグは104で、v0.9.0 までに `modules/autopilot.md` が消滅し4ファイルが新規） |
-| 最新安定版 | **v0.14.0** |
-| 安定版リリース数 | **25**（v0.1.0〜v0.14.0） |
-| 総リリース数（プレリリース含む） | **136**（プレリリース110件。版番号でない Release `ffmpeg-decoder-7.1.1-r1` が1件。2026-12-01 取得時点の GitHub Releases 実測。v0.12.2 の取得時点は 123件、v0.11.1 の取得時点は 106件） |
-| CHANGELOG.mdの版節数 | **22**（v0.14.0 タグの `CHANGELOG.md`。v0.11.2 の版節は v0.12.0 以降のタグにない。[日付の食い違い](../02_update/02_release-policy.md#日付の食い違い)参照） |
+| 最新安定版 | **v0.14.3** |
+| 安定版リリース数 | **28**（v0.1.0〜v0.14.3） |
+| 総リリース数（プレリリース含む） | **148**（プレリリース119件。版番号でない Release `ffmpeg-decoder-7.1.1-r1` が1件。2026-12-10 取得時点の GitHub Releases 実測。v0.14.0 の取得時点は 136件、v0.12.2 の取得時点は 123件、v0.11.1 の取得時点は 106件） |
+| CHANGELOG.mdの版節数 | **25**（v0.14.3 タグの `CHANGELOG.md`。v0.11.2 の版節は v0.12.0 以降のタグにない。[日付の食い違い](../02_update/02_release-policy.md#日付の食い違い)参照） |
 | ライセンス | **Apache-2.0**（本サイトはMIT） |
 
-> **`[Unreleased]` 節について**: 固定参照時点（版 v0.14.0）の `CHANGELOG.md` に `## [Unreleased]` 節は**存在しません**（実測0件。v0.12.2・v0.11.1・v0.9.0・v0.8.0・v0.7.2・v0.6.0 も0件）。`docs/build/changelog.md` 23行は「There is no `## [Unreleased]` section, and the gate refuses one.」と明記し、gateの実体は `scripts/check_changelog_history.py` です。したがって上の版節数19に `[Unreleased]` は含まれません。**節が復活した場合は出典から除外する方針を維持します**（[02_update/02_release-policy.md](../02_update/02_release-policy.md)参照）。
+> **`[Unreleased]` 節について**: 固定参照時点（版 v0.14.3）の `CHANGELOG.md` に `## [Unreleased]` 節は**存在しません**（実測0件。v0.14.2・v0.14.1・v0.14.0・v0.12.2・v0.11.1・v0.9.0・v0.8.0・v0.7.2・v0.6.0 も0件）。`docs/build/changelog.md` 23行は「There is no `## [Unreleased]` section, and the gate refuses one.」と明記し、gateの実体は `scripts/check_changelog_history.py` です。したがって上の版節数に `[Unreleased]` は含まれません（本ページは v0.14.0 対応時点でもここを v0.11.1 当時の「19」と書いていました）。**節が復活した場合は出典から除外する方針を維持します**（[02_update/02_release-policy.md](../02_update/02_release-policy.md)参照）。
 >
 > **プレリリースの連番について**: 最大番号は件数と一致しません（例: `v0.5.0-insider.4`・`v0.6.0-insider.5` が欠番。v0.7.x 系・v0.8.0 系・v0.9.0 系にも欠番があり、`v0.10.0-insider.1` も欠番）。詳細は [02_update/02_release-policy.md](../02_update/02_release-policy.md) を参照してください。
 
@@ -150,17 +150,19 @@
 
 | 項目 | 値 |
 |------|-----|
-| builtin App数 | **16**（v0.14.0 の `src/kiro_crew/apps/builtins/*/app.json` 実測。commit `648afb5`。台帳は `scripts/kiro-crew-docs/ledgers/builtin-apps.md`）。`defaultEnabled: true` は **0件**（16件すべて `false`）。v0.11.1 は24件で、`command_bar` と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件（`agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects`）の経緯は未確認です。仕様書 `app-kit-platform.md` は、5件を pin 行だけを持つ app（9093-9094行）、3件を core の機能に統合された「Former app」（9639-9690行）と記述します |
+| builtin App数 | **16**（v0.14.3 の `src/kiro_crew/apps/builtins/*/app.json` 実測。commit `1001019`。v0.14.0（`648afb5`）と同じ一覧。台帳は `scripts/kiro-crew-docs/ledgers/builtin-apps.md`）。`defaultEnabled: true` は **0件**（16件すべて `false`）。v0.11.1 は24件で、`command_bar` と `projects`（Task Runner）の2件が `true` でした。v0.14.0 の `builtins/` に無い8件（`agent_worlds`・`channels`・`command_bar`・`meetings`・`personal_shopper`・`pptx_maker`・`project_scaffolder`・`projects`）の経緯は未確認です。仕様書 `app-kit-platform.md` は、5件を pin 行だけを持つ app（9093-9094行）、3件を core の機能に統合された「Former app」（9639-9690行）と記述します |
 | メッセージングチャネル数 | v0.14.0 時点（v0.12.2 から変化なし）: 公式docsの設定ガイドページ **7**、公式 Interfaces の一覧 **10**、README **10**、`messaging.md` は **10** で一貫（`messaging.md` 1121行「all ten channels」）。出典間の総数は裁定しない（[01_features/11_interfaces.md](../01_features/11_interfaces.md)参照） |
 | インポート対応ソース数 | **6**（組み込み: Claude Code／Codex／Gemini／OpenClaw／Hermes／Amazon Quick（`amazon_quick`、v0.9.0 の `onboarding-import.md` には記載なし。`onboarding-import.md` 28-31行）。ほかにエディションが登録したソース。**本サイトは以前 MeshClaw と記載していましたが、v0.4.1 以降の仕様書は `gemini`**。[01_features/14_migration-import.md](../01_features/14_migration-import.md)参照） |
 | インポートカテゴリ数 | **7**（v0.14.0。`denied_commands` が `CATEGORY_IDS` から外れた。`onboarding-import.md` 181-190行・204行。v0.12.2 は8。CHANGELOG に記述なし） |
 | Gatewayの既定ポート | **5476**（`KIROCREW_PORT`で変更可） |
-| 管理対象 MCP サーバ数 | **11**（v0.14.0）。`architecture/mcp.md` 324行（`agent._MANAGED_MCP_SERVERS` の「eleven servers」）・`architecture/agent-mcp-and-skill-reach.md` 62-66行・`guides/enterprise-mcp-governance.md` 106行が11で一致します。v0.12.2 までは `mcp.md` 本文が10、目録表などが11と食い違っていましたが、v0.14.0 で解消しました。ツール数は [04_mcp-tools.md](04_mcp-tools.md) を参照してください |
+| 管理対象 MCP サーバ数 | **11**（v0.14.0・v0.14.3）。`architecture/mcp.md` 324行（`agent._MANAGED_MCP_SERVERS` の「eleven servers」）・`architecture/agent-mcp-and-skill-reach.md` 62-66行・`guides/enterprise-mcp-governance.md` 106行が11で一致します。v0.12.2 までは `mcp.md` 本文が10、目録表などが11と食い違っていましたが、v0.14.0 で解消しました。ツール数は [04_mcp-tools.md](04_mcp-tools.md) を参照してください |
 | Artifact の上限 | slug 80文字／name 200文字／description 2,000文字／tags 16個（各64コードポイント）／本文 25 MiB／保持バージョン 50／自動登録ウィジェット 200（`artifacts.md` 1109-1124行） |
 | MCP App → チャットのメッセージ | 公式 apps ページ: 16,384文字・3秒に1通・1つのレンダリング済み App から20通まで。`mcp-apps.md` 119行: 総テキスト 16 KiB（単位が違うため両併記） |
 | App マニフェストの件数上限 | パネルタブ 8／ファイルメニュー行 10／セッションコントロール 2／`notifications.channels` 8（`manifest-reference.md` 394-396・473・583・898行） |
 | WeCom の添付 | 受信: 画像 10 MB・ファイル 20 MB・1メッセージ 10件。送信: ピクチャと音声ノート 2 MB・ファイルと動画 20 MB（公式 WeCom ページ） |
 | `browser` ツール（Browser Harness。v0.12.0〜） | v0.12.0 でコマンドキュー（1セッション32件）・操作ごとのタイムアウト・パネル liveness の旧経路が削除され、`browser.md` は Browser Harness 1ドライバの構成を記述（v0.11.1 までの上限は `browser.md` 29-36行の旧記述）。v0.12.2 で確認できる上限: `dashboard.browser_local_origins` 既定 `[]`・最大 **32件**（`config.md` 3490行）、`browser.live.max_fps` 既定 **60**（`15`／`30`／`60`。`config.md` 3488行）、`browser.credentials.domains` 既定 `[]`・最大 **64件**（`config.md` 3489行）。[13_computer-and-browser.md](../01_features/13_computer-and-browser.md)参照 |
+| `browser` ツールの `navigate` の応答待ち（v0.14.3） | **10秒**（v0.14.2 までは5秒。他の helper は5秒のまま。`browser.md` 284行、CHANGELOG 0.14.3節 13行。v0.14.3 / `1001019`） |
+| Shared Crew の Fair admission（`dashboard.shared_crew`） | `principal_concurrency` 既定 **4**（1〜256）、`crew_concurrency` 既定 **0**（0〜1024。v0.14.2 以降、`0` は Crew 全体の上限なし（`NO_CREW_LIMIT`、1024）。v0.14.0 は「session start gate の自動の幅」。`config.md` 1830-1831行は v0.14.3 でも `0`（auto）を自動の Crew の幅に対して解決すると記述しており、両併記。[02_configuration-keys.md](02_configuration-keys.md#shared-crew-に関わる設定)）、`ssm_port` 既定 **5477**、`typing_idle_seconds` 既定 **10**（3〜60）。Feature Previews で Shared Crew をオンにするまで既定として読まれる（`shared-crew.md` 1657-1667行。v0.14.3 / `1001019`。[01_features/19_shared-crew.md](../01_features/19_shared-crew.md)） |
 | Channels App | `agent.max_channels` 既定 1（1〜5）、`agent.max_channel_agents` 既定 3（1〜10）。チャネルは直近200メッセージを保持（`persistent-agent-channels.md` 45-47行） |
 | App リバースプロキシ | SSE 以外の応答は合計30秒、SSE は60秒以内にイベントか `:` コメント（`api-reference.md` 842・1065行） |
 
@@ -191,13 +193,16 @@
 
 | 項目 | 出典A | 出典B |
 |------|-------|-------|
+| v0.14.3の日付 | CHANGELOG.md: 2026-12-06 | Release公開日: 2026-12-07 |
+| v0.14.2の日付 | CHANGELOG.md: 2026-12-04 | Release公開日: 2026-12-05 |
+| v0.14.1の日付 | CHANGELOG.md: 2026-12-02 | Release公開日: 2026-12-02（**一致**） |
 | v0.14.0の日付 | CHANGELOG.md: 2026-11-24 | Release公開日: 2026-11-30 |
 | v0.13.1の日付 | CHANGELOG.md: 2026-11-21 | Release公開日: 2026-11-22 |
 | v0.13.0の日付 | CHANGELOG.md: 2026-11-16 | Release公開日: 2026-11-19 |
 | v0.12.2の日付 | CHANGELOG.md: 2026-11-11 | Release公開日: 2026-11-12 |
 | v0.12.1の日付 | CHANGELOG.md: 2026-11-09 | Release公開日: 2026-11-10 |
 | v0.12.0の日付 | CHANGELOG.md: 2026-11-05 | Release公開日: 2026-11-05（**一致**） |
-| v0.11.1の日付 | CHANGELOG.md: 2026-10-31 | Release公開日: 2026-10-31（**一致**。CHANGELOG に版節がある19版中、日付が一致するのは v0.12.0 とこの版の2版だけ） |
+| v0.11.1の日付 | CHANGELOG.md: 2026-10-31 | Release公開日: 2026-10-31（**一致**。v0.14.3 の固定時点では、CHANGELOG に版節がある25版中、日付が一致するのは v0.14.1・v0.12.0・この版の3版。以前の本ページは「19版中、v0.12.0 とこの版の2版だけ」と記載していました（版節が19版の時点の記述）） |
 | v0.11.0の日付 | CHANGELOG.md: 2026-10-24 | Release公開日: 2026-10-30 |
 | v0.10.0の日付 | CHANGELOG.md: 2026-10-15 | Release公開日: 2026-10-25 |
 | v0.9.0の日付 | CHANGELOG.md: 2026-10-09 | Release公開日: 2026-10-16 |
@@ -237,7 +242,7 @@
 
 ## 未確認事項
 
-- builtin App数（S12）: v0.14.0 の `src/` 実測で16件。`builtins/` に無い8件が無くなった版と経緯は、`src/` の他の部分を解析していないため確認していません。v0.9.0・v0.10.0・v0.11.0 時点の件数も未実測
+- builtin App数（S12）: v0.14.0・v0.14.3 の `src/` 実測で16件。`builtins/` に無い8件が無くなった版と経緯は、`src/` の他の部分を解析していないため確認していません。v0.9.0・v0.10.0・v0.11.0 時点の件数も未実測
 - 拒否コマンドルール件数: 公式ページ・仕様書の記述（v0.12.2 時点）に件数の記載がない
 - Autopilot の v0.12.2 での扱い、`orchestrator.max_plan_duration_seconds`・`orchestrator.stage_timeout_seconds`（出典の `autopilot.md` が v0.9.0 以降に存在しない。公式 configuration ページには `max_plan_duration_seconds` の行がある）
 - `session.watchdog_rss_max_mb` の既定が `0` から `4096` に変わった理由（CHANGELOG と Release 本文に説明がない。`config.md` 3391行のコメントは `4096` の根拠を記述しているが、版をまたぐ変更の理由は記述していない）

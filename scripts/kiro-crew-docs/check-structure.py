@@ -60,6 +60,7 @@ SECTION_FILES = {
         "16_aws-control.md",
         "17_workflows.md",
         "18_bots.md",
+        "19_shared-crew.md",
     ],
     "02_update": [
         "01_changelog.md",

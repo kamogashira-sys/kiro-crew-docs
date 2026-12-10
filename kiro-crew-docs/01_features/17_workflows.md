@@ -41,6 +41,7 @@
 - [グローバルワークフローライブラリ](#グローバルワークフローライブラリ)
 - [エージェントが制御する監視ループ](#エージェントが制御する監視ループ)
 - [Workflows アプリ](#workflows-アプリ)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -198,6 +199,15 @@ kirocrew app enable workflows
 - **注入されるポート関数（v0.12.2 の仕様書）**: `nudge`・`approve`・`send_slack`・`send_message`・`open_session`・`send_to_session`・`set_session_mode` の7つで、v0.11.1 の仕様書は4つを記述していました。出荷されているゲートウェイで配線されているのは `nudge` と、`session_port` が注入されたときの `open_session`・`send_to_session`・`set_session_mode` です。`ctx.cron`・`ctx.memory`・`ctx.learn`・`ctx.knowledge`・`ctx.approve`・`ctx.send_slack`・`ctx.send_message` を参照するスクリプトは、実行前の surface check で拒否されます（`modules/workflows.md` 340-362行）。**CHANGELOG v0.12.0〜v0.12.2 にこの変更の説明は見つかっていません（仕様書の差分のみ）**
 - **セッション動詞（同 365-400行）**: 起動元のセッションとして動きます。起動元のセッションが必要で、空・`cron:` キー・無人スロット（`cron-`・`workflow-`）は `no_launching_session` で拒否されます。`open_session`・`send_to_session` は、run のメモリモードが `persistent` のときだけ使え、それ以外は `restricted_memory_mode` です。`send_to_session` は起動元が作ったセッションにだけ届き（`not_creator`）、`set_session_mode` は `normal`・`trust_reads`・`trust` の順位を上げず、下げるだけです
 - ほかに、同仕様書は `ctx` の節として Scheduling combinators・Concurrency・Progress・Budget を持ちます。これらの中身は本サイトでは確認できていません
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）に Workflows の項目はありません。公式 `features/workflows/`（Page updated 2026-11-18）も v0.14.0 の固定時点から変わっていません。仕様書の差分にだけ次の記述があります（CHANGELOG・Release 本文に説明はありません）。
+
+- 起動元のチャットが無いワークフローの結果の代わりの届け先（`workflow-<run_id>` のスロット）として、App が所有する、または script cron が開いた同じ名前のスロットは採用されません。その場合、届けは `False` を返し、結果は run の記録に残ります（`workflows.md` 1957-1960行。script cron のセッションの扱いは [06_autonomy.md](06_autonomy.md) の「v0.14.1〜v0.14.3 での変更」）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/workflows.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0 での変更
 

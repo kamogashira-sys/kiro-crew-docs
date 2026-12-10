@@ -2,7 +2,7 @@
 
 > **本ページは Kiro Crew（OSS）の仕様です。**
 
-**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-11-18。2026-10-20 は v0.12.2 までの節が引く値）
+**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-12-07。v0.14.3 の固定時点。2026-11-18 は v0.14.0 の節、2026-10-20 は v0.12.2 までの節が引く値。2026-12-07 の版は 1-281行が 2026-11-18 の版と同じ内容です）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/auto-improvement.md>
@@ -31,6 +31,7 @@
 - [減衰の3機構](#減衰の3機構)
 - [競合解決の優先順位](#競合解決の優先順位)
 - [メモリモード](#メモリモード)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.13.0〜v0.14.0での変更](#v0130v0140での変更)
 - [v0.12.0〜v0.12.2での変更](#v0120v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -210,6 +211,41 @@ Crew のセッションには `memory_mode` があり、値は **`persistent`（
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/learn-cron-dashboard.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>
 （参照: 2026-10-25 / commit `99e6253` / 版 v0.9.0）
 
+## v0.14.1〜v0.14.3での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（`Before you upgrade` 節はありません）に、メモリの層・減衰・統合・コンテキストバジェット・埋め込みの変更はありません。仕様書 `memory-skills-hooks.md` のタグ間の差分は 8695行（`[MCP SERVERS]` ブロックの説明）の1行だけです。公式 `features/memory/` は Page updated 2026-12-07 の版で次の記述が加わりました（同ページの 2026-11-18 の版との差分は 282-314行の範囲です）。
+
+### Settings → Memory のタブ（公式 Page updated 2026-12-07）
+
+公式は、0.14.0 以降はメモリが **Settings → Memory** の専用ページにあり、それより前の版では **Settings → Overview** の **Memory** カード（グラフは **Developer**）にあったと書き分けています（公式 `features/memory/` 282行）。ページは Global memory で開き、上部のストアスイッチャーで Bot のメモリを選びます。タブは次のとおりです（同 284-290行）。
+
+| タブ | 公式の記述 |
+|---|---|
+| **Memories** | 保存済みのすべてのレコード。検索・kind のフィルタ・並べ替え・facet のフィルタ。レコードを選ぶと詳細パネルで編集・forget・復元ができます。**New memory** で手で追加、**More actions** に **Test recall**。Lessons もここに出ます |
+| **Graph** | セマンティックメモリの関係を可視化（トピック検索つき） |
+| **Profile** | `preferences.md`・`projects.md` をその場で編集。ベクトルメモリがオフのときに表示 |
+| **Recovery** | ストアのバックアップと置き換えられた経験 |
+| **Failures** | 失敗を繰り返すツール呼び出しの **Repeated failures** の一覧（0.13.0 以降）。各行に **Draft lesson** |
+| **Audit** | 行われた・拒否されたすべてのメモリ書き込み（フィルタ・期間・前後の値・拒否したルール） |
+| **Settings** | ストア自身の設定 |
+
+Knowledge Library（**Customize** の下）は別の機能です（同 292行）。タブ名の一覧に当たる記述は、仕様書 `memory-skills-hooks.md`・`learn-cron-dashboard.md` には見つかりませんでした（公式だけが出典の事項です）。
+
+### Kiro Memory（Preview・既定オフ）
+
+公式 `features/memory/`（Page updated 2026-12-07）294-310行の記述です。
+
+- Kiro Memory は、自分のダッシュボードの新しいチャットが、このマシンで Kiro IDE と Kiro CLI が保存したメモリを読む機能です。Crew 自身のメモリと並べて使い、Crew 自身のメモリは変えません。公式は「Kiro Crew 0.13.0 以降と Kiro Crew LTS 0.2.0 以降の **Preview** で、**既定オフ**」と書いています（296行）
+- 有効にするには **Settings → Agent Harness** の **Kiro Agent** カードで **Kiro Memory** をオンにし、新しいチャットを始めます。既に開いているチャットには適用されません（298-300行）
+- Crew では読み取り専用で、チャットが Kiro のメモリを追加・変更・削除することはありません（302行）。Crew 自身はクラウドと同期せず、このマシンにあるメモリを読みます（304行）
+- 使えるのは **Kiro Agent** ハーネスを使う自分の個人用ダッシュボードのチャットだけで、worker・サブエージェント・スケジュール実行・Temporary チャット・Bot の DM スレッド・App が所有するセッションでは使えません。他の人がこの Crew にアクセスできるようにすると、すべてのセッションで Kiro Memory がオフになります（308行。共有については [19_shared-crew.md](19_shared-crew.md)）
+
+仕様書 `memory-skills-hooks.md` 222-290行の「The engine's own memory store (`agent.orchestrator_memory`)」節は、`agent.orchestrator_memory`（既定オフ、KAS のみ。233行）と、読み取り専用の想起を許すセッションの条件を記述しています（この節は v0.14.0 タグにもあります）。CHANGELOG（v0.14.3 タグのファイル全体）に Kiro Memory・`orchestrator_memory` の語はありません。公式は 0.13.0 以降の機能と書いていますが、導入版は一次情報で未確認です。Kiro IDE・Kiro CLI のメモリ機能そのもの（同期・インポート）は本サイトの範囲外です。
+
+**出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-12-07）
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/memory-skills-hooks.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+
 ## v0.13.0〜v0.14.0での変更
 
 v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません。既定値の変更は「既定値が変わりました」と書きます）と、v0.14.0 の仕様書・公式ページで確認できた変更です。
@@ -229,9 +265,9 @@ v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありま
 
 メモリは Settings > Overview と Developer のメモリグラフから、専用のページに移りました（CHANGELOG 0.14.0節 17行。仕様書は `/settings/memory`。`memory-skills-hooks.md` 1904-1907行）。Graph 表示・トピック検索・ストアの切り替え、**Audit** タブ（行われた・拒否されたすべてのメモリ書き込みを、フィルタ・期間・前後の値・拒否したルールつきで一覧。各 Bot のメモリページにもあります）があります。**More actions → Test recall** は、新しいセッションが始まるときのメモリ・lesson・プロバイダの facts と、入力したタスクで想起される内容を表示します。主ストアの各経験に strength チップと減衰の曲線が付き、Strength フィルタ（Strong・Fading soon・Faded）で並べ替えられます。
 
-> ⚠️ **出典間で記述が食い違っています。本サイトは裁定しません。**（画面の場所）
-> - **CHANGELOG 0.14.0節 17行・`memory-skills-hooks.md` 1904-1907行**: Settings > Memory
-> - **公式 `features/memory/`**（Page updated 2026-11-18）の「Editing saved memories」「Managing memory from the dashboard」: Settings → Overview の Memory カード。公式 `features/knowledge/`（158行）の表は「Settings -> Memory」
+> **画面の場所の両併記は解消しました（v0.14.3 対応時点）。** v0.14.0 対応時点の本サイトは、CHANGELOG 0.14.0節 17行（v0.14.0 タグの行番号）・`memory-skills-hooks.md` 1904-1907行の「Settings > Memory」と、公式 `features/memory/`（Page updated 2026-11-18）の「Editing saved memories」「Managing memory from the dashboard」の「Settings → Overview の Memory カード」を両併記していました。公式 `features/memory/` は Page updated 2026-12-07 の版で、0.14.0 以降を **Settings → Memory**、0.14.0 より前を **Settings → Overview** の **Memory** カードと書き分けました（282・314行）。公式 `features/knowledge/`（158行）の表も「Settings -> Memory」です。
+>
+> **出典**: <https://kiro.dev/docs/crew/features/memory/>（Page updated 2026-12-07）
 
 ### 追加された操作
 
@@ -415,7 +451,7 @@ v0.9.0 の CHANGELOG（v0.9.0節 125-127行）、公式 memory ページ（Page 
 
 ### 保存済みメモリの編集と復元
 
-Settings → Overview の **Memory** カードで **Edit saved memories** を開くと、既定ストアのレコードエディタが開きます。レコードを開くと、値・由来（provenance）・**Revision history** を読めます。
+Settings → Overview の **Memory** カードで **Edit saved memories** を開くと、既定ストアのレコードエディタが開きます（v0.9.0 当時の記述。0.14.0 以降は **Settings → Memory** の **Memories** タブでレコードを選びます。公式 `features/memory/`（Page updated 2026-12-07）314行）。レコードを開くと、値・由来（provenance）・**Revision history** を読めます。
 
 - **Restore an earlier version**: Revision history の中で、値が現在と異なる以前の承認済みバージョンに **Restore "…"** ボタンが出ます。押すと **Restore an earlier version** ダイアログが開き、**Now**（いまの値）と **After restoring**（復元後の値）の2列でプレビューします
 - 確定すると、その値が **Restored version** と印の付いた新しいバージョンとして保存されます。以前のバージョンは履歴に残るため、復元そのものも元に戻せます
@@ -577,6 +613,7 @@ Memory（本ページの6層メモリ）と [Knowledge Library](05_knowledge-lib
 - V1 の `preferences.md`・`projects.md` を30メッセージごとに全面置換するという本ページの記述は、公式 memory ページの記述に合わせています。仕様書は「V1 legacy consolidation may replace the file」（`memory-skills-hooks.md` 184-185行）、「V1 legacy mode also updates `preferences.md` and `projects.md`」（435行）と、V1 の legacy モードに限定しています（v0.12.2 では 184-185行・446行）。どちらが既定かは、手元の一次情報では判定できません。この差は v0.9.0 の仕様書にもありました
 - 「busy なメモリプールで、ターンを待たせず再試行できるエラーで終える」（CHANGELOG v0.11.1節 13-19行）に直接対応する仕様書の行は、v0.11.1 では見つかりませんでした。v0.12.2 の仕様書では再確認していません
 - Bot（v0.12.0 で Mate から改称。公式 agents ページは「Mates (Preview)」「crewmate」）が Feature Preview かどうかは、出典間で記述が一致しません。CHANGELOG v0.12.0節 198行は Preview のスイッチなしで常に表示されると記載し、公式 agents ページ（Page updated 2026-11-11）は「In Kiro Crew 0.11, enable Settings → Developer → Feature Previews → Mates」、公式 bots ページ（Page updated 2026-11-11）46行は「Feature Previews → Crewmates」の導線を記載しています。本サイトは裁定していません。公式ページの呼称（bots・Mates・crewmate）の混在も同様です
+- Kiro Memory（Preview・既定オフ）の導入版。公式 `features/memory/` 296行は 0.13.0 以降と書きますが、CHANGELOG に記述が無く、v0.13.x の仕様書は今回の置き場所に無いため未確認です。公式の「Kiro Agent card」と `docs/feature-map/README.md` 544行の「inside the KAS row's detail」が同じ画面を指すかも未確認です
 - 仕様書 `memory-skills-hooks.md` 4040行（v0.11.1 では 3676行）は、lesson のランキングを評価するベンチ `lesson-recall` を記載しています。このベンチは公式 CLI リファレンスに載っていません。利用者向けのコマンドかどうかは確認できないため、本サイトは扱いません
 
 ## 関連リンク

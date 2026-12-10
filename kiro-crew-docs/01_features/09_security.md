@@ -23,6 +23,7 @@
 - [ガバナンス（POLICY ∩ PROFILE）](#ガバナンスpolicy--profile)
 - [Audit（SEL）](#auditsel)
 - [Run制御の所有権スコープ](#run制御の所有権スコープ)
+- [v0.14.1〜v0.14.3での変更](#v0141v0143での変更)
 - [v0.14.0での変更](#v0140での変更)
 - [v0.12.2での変更](#v0122での変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -268,6 +269,20 @@ CLIから確認できます: `kirocrew security events` / `kirocrew security aud
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>（3476-3492行。v0.11.1 の 2856-2872行と同一）
 （参照: 2026-11-17 / commit `b659923` / 版 v0.12.2）
 
+## v0.14.1〜v0.14.3での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）と、v0.14.3 の仕様書で確認できた変更です。`security-deep-dive.md`（S10 の層と既知ギャップ）と公式 `security/` は v0.14.0 から変わっていません。拒否ルールの件数（S11）は引き続き未確認です（下の変更はルールの追加・削除ではありません）。
+
+- **長い値を含む単純なローカルのファイル操作の行を拒否しなくなりました（v0.14.2）**: CHANGELOG 0.14.2節 43行は、`cd`・`mkdir`・`ls` のような単純なローカルのファイル操作の行を、長い値を含むというだけでは拒否しなくなったと記述しています。`security.md` 1592-1609行（v0.14.3 で追加）は、git/tar の floor が拒否の前に行全体を調べ、行のすべてのコマンドが決まった形（`cd <path>`・単独の `NAME=<path>`・`mkdir [-p] <path>...`・`touch <path>...`・`ls [<path>...] | xargs -I{} echo|cp <arg>...`）のときだけ拒否しないと記述しています。引用符・`:`・置換・`&&`・グループ・リダイレクト・オプションの語・他のプログラム・`PATH`／`IFS` などを含む行は拒否のままです。既知の限界として、他のプログラムを1つ含む普通の行は、長い値があれば拒否されると書いています
+- **AWS 認証情報を Kiro Crew が提供しないホストでの案内（v0.14.2）**: CHANGELOG 0.14.2節 43行は、Kiro Crew がホストで AWS 認証情報を提供しない場合、エージェントとカードがサインインを促す代わりに、別のアクセス方法があり得ることを説明し、ホストが AWS にどう接続するかを尋ねると記述しています。`security.md` 2533-2544行は、拒否の文はホストが管理者の設定した別の方法で AWS に届く可能性を伝え、経路やツールの名前は出さないと記述しています。提供されないホストは、ガバナンス下のホスト・サンドボックスの floor がティアを上げるホスト・Windows です（同 2523-2531行）。この案内が属する AWS の hand-out の節（`security.md` 2503行以降）自体は v0.14.0 からあり、本サイトは扱っていません（Preview か・既定でオンかは同節に書かれていません）
+- **KAS で kiro-cli の AWS ツールの allow ルールが、他の権限ルールを無効にしなくなりました（v0.14.1）**: CHANGELOG 0.14.1節 55行は、Kiro のエージェントエンジン（KAS）で、kiro-cli の AWS ツールの allow ルールがエージェントの他の権限ルールを使われない状態にしなくなり、そのルールだけが外れてセッション開始の通知がそれを名指しすると記述しています。`crew-mode.md` 5004-5007行は、`use_aws`・`useAws`・`aws` の `allow` ルールは KAS が丸ごと拒否するブロックの条件にならず、同じツールを名指す `deny`・`ask` は従来どおりブロック全体の拒否になると記述しています（v0.11.2〜v0.12.2 の許可の範囲は下の「[KAS が spec から受け取る許可の範囲（v0.11.2〜v0.12.2）](#kas-が-spec-から受け取る許可の範囲v0112v0122)」）
+- **すべてのシェルコマンドを拒否する agent ファイルを名指しします（v0.14.2）**: CHANGELOG 0.14.2節 33行は、KAS で、エージェントファイルのルールがすべてのシェルコマンドを止めるとき、チャットがそのルールを持つファイルを名指しすると記述しています。`acp-client.md` 3500-3516行は、どのコマンドも逃れない shell の `deny` は書かれたまま運ばれ、セッション開始の通知がそのことと、エージェントを読んだファイルを名指しすると記述しています（Bot の worker と App 自身のエージェントは対象外）
+- **小さな表示の修正（v0.14.2）**: セキュリティの override カード（`agent.deny_override`）が自分のペインの中に収まり、最大でウィンドウの半分の高さになり、「Choose how to allow」と「Reject」が見えたままになります（CHANGELOG 0.14.2節 37行。対応する仕様書の行は特定していません）
+- **Shared Crew**: 公式の新ページ `shared-crews/` に対応する本サイトのページ [19_shared-crew.md](19_shared-crew.md) を設けました。参加者（teammate）の権利と所有者に残るもの、秘匿化の扱いは同ページの「参加者ができること・所有者に残るもの」「セキュリティ上の注意」を参照してください
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
+
 ## v0.14.0での変更
 
 v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありません）と v0.14.0 の仕様書・公式ページで確認できた変更です。「既定値が変わりました」と書いた項目は、利用者に影響する既定値の変更です。
@@ -276,7 +291,7 @@ v0.13.0・v0.13.1・v0.14.0 の CHANGELOG（`Before you upgrade` 節はありま
 
 `security-deep-dive.md` 743-890行の「Known gaps」は、リソース上限（803行。別枠）を除き**11点**です（v0.12.2 は9点＋別枠）。層は変わらず、Layer 0〜5 の6層と、全層を貫く4項目（request auth・Slack owner lock + workspace origin check・governance ceiling・SEL audit）です（67-80行）。
 
-- **新規**「A connected computer runs whatever turn its chat runs」（766行）: プレビュー `connected_computers`。オーナーの計算機に束ねたチャットの後続のターンは送信者を再検査しないため、Shared Crew の共同作業者・App のエージェント・チャネルのメッセージが、同じ承認ゲートを通って計算機の共有フォルダに届く
+- **新規**「A connected computer runs whatever turn its chat runs」（766行）: プレビュー `connected_computers`。オーナーの計算機に束ねたチャットの後続のターンは送信者を再検査しないため、Shared Crew の共同作業者・App のエージェント・チャネルのメッセージが、同じ承認ゲートを通って計算機の共有フォルダに届く（Shared Crew は [19_shared-crew.md](19_shared-crew.md)）
 - **新規**「A sandboxed command's detached descendants are not bound to its lifetime」（881行）: Linux のランチャーは user と mount の namespace だけを分離し、PID namespace を追加しません。ビルドデーモンなどが、コマンドの終了後も起動時の閉じ込めの下で動き続けます
 - **置き換え**: 旧「接頭辞もラベルもない 40文字の秘密鍵らしき文字列の判定は推測にすぎない」は、789行「A credential no table row reads stays as written」（表が知らない形式のラベルなしの秘密は、そのまま出力に到達する）に置き換わりました。旧「Base64認証情報検出には下限がある」は 785行「Encoded credential detection has a floor」に改称されています
 - **追記**: DNS rebinding（840行）に WebSocket にも同じ窓があることが加わりました
@@ -316,7 +331,7 @@ Settings → Security に **SSH agent** カードが加わりました（CHANGEL
 
 ### owner 限定のルート
 
-CHANGELOG 0.14.0節 217行は、より多くのダッシュボードルート・承認・lesson・スケジュール・Slack のチャンネル一覧・Kiro のサインイン状態が、owner と承認済みの Shared Crew の共同作業者に限定されると記述します。Slack の信頼境界は、`security-deep-dive.md` 58行が「owner と、owner が有効にした `slack.shared_access` のユーザー（既定オフ。owner として動く）」と記述しています。公式 `security/` 170行は `KIROCREW_OWNER_ID`（単一 owner）のままです。
+CHANGELOG 0.14.0節 217行は、より多くのダッシュボードルート・承認・lesson・スケジュール・Slack のチャンネル一覧・Kiro のサインイン状態が、owner と承認済みの Shared Crew の共同作業者に限定されると記述します。Slack の信頼境界は、`security-deep-dive.md` 58行が「owner と、owner が有効にした `slack.shared_access` のユーザー（既定オフ。owner として動く）」と記述しています。公式 `security/` 170行は `KIROCREW_OWNER_ID`（単一 owner）のままです。 Shared Crew の参加者の権利は [19_shared-crew.md](19_shared-crew.md) を参照してください。
 
 **出典**: <https://kiro.dev/docs/crew/security/>（Page updated 2026-11-19）、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
@@ -403,7 +418,7 @@ v0.11.1 の `governance.md` に見当たらない scope として、`bind_addres
 
 - **Kerberos のチケットキャッシュ**: `KEYRING:persistent:`・`KEYRING:user:` 形式のキャッシュはサンドボックスに渡りません。ファイル形式のキャッシュがあれば子プロセスをそちらに向けます。なければ警告を 1 回出し、`kirocrew doctor` が Credentials の行で対処を表示します（`security-deep-dive.md` 227-237行）
 - **Mermaid の図**: ダイアグラムのサニタイズが、ラベルに入る URL を自動で読み込むタグ・属性を除去します。CHANGELOG v0.12.2節 15行にも、mermaid のラベル内の画像が描画時に読み込まれなくなったとあります（`security-deep-dive.md` 691行）
-- **Tailnet peer**: tailnet 上の機器がゲートウェイのリスナーに接続する場合の脅威が、`security.md` 938行の表にあります。リスナーは自機の tailnet アドレスだけに bind し、ローカルデーモンの `whois` で各要求を認証します。既定オフで、`dashboard.shared_crew.tailnet_direct: true` で有効になります
+- **Tailnet peer**: tailnet 上の機器がゲートウェイのリスナーに接続する場合の脅威が、`security.md` 938行の表にあります。リスナーは自機の tailnet アドレスだけに bind し、ローカルデーモンの `whois` で各要求を認証します。既定オフで、`dashboard.shared_crew.tailnet_direct: true` で有効になります（Tailscale での共有は [19_shared-crew.md](19_shared-crew.md) の「Tailscale・AWS SSM での共有（Preview・既定オフ）」）
 - **Settings > Developer**: Developer Mode が廃止され、Settings > Developer は常に Feature Previews・Logs・System・Telemetry・Storage・Memory・Config・Debug tools・Archive を表示します（CHANGELOG v0.12.0節 232行）
 
 **出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/cli.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/governance.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/security.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/config.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/architecture/security-deep-dive.md>

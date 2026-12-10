@@ -16,6 +16,8 @@
 **出典**（builtin App 総数と既定の有効・無効の実測）: KiroCrew v0.11.1 の `src/kiro_crew/apps/builtins/*/app.json`（commit `fe6f5be`。参照: 2026-11-01 / 版 v0.11.1）
 **出典**（v0.14.0 での builtin App の件数と既定の再測定）: KiroCrew v0.14.0 の `src/kiro_crew/apps/builtins/*/app.json`（16件。`aws_control` は `defaultEnabled: false`。公式 `apps/aws-control/` は Page updated 2026-09-12 のまま）
 （参照: 2026-12-01 / commit `648afb5` / 版 v0.14.0）
+**出典**（v0.14.3 での builtin App の件数と既定の再測定）: KiroCrew v0.14.3 の `src/kiro_crew/apps/builtins/*/app.json`（16件で v0.14.0 と同じ一覧。`aws_control` は `defaultEnabled: false`。`aws-control.md` はタグ間で同一で、v0.14.1〜v0.14.3 の CHANGELOG に AWS Control の項目はありません）
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ---
 

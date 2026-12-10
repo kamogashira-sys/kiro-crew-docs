@@ -29,6 +29,7 @@
 - [Warm Pool](#warm-pool)
 - [Session Resume](#session-resume)
 - [Circuit Breaker](#circuit-breaker)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -113,6 +114,17 @@ v0.9.0 の `session.md` 2018-2034行（`99e6253`）で、上記の内容（`thre
 ## Circuit Breaker
 
 1セッションで5回連続失敗すると、リセットが強制されます。
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）で確認できた、セッションの一覧と起動の変更です。チャットの削除は [03_chat.md](03_chat.md)、Board と Bot の修正は [18_bots.md](18_bots.md)、MCP の起動は [08_mcp-integration.md](08_mcp-integration.md) を参照してください。
+
+- **再起動で信頼済みのチャットが先頭に来なくなりました（v0.14.2）**: Gateway を再起動しても、信頼済み（Trust）のチャットがすべてサイドバーの先頭に移って未読になることがなくなりました（CHANGELOG 0.14.2節 31行）。`session.md` 780-789行は、再起動時に書かれる通知の行を、一覧の並び（`last_turn_ts`）・`last_activity_ts`・`unread_ts` の活動として数えないと記述しています
+- **小さな修正**: サイドバーのフォルダ／conductor／フラット表示を切り替えるボタンが、ホバーやキーボードのフォーカスですぐに名前を出します（CHANGELOG 0.14.2節 31行）。バックグラウンドのセッション起動がオン（CHANGELOG は既定と記述）のとき、履歴のあるチャットでエージェントを切り替えると、次の返信までの待ちが短くなることがあります（CHANGELOG 0.14.1節 57行。対応する設定キーと既定値は仕様書で特定していません）
+- **Shared Crew**: 公式の新ページ `shared-crews/` に対応する [19_shared-crew.md](19_shared-crew.md) を設けました。下の「v0.14.0 での変更」の「Shared Crew は Preview のまま」は CHANGELOG 0.14.0 節の記述です。公式 `shared-crews/` は Preview に触れておらず、経路ごとの扱いは同ページの「共有の経路は2つあります」を参照してください
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/session.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0 での変更
 

@@ -1,10 +1,12 @@
 # builtin App 16件 台帳
 
-- **取得日**: 2026-12-01
-- **commit SHA**: `648afb54173c4e2bd8f066bb548ce274b27c9e0b`（短縮 `648afb5`・版 v0.14.0）
-- **出典**: `src/kiro_crew/apps/builtins/*/app.json`（v0.14.0 タグの `src/` を依頼者の承認（`SRC_ANALYSIS: APPROVED`）のうえで別に clone し、`displayName` と `defaultEnabled` を機械抽出。解析範囲はこの2項目に限定）
+- **取得日**: 2026-12-10
+- **commit SHA**: `1001019f64cf47fe08b8f0e26d20223196ecabe6`（短縮 `1001019`・版 v0.14.3）
+- **出典**: `src/kiro_crew/apps/builtins/*/app.json`（v0.14.3 タグの `src/` を依頼者の承認（`SRC_ANALYSIS: APPROVED`）のうえで別に clone し、`displayName` と `defaultEnabled` を機械抽出。解析範囲はこの2項目に限定）
 - **検証コマンド**: `python3` で `json.load` し `displayName` / `defaultEnabled` を抽出（本ファイル下部に再現コマンドを記載）
 
+> **v0.14.3での再測定（2026-12-10・`1001019`）**: 依頼者の承認（`SRC_ANALYSIS: APPROVED`。範囲は S12）のうえで v0.14.3 タグを別に clone し（clone の HEAD は `PIN.json` の `commit_sha` と一致）、`ls -d src/kiro_crew/apps/builtins/*/ | wc -l` を実測して**16件**でした。全16ディレクトリに `app.json` があり、`defaultEnabled` は16件すべてにキーがあって**`true` は0件・`false` は16件**です。ディレクトリ名・`displayName`・`defaultEnabled` は下の v0.14.0 の一覧と全件一致しました（**追加0件・消滅0件・改名0件**。一覧の機械比較で差分なし）。測定は `builtins/` 直下のディレクトリ一覧と各 `app.json` の2項目に限り、`src/` の他のファイルは開いていません。
+>
 > **v0.14.0での再測定（2026-12-01・`648afb5`）**: `ls -d src/kiro_crew/apps/builtins/*/ | wc -l` の実測は**16件**で、全ディレクトリに `app.json` があります（S12）。v0.11.1（`fe6f5be`）の24件に対し、**追加0件・消滅8件・改名0件**です。残る16件の `displayName` は旧記録と全件一致しました。`defaultEnabled` は16件すべての `app.json` にキーがあり、**`true` は0件・`false` は16件**です。v0.11.1 で `true` だった `command_bar` と `projects`（Task Runner）は、どちらも v0.14.0 の `builtins/` に無く、`true` の builtin App はありません。
 >
 > **v0.14.0 の `builtins/` に無い8件**（v0.11.1 の24件のうち）:
@@ -24,7 +26,7 @@
 >
 > **未確認**: 8件が `builtins/` から無くなった版と経緯は、`src/` の他の部分を解析していないため確認していません。`src/kiro_crew/apps/` 直下に `builtin_adoption*.py`・`app-registry.json`・`adoption-pins.json` というファイル名があることは確認しましたが、内容は読んでいません（承認範囲は S12 の測定）。
 
-以下の v0.12.2・v0.11.1 の記録は過去の時点のものです。現在の値は上の「v0.14.0での再測定」と下の16件の一覧が正です。
+以下の v0.12.2・v0.11.1 の記録は過去の時点のものです。現在の値は上の「v0.14.3での再測定」と下の16件の一覧が正です。
 
 > **v0.12.2 時点は未実測（2026-11-17）**: v0.12.2 対応では `src/` を解析していません（依頼者は `SRC_ANALYSIS:` の行を返しておらず、承認として扱っていません）。このため、v0.12.2 の builtin App 数と `defaultEnabled` は確認できていません。下の24件の一覧と数値は v0.11.1（`fe6f5be`）の実測値のままです。v0.12.2 の件数として引用しないでください（`ssot-status.md` の S12 は `[要検証]`）。
 >
@@ -34,7 +36,7 @@
 
 ## 過去の再確認の記録（履歴）
 
-以下は各時点の記録です。現在の値は上の「v0.14.0での再測定」と下の16件の一覧が正です。
+以下は各時点の記録です。現在の値は上の「v0.14.3での再測定」と下の16件の一覧が正です。
 
 > **v0.3.0再確認（2026-08-22・v0.3.0タグ`21584ea`）**: `ls -d src/kiro_crew/apps/builtins/*/`実測20件＝台帳記録21行（ヘッダ含む）で一致確認済み（変化なし・S12）。`defaultEnabled:true`は`projects`のみ（変化なし）。`personal_shopper`・`issue_radar`は実在しともに`defaultEnabled: false`。**v0.3.0 時点では**、main HEAD `32872ff`に存在する`command_bar`・`design_tweak`（v0.4.0系）は`21584ea`に不在であったため本台帳に含めませんでした（**v0.11.1 では両方が存在し、一覧に含めています**）。（v0.3.0 対応。コミット `aaaefa9`）
 >
@@ -42,7 +44,7 @@
 >
 > **v0.6.0・v0.7.2・v0.9.0では再測定していません（記録）**: 当時の `fetch-snapshot.sh` は `src/` を取得せず、`src/` 直接解析も未承認だったため、これらの版の builtin App 数は `[要検証]` でした。**v0.6.0・v0.7.2・v0.9.0 の件数として「20件」を引用しないこと。** v0.5.0・v0.6.0 の CHANGELOG から、`aws_control`（AWS Control）と `workflows`（Workflows）が builtin App として存在し既定で無効であることは確認できていました。`aws_control` は v0.11.1 で `app.json` を実測し、`defaultEnabled: false` でした。
 
-## 16件の一覧（ディレクトリ名順。v0.14.0）
+## 16件の一覧（ディレクトリ名順。v0.14.0・v0.14.3 で同一）
 
 | # | ディレクトリ名 | 表示名（displayName） | defaultEnabled | 概要（description 冒頭） |
 |---|--------------|---------------------|---------------|------------------------|

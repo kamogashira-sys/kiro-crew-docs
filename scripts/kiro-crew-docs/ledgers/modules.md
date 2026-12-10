@@ -1,7 +1,7 @@
 # `docs/system-specs/` 全108ファイル 扱う／扱わない台帳
 
-- **取得日**: 2026-12-01
-- **commit SHA**: `648afb5`（版 v0.14.0）
+- **取得日**: 2026-12-10
+- **commit SHA**: `1001019`（版 v0.14.3）
 - **数え方**: `find docs/system-specs -type f` の**全ファイル**（Markdown 105件＋`modules/examples/workflows/*.py` 3件＝**108件**（v0.12.2）。v0.9.0・v0.11.1 は104＋3＝107件、v0.7.2 は 101＋3＝104件、v0.6.0 は 85＋3＝88件）。`.md` のみを数えると105件（v0.12.2）になるため、件数を引用する際は数え方を明示すること
 - **判定基準**: 冒頭500バイトに `removed` / `no longer exist` / `legacy` / `deprecated` の断りがあるものを「出典にしない（削除済み・移行専用）」の候補とし、**ファイル全体の文脈を人手で確認**して最終判定する（機械検出だけでは `acp-client.md`・`config.md` のように内部に部分的な legacy 言及があるだけのファイルを誤って除外するため）
 - **検証**: `check-coverage.py` の入力データ。合計欄が実測と一致し、判定漏れが0件であることを機械検証する
@@ -16,6 +16,8 @@
 
 > **v0.11.1再確認（2026-11-01・`fe6f5be`）**: 実測**107件**（直下3・common 8・modules 92・modules/examples/workflows 4）。v0.9.0（`99e6253`）とファイルの集合が**同一**です（**追加0件・削除0件**）。内容が変わったファイルは93件（`cmp` で比較）で、扱い区分の判定は変更していません。合計107を維持します。
 
+> **v0.14.3再確認（2026-12-10・`1001019`）**: 実測**108件**（`.md` のみは105件）。v0.14.0（`648afb5`）とファイルの集合が**同一**です（**追加0件・削除0件**。`find -type f` の一覧の diff 0件）。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルも v0.14.0 と同じ7件で、扱い区分の判定は変更していません。経由版 v0.14.1（`1a3278d`）・v0.14.2（`1fc2f30`）でもファイルの増減はありません。`modules/shared-crew.md` は新ページ `01_features/19_shared-crew.md` が出典として引用するため、担当ページの記述を直しました。
+>
 > **v0.14.0再確認（2026-12-01・`648afb5`）**: 実測**108件**（直下3・common 9・modules 92＋examples 4＝96）。v0.12.2（`b659923`）との差分は**新規3件・消滅3件**（108＋3−3＝108。合計が同じため `check-coverage.py` の合計一致では入れ替えを検出できません）。新規は `common/testing-sweep-findings.md`（開発者向け）・`modules/agent-plugins.md`（扱う）・`modules/route-access.md`（開発者向け）。消滅は `modules/connector-conformance.md`・`modules/meetings.md`・`modules/pptx-maker.md`（v0.14.0 に無い。CHANGELOG 147行は Meetings・PPTX Maker などが own repositories から更新されると記述）。内容が変わったファイルは100件です。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルは、v0.12.2 の5件に加えて `common/testing-sweep-findings.md`（後の変更で名称が変わったヘルパーの注記）と `modules/command-bar.md`（「legacy command palette」を置き換えるという記述）が機械検出されますが、どちらも削除済み仕様書の断りではありません。`modules/command-bar.md` の冒頭の性質は v0.12.2（builtin App Store app）から v0.14.0（backend なし・`dashboard.command_bar_enabled`）に変わりました。
 >
 > **v0.12.2再確認（2026-11-17・`b659923`）**: 実測**108件**（直下3・common 8・modules 93＋examples 4＝97）。v0.11.1（`fe6f5be`）との差分は**新規1件・消滅0件**（107＋1−0＝108）。新規は `modules/shared-crew.md`（冒頭の見出しは「Shared Crew」。Preview・既定オフ）。冒頭500バイトに `removed`／`no longer exist`／`legacy`／`deprecated` を持つファイルは、v0.11.1 と同じ集合です（新規ファイルは該当なし）。扱い区分の判定は既存ファイルについて変更していません。
@@ -123,7 +125,7 @@
 | `modules/session-summary.md` | 扱う（機能解説の出典） | `02_sessions.md`（セッション要約） |
 | `modules/session-work-ledger.md` | 扱う（機能解説の出典） | セッションの作業台帳 → `01_features/02_sessions.md` **【v0.6.0で `features/` から移動】** |
 | `modules/session.md` | 扱う（機能解説の出典） | `02_sessions.md`（`session_key` の形式を含む） |
-| `modules/shared-crew.md` | 扱う（機能解説の出典） | Shared Crew（Preview・既定オフ）→ `03_deployment/03_running-24-7.md`（同ページは `remote-and-mobile.md` を出典に Shared Crew を解説。本ファイル自体は本文で未引用）。`01_features/09_security.md` は Shared Crew に触れていない **【v0.12.0新規】** |
+| `modules/shared-crew.md` | 扱う（機能解説の出典） | Shared Crew → `01_features/19_shared-crew.md`（v0.14.3 対応で新設。本ファイルを出典として引用）。`03_deployment/03_running-24-7.md` は v0.12.2 の版節で `remote-and-mobile.md` を出典に Tailscale での共有（Preview・既定オフ）を解説。`01_features/09_security.md` も Connected computers・owner 限定のルート・Tailnet peer の記述で Shared Crew に触れる（v0.14.0 対応時点の記録「触れていない」は誤りでした） **【v0.12.0新規】** |
 | `modules/side.md` | 扱う（機能解説の出典） | `03_chat.md`（`/side`） |
 | `modules/slack-gateway.md` | 扱う（機能解説の出典） | `11_interfaces.md`（Slack連携の詳細） |
 | `modules/steering-viewer.md` | 扱う（機能解説の出典） | `07_agents-skills-steering.md`（軽く触れる） **【v0.6.0で `features/` から移動】** |

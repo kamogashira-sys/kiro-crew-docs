@@ -40,6 +40,7 @@
 - [ハーネスごとの機能差](#ハーネスごとの機能差)
 - [バックエンドをまたいで同じもの](#バックエンドをまたいで同じもの)
 - [設定キー](#設定キー)
+- [v0.14.1〜v0.14.3 での変更](#v0141v0143-での変更)
 - [v0.14.0 での変更](#v0140-での変更)
 - [v0.12.0 以降の変更](#v0120-以降の変更)
 - [v0.11.1での変更](#v0111での変更)
@@ -157,6 +158,20 @@ CHANGELOG v0.6.0 節は、これらが**従来は Kiro CLI 以外では fail clo
 | `agent.kas_bundle` | KAS を kiro-cli の relay ではなく Crew 自身のエンジンで動かす経路のスイッチ（v0.10.0）。CHANGELOG v0.10.0 節 299-301行は既定オフと記述（v0.11.1 のファイルの行番号）。v0.11.0 のスイッチの場所は Settings → Developer → Feature Previews（CHANGELOG v0.11.0節 154-157行）。公式ページ（Page updated 2026-11-11）は Settings → Agent Harness の「Use the built-in KAS engine」（既定オフ）と記述します。v0.12.0 以降は、このスイッチがオフでも kiro-cli が使えないときは Crew 自身のエンジンで動きます（[v0.12.0 以降の変更](#v0120-以降の変更)）。[v0.11.1での変更](#v0111での変更)も参照 |
 | `agent.kas_persist_mcp_sign_in` | KAS のリモート MCP のサインインをセッションをまたいで保持する。**v0.11.2 以降は既定オン**（v0.11.2 の Release 本文・CHANGELOG v0.12.0節 223行）。v0.11.0・v0.11.1 では既定オフでした（CHANGELOG v0.11.0節 158-161行）。`false` を保存するとオフになります。詳細は [v0.12.0 以降の変更](#v0120-以降の変更) |
 | `agent.deepseek_env` | DeepSeek Harness の環境変数名を `secret://` の vault 参照に対応づける（既定は空。公式 Configuration ページ Page updated 2026-10-20 の設定表）。[v0.8.0での変更](#v080での変更)を参照 |
+
+## v0.14.1〜v0.14.3 での変更
+
+v0.14.1〜v0.14.3 の CHANGELOG（3版とも `### Notable fixes` だけで、`Before you upgrade` 節はありません）に載る、Kiro のエージェントエンジン（KAS）と各ハーネスの修正です。公式 `features/agent-backends/`（Page updated 2026-11-18）は v0.14.0 の固定時点から変わっていません。
+
+- **kiro-cli の AWS ツールの allow ルール（v0.14.1）**: KAS で、エージェントの `permissions` に kiro-cli の AWS ツールの `allow` ルールがあっても、そのルールだけが外れ、残りのルールは適用されます。セッション開始の通知がそのルールを名指しします（CHANGELOG 0.14.1節 55行、`crew-mode.md` 5004-5007行）。builtin App の AWS Control（[16_aws-control.md](16_aws-control.md)）とは別のものです。権限の扱いは [09_security.md](09_security.md) の「v0.14.1〜v0.14.3での変更」
+- **すべてのシェルコマンドを拒否する agent ファイル（v0.14.2）**: KAS のチャットで、agent ファイルのルールがすべてのシェルコマンドを止めるとき、そのルールを持つファイルを名指しします。agent ファイルに無いエージェントへの hand-off の通知でチャットが始まることもなくなりました（CHANGELOG 0.14.2節 33行、`acp-client.md` 3500-3516行）
+- **新しいチャットの起動（v0.14.1）**: KAS の新しいチャットは、スリープしていた時間を数えず、MCP の起動キューが進んでいる間は長く待ち、`waitForReady` の付いたサーバーを他より先に起動します（CHANGELOG 0.14.1節 53行）。`acp-client.md` 3957-3960行は、待ちの期限を `platform_compat.awake_now()` で測るため、ホストがスリープしていた時間をサーバーの持ち時間に数えないと記述しています。MCP 側の修正は [08_mcp-integration.md](08_mcp-integration.md)
+- **Bot の worker のプロンプトが1回に（v0.14.2）**: Kiro Crew 自身のエンジンで、Bot の worker がエージェントのプロンプトを2回ではなく1回受け取ります（CHANGELOG 0.14.2節 35行）。`providers.md` 1883-1888行は、同梱のエンジンが `KAS_AGENT_PROMPT_MIN_ENGINE` 以上の版のとき、KAS がエージェントのプロンプトを適用するとみなし、セッション開始の `[AGENT SYSTEM PROMPT]` のブロックが同じ文面なら省くと記述しています
+- **Claude Code のライブビュー（v0.14.1）**: Claude Code のチャットでも、エージェントがブラウザを使い **Show the live view in chat** がオンならライブビューのカードが出ます（CHANGELOG 0.14.1節 61行）
+- **Amazon Ergo（v0.14.3）**: reasoning effort・画像・コンテキストメーターの修正は [03_chat.md](03_chat.md) の「v0.14.1〜v0.14.3 での変更」を参照してください（CHANGELOG 0.14.3節 15行）
+
+**出典**: <https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/acp-client.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/crew-mode.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/docs/system-specs/modules/providers.md>、<https://github.com/kirodotdev/KiroCrew/blob/main/CHANGELOG.md>
+（参照: 2026-12-10 / commit `1001019` / 版 v0.14.3）
 
 ## v0.14.0 での変更
 

@@ -12,8 +12,10 @@
     1. 版見出しの書式（`### vX.Y.Z`）
     2. 版番号が実在する安定版のみであること（プレリリース・Unreleasedを含まない）
     3. 各版にCHANGELOG日付とRelease公開日の2列が両方あること
-    4. 目次と本文の版見出しが、ともに降順（新しい版が先）であること
-    5. 目次の版リンクが本文版見出しと同じ順序・集合であり、アンカーが対応すること
+    4. 本文の版見出しと「## 📋 バージョン一覧」の表の版が、ともに降順（新しい版が先）であること
+    5. バージョン一覧の表の版リンクが本文版見出しと同じ順序・集合であり、アンカーが対応すること
+       （`### v0.1.0・v0.1.1` のように1つの節にまとめた版は、その節のアンカーを指すこと）
+    6. 「## 📑 このページの内容」目次があり、目次には版リンクを置かないこと（版の一覧は表だけに置く）
 
 fail-safe: スナップショットが無い場合は実体との突き合わせをスキップしexit 0。
 
@@ -42,6 +44,9 @@ DATE_ROW_RE = re.compile(
 )
 TOC_SECTION_RE = re.compile(r"(?ms)^## 📑 このページの内容\s*$\n(?P<items>.*?)(?=^---\s*$)")
 TOC_VERSION_RE = re.compile(r"(?m)^\s*-\s+\[v(\d+\.\d+\.\d+)\]\(#([^)]+)\)\s*$")
+TABLE_SECTION_RE = re.compile(r"(?ms)^## 📋 バージョン一覧\s*$\n(?P<body>.*?)(?=^## |\Z)")
+TABLE_VERSION_RE = re.compile(r"(?m)^\|\s*\[v(\d+\.\d+\.\d+)\]\(#([^)]+)\)\s*\|")
+GROUP_HEAD_RE = re.compile(r"(?m)^### (v\d+\.\d+\.\d+(?:・v\d+\.\d+\.\d+)+)\s*$")
 
 
 def repo_root():
@@ -119,27 +124,58 @@ def main():
     if not toc_match:
         errors.append(f"{doc_file}: 「## 📑 このページの内容」目次が見つかりません")
     else:
-        toc_entries = TOC_VERSION_RE.findall(toc_match.group("items"))
-        toc_versions = [version for version, _anchor in toc_entries]
-        for version, anchor in toc_entries:
-            if version not in VALID_STABLE_VERSIONS:
-                errors.append(f"{doc_file}: 目次に存在しない版番号があります: v{version}")
-            if anchor != expected_anchor(version):
-                errors.append(
-                    f"{doc_file}: 目次のv{version}アンカーが本文見出しに対応しません: #{anchor} "
-                    f"（期待: #{expected_anchor(version)}）"
-                )
-        if toc_versions and not is_descending(toc_versions):
-            errors.append(f"{doc_file}: 目次の版リンクが降順（新しい版が先）になっていません: {toc_versions}")
-        elif toc_versions:
-            notes.append("目次の版リンクは降順（新しい版が先）")
-        if toc_versions != versions:
+        toc_versions = [version for version, _anchor in TOC_VERSION_RE.findall(toc_match.group("items"))]
+        if toc_versions:
             errors.append(
-                f"{doc_file}: 目次の版リンクと本文版見出しが順序・集合とも一致しません: "
-                f"目次={toc_versions}, 本文={versions}"
+                f"{doc_file}: 目次に版リンクがあります（版の一覧は「## 📋 バージョン一覧」の表だけに置く）: "
+                f"{['v' + version for version in toc_versions]}"
             )
         else:
-            notes.append("目次の版リンク・アンカーは本文版見出しと対応")
+            notes.append("目次に版リンクなし（版の一覧はバージョン一覧の表）")
+
+    # 本文の版ごとのアンカー（1つの節にまとめた版はその節のアンカー）
+    heading_anchor = {version: expected_anchor(version) for version in versions}
+    grouped = []
+    for group in GROUP_HEAD_RE.findall(txt):
+        members = [member[1:] for member in group.split("・")]
+        anchor = group.replace(".", "").replace("・", "")
+        for member in members:
+            heading_anchor[member] = anchor
+            grouped.append(member)
+
+    table_match = TABLE_SECTION_RE.search(txt)
+    if not table_match:
+        errors.append(f"{doc_file}: 「## 📋 バージョン一覧」の表が見つかりません")
+    else:
+        table_entries = TABLE_VERSION_RE.findall(table_match.group("body"))
+        table_versions = [version for version, _anchor in table_entries]
+        for version, anchor in table_entries:
+            if version not in VALID_STABLE_VERSIONS:
+                errors.append(f"{doc_file}: バージョン一覧に存在しない版番号があります: v{version}")
+            if version not in heading_anchor:
+                errors.append(f"{doc_file}: バージョン一覧の v{version} に対応する本文の版節がありません")
+            elif anchor != heading_anchor[version]:
+                errors.append(
+                    f"{doc_file}: バージョン一覧の v{version} のアンカーが本文見出しに対応しません: #{anchor} "
+                    f"（期待: #{heading_anchor[version]}）"
+                )
+        if table_versions and not is_descending(table_versions):
+            errors.append(f"{doc_file}: バージョン一覧の版が降順（新しい版が先）になっていません: {table_versions}")
+        elif table_versions:
+            notes.append("バージョン一覧の版は降順（新しい版が先）")
+        duplicated = sorted({version for version in table_versions if table_versions.count(version) > 1})
+        if duplicated:
+            errors.append(f"{doc_file}: バージョン一覧に同じ版が2回以上あります: {duplicated}")
+        missing = [version for version in versions + grouped if version not in table_versions]
+        if missing:
+            errors.append(f"{doc_file}: 本文の版節にあってバージョン一覧に無い版があります: {missing}")
+        if [version for version in table_versions if version in versions] != versions:
+            errors.append(
+                f"{doc_file}: バージョン一覧の版と本文版見出しの順序が一致しません: "
+                f"表={table_versions}, 本文={versions}"
+            )
+        if not missing and not duplicated and [v for v in table_versions if v in versions] == versions:
+            notes.append(f"バージョン一覧の版リンク・アンカーは本文版見出しと対応（{len(table_versions)}版）")
 
     print("🔍 各版のCHANGELOG日付・Release公開日の2列を検証中...")
     sections = re.split(r"(?m)^### v\d+\.\d+\.\d+\s*$", txt)[1:]

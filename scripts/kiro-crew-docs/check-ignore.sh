@@ -16,6 +16,26 @@ cd "$REPO_ROOT" || exit 1
 
 fail=0
 
+# ローカル専用領域をシンボリックリンクで配置する運用（private 正本へのリンク）では、
+# リンク配下の仮パスに対する git check-ignore が
+# 「pathspec is beyond a symbolic link」で fatal になる。
+# その場合はリンク自体が除外されているかで判定する。リンク自体が除外されていれば
+# 配下はコミットされ得ず、除外されていなければ従来どおり FAIL になるため、
+# 誤コミット防止は弱まらない。
+is_ignored() {
+  local p="$1" dir
+  dir="$(dirname "$p")"
+  while [ "$dir" != "." ] && [ "$dir" != "/" ]; do
+    if [ -L "$dir" ]; then
+      git check-ignore -q "$dir"
+      return $?
+    fi
+    dir="$(dirname "$dir")"
+  done
+  git check-ignore -q "$p"
+}
+
+
 # ローカル管理対象（GitHub 非公開）: ignore されていなければ NG
 LOCAL_ONLY=(
   "kiro-crew-docs/work_plans/x_plan.md"
@@ -74,7 +94,7 @@ PUBLIC=(
 
 echo "=== ローカル管理対象が除外されていることを確認 ==="
 for p in "${LOCAL_ONLY[@]}"; do
-  if git check-ignore -q "$p"; then
+  if is_ignored "$p"; then
     echo "  OK   ignored: $p"
   else
     echo "  FAIL not ignored: $p"
@@ -84,7 +104,7 @@ done
 
 echo "=== 公開対象が除外されていないことを確認 ==="
 for p in "${PUBLIC[@]}"; do
-  if git check-ignore -q "$p"; then
+  if is_ignored "$p"; then
     echo "  FAIL wrongly ignored: $p"
     fail=1
   else
